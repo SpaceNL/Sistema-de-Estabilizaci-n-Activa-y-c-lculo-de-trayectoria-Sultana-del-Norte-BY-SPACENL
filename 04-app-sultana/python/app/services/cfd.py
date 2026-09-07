@@ -725,7 +725,7 @@ def _foam_case_files(request: CfdCaseRequest) -> dict[str, str]:
         return (
             "FoamFile\n{\n"
             "    version     2.0;\n    format      ascii;\n"
-            f"    class       {class_name};\n    object      {object_name};\n"
+            f"    class       {class_name};\n    object      {object_name};\n" 
             "}\n"
         )
     files = {

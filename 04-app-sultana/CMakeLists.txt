@@ -26,6 +26,8 @@ if(NOT pybind11_FOUND)
 endif()
 
 add_library(sultana_physics STATIC
+  cpp/src/aerodynamics.cpp
+  cpp/src/attitude_controller.cpp
   cpp/src/simulation.cpp
 )
 target_include_directories(sultana_physics PUBLIC cpp/include)

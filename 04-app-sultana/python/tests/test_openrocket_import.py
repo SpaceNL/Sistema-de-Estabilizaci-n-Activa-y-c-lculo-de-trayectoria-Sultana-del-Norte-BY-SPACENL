@@ -5,11 +5,30 @@ import zipfile
 
 import pytest
 
-from app.services.config_loader import load_aero_table, load_mass_curve, load_scenario, motor_options
-from app.services.openrocket import OpenRocketImportError, apply_openrocket_model, load_openrocket
+from app.services.config_loader import (
+    build_core_config,
+    load_aero_table,
+    load_mass_curve,
+    load_scenario,
+    load_thrust_curve,
+    motor_options,
+)
+from app.services.openrocket import (
+    OpenRocketImportError,
+    apply_openrocket_model,
+    load_openrocket,
+    load_openrocket_project,
+)
+from app.services.openrocket_compatibility import (
+    apply_openrocket_reference_environment,
+    build_import_report,
+    compose_openrocket_scenario,
+)
+from app.services.rasp_motor import load_rasp_motor
 
 
 ROOT = Path(__file__).resolve().parents[2]
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
 ORK_XML = """<?xml version="1.0" encoding="utf-8"?>
@@ -41,7 +60,7 @@ def _ork(tmp_path: Path) -> Path:
     return path
 
 
-def test_openrocket_import_extracts_airframe_and_explicitly_reports_ignored_motor(tmp_path: Path) -> None:
+def test_openrocket_import_extracts_airframe_and_reports_motor_needs_eng(tmp_path: Path) -> None:
     model = load_openrocket(_ork(tmp_path))
     assert model.name == "Cohete de prueba"
     assert model.dry_mass_kg == pytest.approx(1.2)
@@ -50,7 +69,8 @@ def test_openrocket_import_extracts_airframe_and_explicitly_reports_ignored_moto
     assert model.parachute_area_m2 == pytest.approx(0.19634954)
     assert model.parachute_line_count == 10
     assert model.ignored_motors == ("AeroTech H115DM",)
-    assert "Motor ORK ignorado: AeroTech H115DM" in model.summary()
+    assert "Motor ORK declarado: AeroTech H115DM" in model.summary()
+    assert "requiere curva .eng" in model.summary()
 
 
 def test_openrocket_airframe_keeps_only_the_three_local_knsb_motor_choices(tmp_path: Path) -> None:
@@ -74,3 +94,119 @@ def test_invalid_or_missing_openrocket_mass_is_rejected(tmp_path: Path) -> None:
     invalid.write_text("<openrocket><rocket><name>Vacío</name></rocket></openrocket>", encoding="utf-8")
     with pytest.raises(OpenRocketImportError, match="masas utilizables"):
         load_openrocket(invalid)
+
+
+def test_reference_ork_extracts_simulation_motor_recovery_and_metrics() -> None:
+    project = load_openrocket_project(FIXTURES / "aefcsefef.ork")
+    simulation = project.simulation
+
+    assert project.model.dry_mass_kg == pytest.approx(0.8940792565)
+    assert simulation is not None
+    assert simulation.motor is not None
+    assert simulation.motor.designation == "HP-H115DM"
+    assert simulation.motor.delay_s == pytest.approx(14.0)
+    assert simulation.rail_length_m == pytest.approx(1.0)
+    assert simulation.wind_speed_mps == pytest.approx(2.0)
+    assert simulation.launch_latitude_deg == pytest.approx(28.61)
+    assert simulation.recovery is not None
+    assert simulation.recovery.event == "ejection"
+    assert simulation.metrics.apogee_m == pytest.approx(669.371)
+    assert simulation.metrics.max_velocity_mps == pytest.approx(141.848)
+    assert simulation.metrics.time_to_apogee_s == pytest.approx(11.209)
+    assert simulation.metrics.flight_time_s == pytest.approx(72.024)
+
+
+def test_reference_ork_separates_body_fixed_fins_and_canards() -> None:
+    model = load_openrocket_project(FIXTURES / "aefcsefef.ork").model
+
+    assert model.body_cn_alpha_per_rad > 0.0
+    assert model.fixed_fin_cn_alpha_per_rad > 0.0
+    assert model.canard_cn_alpha_per_rad > 0.0
+    assert model.canard_cp_m < model.fixed_fin_cp_m
+    assert (
+        model.body_cn_alpha_per_rad
+        + model.fixed_fin_cn_alpha_per_rad
+        + model.canard_cn_alpha_per_rad
+    ) == pytest.approx(model.total_cn_alpha_per_rad)
+
+
+def test_import_report_marks_current_weather_and_unresolved_motor() -> None:
+    project = load_openrocket_project(FIXTURES / "aefcsefef.ork")
+    rows = build_import_report(
+        project,
+        rasp_motor=None,
+        motor_id="knsb_20cm",
+        environment_source="current",
+    )
+    by_parameter = {row.parameter: row for row in rows}
+
+    assert by_parameter["Motor OpenRocket"].status == "pendiente"
+    assert by_parameter["Entorno"].status == "sustituido"
+    assert "clima actual" in by_parameter["Entorno"].applied_value.lower()
+
+
+def test_ork_without_simulation_keeps_airframe_and_disables_reference(tmp_path: Path) -> None:
+    project = load_openrocket_project(_ork(tmp_path))
+
+    assert project.model.name == "Cohete de prueba"
+    assert project.simulation is None
+
+
+def _compatibility_inputs():
+    base = load_scenario(
+        ROOT / "configs/vehicle/sultana_4canard.yaml",
+        ROOT / "configs/environments/guadalupe_example.yaml",
+    )
+    project = load_openrocket_project(FIXTURES / "aefcsefef.ork")
+    motor = load_rasp_motor(FIXTURES / "h115dm.eng")
+    return base, project, motor
+
+
+def test_openrocket_motor_adds_inert_case_and_impulse_based_mass_curve() -> None:
+    base, project, motor = _compatibility_inputs()
+    scenario = compose_openrocket_scenario(
+        base,
+        project,
+        selected_motor_id="openrocket:h115dm",
+        rasp_motor=motor,
+    )
+
+    assert scenario.vehicle["mass"]["dry_mass_kg"] == pytest.approx(
+        project.model.dry_mass_kg + 0.092
+    )
+    curve = load_mass_curve(scenario)
+    assert curve[0][1] == pytest.approx(0.113)
+    assert curve[-1][1] == pytest.approx(0.0)
+    assert len(curve) == len(motor.points)
+    assert load_thrust_curve(scenario)[-1] == pytest.approx((1.693, 0.0))
+
+
+def test_knsb_selection_keeps_knsb_curve_on_openrocket_airframe() -> None:
+    base, project, motor = _compatibility_inputs()
+    scenario = compose_openrocket_scenario(
+        base,
+        project,
+        selected_motor_id="knsb_20cm",
+        rasp_motor=motor,
+    )
+
+    assert scenario.vehicle["propulsion"]["selected_motor_id"] == "knsb_20cm"
+    assert load_thrust_curve(scenario)[-1][0] == pytest.approx(2.0)
+    assert scenario.vehicle["recovery"]["mode"] == "apogee"
+
+
+def test_reference_environment_overrides_core_config_only_when_selected() -> None:
+    base, project, motor = _compatibility_inputs()
+    scenario = compose_openrocket_scenario(
+        base,
+        project,
+        selected_motor_id="openrocket:h115dm",
+        rasp_motor=motor,
+    )
+    config = build_core_config(scenario, 180.0, False)
+    assert project.simulation is not None
+    apply_openrocket_reference_environment(config, project.simulation)
+
+    assert config.rail.length_m == pytest.approx(1.0)
+    assert config.launch_site.latitude_deg == pytest.approx(28.61)
+    assert config.environment.mean_wind_enu_mps[0] == pytest.approx(-2.0, abs=1e-6)

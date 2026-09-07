@@ -11,12 +11,7 @@ def _vector(value: Any) -> list[float]:
     return [float(item) for item in value]
 
 
-def export_result(result: Any, output_directory: str | Path, manifest: dict[str, Any]) -> dict[str, Path]:
-    """Persist transparent, tool-friendly artifacts; Parquet is optional."""
-    directory = Path(output_directory)
-    directory.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    csv_path, manifest_path = directory / f"telemetry_{stamp}.csv", directory / f"manifest_{stamp}.json"
+def _telemetry_rows(result: Any) -> list[dict[str, Any]]:
     rows = []
     for sample in result.samples:
         row = {
@@ -41,18 +36,133 @@ def export_result(result: Any, output_directory: str | Path, manifest: dict[str,
                                ("imu_acceleration_body_mps2", sample.imu_acceleration_body_mps2)):
             row.update({f"{prefix}_{index}": value for index, value in enumerate(_vector(values))})
         rows.append(row)
-    with csv_path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]) if rows else ["time_s"])
-        writer.writeheader(); writer.writerows(rows)
-    saved_manifest = {**manifest, "classification": result.classification, "events": list(result.events), "exported_utc": stamp}
-    manifest_path.write_text(json.dumps(saved_manifest, indent=2), encoding="utf-8")
-    outputs = {"csv": csv_path, "manifest": manifest_path}
+    return rows
+
+
+def _write_telemetry(rows: list[dict[str, Any]], path: Path) -> None:
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(
+            handle, fieldnames=list(rows[0]) if rows else ["time_s"]
+        )
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _write_optional_parquet(
+    rows: list[dict[str, Any]], path: Path
+) -> Path | None:
     try:
         import pyarrow as pa
         import pyarrow.parquet as pq
-        parquet_path = directory / f"telemetry_{stamp}.parquet"
-        pq.write_table(pa.Table.from_pylist(rows), parquet_path)
-        outputs["parquet"] = parquet_path
+
+        pq.write_table(pa.Table.from_pylist(rows), path)
+        return path
     except ImportError:
-        pass
+        return None
+
+
+def export_result(result: Any, output_directory: str | Path, manifest: dict[str, Any]) -> dict[str, Path]:
+    """Persist transparent, tool-friendly artifacts; Parquet is optional."""
+    directory = Path(output_directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    csv_path, manifest_path = directory / f"telemetry_{stamp}.csv", directory / f"manifest_{stamp}.json"
+    rows = _telemetry_rows(result)
+    _write_telemetry(rows, csv_path)
+    saved_manifest = {**manifest, "classification": result.classification, "events": list(result.events), "exported_utc": stamp}
+    manifest_path.write_text(json.dumps(saved_manifest, indent=2), encoding="utf-8")
+    outputs = {"csv": csv_path, "manifest": manifest_path}
+    parquet_path = _write_optional_parquet(
+        rows, directory / f"telemetry_{stamp}.parquet"
+    )
+    if parquet_path is not None:
+        outputs["parquet"] = parquet_path
+    return outputs
+
+
+def export_comparison(
+    bundle: Any,
+    output_directory: str | Path,
+    manifest: dict[str, Any],
+) -> dict[str, Path]:
+    """Export both Sultana results and their deltas without ORK flightdata."""
+    if bundle.with_canards is None or bundle.without_canards is None:
+        raise ValueError("La exportación comparativa requiere ambas variantes")
+    directory = Path(output_directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    with_rows = _telemetry_rows(bundle.with_canards)
+    without_rows = _telemetry_rows(bundle.without_canards)
+    with_path = directory / f"telemetry_with_canards_{stamp}.csv"
+    without_path = directory / f"telemetry_without_canards_{stamp}.csv"
+    comparison_path = directory / f"comparison_{stamp}.csv"
+    manifest_path = directory / f"manifest_{stamp}.json"
+    _write_telemetry(with_rows, with_path)
+    _write_telemetry(without_rows, without_path)
+    metric_rows = [
+        {
+            "key": metric.key,
+            "label": metric.label,
+            "unit": metric.unit,
+            "with_canards": metric.with_canards,
+            "without_canards": metric.without_canards,
+            "difference_with_minus_without": metric.difference,
+            "relative_percent": metric.relative_percent,
+        }
+        for metric in bundle.metrics
+    ]
+    with comparison_path.open("w", newline="", encoding="utf-8") as handle:
+        fieldnames = [
+            "key",
+            "label",
+            "unit",
+            "with_canards",
+            "without_canards",
+            "difference_with_minus_without",
+            "relative_percent",
+        ]
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(metric_rows)
+    sanitized = dict(manifest)
+    openrocket_import = sanitized.get("openrocket_import")
+    if isinstance(openrocket_import, dict):
+        openrocket_import = dict(openrocket_import)
+        openrocket_import.pop("reference_metrics", None)
+        sanitized["openrocket_import"] = openrocket_import
+    saved_manifest = {
+        **sanitized,
+        "flightdata_policy": "ignored",
+        "flightdata_used": False,
+        "variants": ["with_canards", "without_canards"],
+        "common_inputs": bundle.common_inputs,
+        "metric_comparison": metric_rows,
+        "classifications": {
+            "with_canards": bundle.with_canards.classification,
+            "without_canards": bundle.without_canards.classification,
+        },
+        "events": {
+            "with_canards": list(bundle.with_canards.events),
+            "without_canards": list(bundle.without_canards.events),
+        },
+        "exported_utc": stamp,
+    }
+    manifest_path.write_text(
+        json.dumps(saved_manifest, indent=2), encoding="utf-8"
+    )
+    outputs = {
+        "with_canards_csv": with_path,
+        "without_canards_csv": without_path,
+        "comparison_csv": comparison_path,
+        "manifest": manifest_path,
+    }
+    for key, rows in (
+        ("with_canards_parquet", with_rows),
+        ("without_canards_parquet", without_rows),
+    ):
+        path = _write_optional_parquet(
+            rows, directory / f"telemetry_{key.removesuffix('_parquet')}_{stamp}.parquet"
+        )
+        if path is not None:
+            outputs[key] = path
     return outputs

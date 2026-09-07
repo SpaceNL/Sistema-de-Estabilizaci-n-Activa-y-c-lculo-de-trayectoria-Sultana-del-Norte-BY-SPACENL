@@ -1,4 +1,6 @@
 #include "sultana/simulation.hpp"
+#include "sultana/aerodynamics.hpp"
+#include "sultana/attitude_controller.hpp"
 
 #include <algorithm>
 #include <array>
@@ -140,7 +142,7 @@ std::array<double, 3> enu_to_wgs84(const LaunchSite& origin, const Vec3& enu_m) 
 
 double parachute_cds_at(const FlightState& state, const VehicleModel& vehicle) {
   if (!state.parachute_deployed) return 0.0;
-  const double inflation = vehicle.parachute_inflation_time_s <= 0.0 ? 1.0 : clamp((state.time_s - state.parachute_command_time_s) / vehicle.parachute_inflation_time_s, 0.0, 1.0);
+  const double inflation = vehicle.parachute_inflation_time_s <= 0.0 ? 1.0 : clamp((state.time_s - state.parachute_deployment_start_time_s) / vehicle.parachute_inflation_time_s, 0.0, 1.0);
   return vehicle.parachute_area_m2 * vehicle.parachute_cd * inflation;
 }
 
@@ -162,16 +164,47 @@ Derivative dynamics(const FlightState& state, const SimulationConfig& cfg, const
   // weather model. It is applied to the equations of motion as well as shown
   // in telemetry; it is not a claim of resolved multiphase droplet CFD.
   const Vec3 rain_drag = speed > 1e-7 ? Vec3{-dynamic_pressure * vehicle.reference_area_m2 * std::max(0.0, cfg.environment.rain_cd_delta) * relative_velocity.normalized()} : Vec3{0.0, 0.0, 0.0};
-  const double pitch = 0.5 * (canards[0] - canards[2]); const double yaw = 0.5 * (canards[1] - canards[3]); const double canard_lift = dynamic_pressure * vehicle.canard_area_m2 * vehicle.canard_cl_alpha_per_rad;
-  const Vec3 normal_body{0.0, -dynamic_pressure * vehicle.reference_area_m2 * aero.cn_alpha * alpha_yaw, dynamic_pressure * vehicle.reference_area_m2 * aero.cn_alpha * alpha_pitch};
-  const Vec3 canard_force = r_body_to_enu * Vec3{0.0, canard_lift * yaw, -canard_lift * pitch};
+  SurfaceLoad passive_load;
+  const std::array<AerodynamicSurface, 3> configured_surfaces{
+      vehicle.body_surface, vehicle.fixed_fin_surface,
+      vehicle.canards_present ? vehicle.canard_surface : AerodynamicSurface{}};
+  double configured_cn_alpha = 0.0;
+  for (const auto& surface : configured_surfaces) {
+    configured_cn_alpha += surface.cn_alpha_per_rad;
+  }
+  if (configured_cn_alpha > 1e-12) {
+    // aero_at may apply a Mach-dependent aggregate coefficient. Preserve the
+    // imported contribution ratios while scaling their sum to that curve.
+    const double scale = aero.cn_alpha / configured_cn_alpha;
+    for (AerodynamicSurface surface : configured_surfaces) {
+      surface.cn_alpha_per_rad *= scale;
+      const SurfaceLoad load = surface_normal_load(
+          surface, dynamic_pressure, vehicle.reference_area_m2, mass.cg_m,
+          alpha_pitch, alpha_yaw);
+      passive_load.force_body_n += load.force_body_n;
+      passive_load.moment_body_nm += load.moment_body_nm;
+    }
+  } else {
+    passive_load = surface_normal_load(
+        {aero.cn_alpha, vehicle.cp_m}, dynamic_pressure,
+        vehicle.reference_area_m2, mass.cg_m, alpha_pitch, alpha_yaw);
+  }
+  const double canard_cp_m = vehicle.canard_surface.cp_axial_m > 0.0
+                                 ? vehicle.canard_surface.cp_axial_m
+                                 : std::max(0.0, mass.cg_m - vehicle.canard_arm_m);
+  SurfaceLoad control_load;
+  if (vehicle.canards_present && vehicle.correction_enabled) {
+    control_load = canard_control_load(
+        dynamic_pressure, vehicle.canard_area_m2,
+        vehicle.canard_cl_alpha_per_rad, canard_cp_m, mass.cg_m, canards);
+  }
   const Vec3 thrust = r_body_to_enu * Vec3{thrust_at(vehicle, state.time_s), 0.0, 0.0}; const Vec3 gravity{0.0, 0.0, -mass.mass_kg * kGravity};
   const double cds = parachute_cds_at(state, vehicle); const Vec3 parachute_drag = speed > 1e-7 ? Vec3{-dynamic_pressure * cds * relative_velocity.normalized()} : Vec3{0.0, 0.0, 0.0};
-  const double static_margin = (vehicle.cp_m - mass.cg_m) / vehicle.diameter_m;
-  Vec3 moment{0.0, canard_lift * pitch * vehicle.canard_arm_m, canard_lift * yaw * vehicle.canard_arm_m};
-  const double restoring = dynamic_pressure * vehicle.reference_area_m2 * vehicle.diameter_m * static_margin;
-  moment.y() -= restoring * alpha_pitch; moment.z() -= restoring * alpha_yaw; moment -= vehicle.angular_damping_nm_per_rad_s * state.omega_body_rad_s;
-  Derivative out; out.position_dot = state.velocity_enu_mps; out.velocity_dot = (thrust + drag + rain_drag + r_body_to_enu * normal_body + gravity + canard_force + parachute_drag) / mass.mass_kg;
+  Vec3 moment = passive_load.moment_body_nm + control_load.moment_body_nm;
+  moment -= vehicle.angular_damping_nm_per_rad_s * state.omega_body_rad_s;
+  const Vec3 aerodynamic_force_enu =
+      r_body_to_enu * (passive_load.force_body_n + control_load.force_body_n);
+  Derivative out; out.position_dot = state.velocity_enu_mps; out.velocity_dot = (thrust + drag + rain_drag + aerodynamic_force_enu + gravity + parachute_drag) / mass.mass_kg;
   out.quaternion_dot = state.q_body_to_enu.derivative(state.omega_body_rad_s); out.omega_dot = mass.inertia.inverse() * (moment - state.omega_body_rad_s.cross(mass.inertia * state.omega_body_rad_s)); return out;
 }
 
@@ -194,40 +227,85 @@ SimulationResult SimulationEngine::run() const {
   SimulationResult result; result.flight_prediction_allowed = config_.vehicle.calibration.complete(); result.classification = result.flight_prediction_allowed && config_.request_flight_prediction ? "flight_prediction" : "preliminary_analysis";
   if (!result.flight_prediction_allowed && config_.request_flight_prediction) result.events.emplace_back("prediction_blocked: approved thrust, mass/inertia, and aerodynamic calibration are required");
   const Vec3 rail_direction{std::sin(config_.rail.azimuth_rad) * std::cos(config_.rail.elevation_rad), std::cos(config_.rail.azimuth_rad) * std::cos(config_.rail.elevation_rad), std::sin(config_.rail.elevation_rad)};
+  const Vec3 target_direction_enu{
+      std::cos(config_.controller.target_pitch_rad) * std::cos(config_.controller.target_yaw_rad),
+      std::cos(config_.controller.target_pitch_rad) * std::sin(config_.controller.target_yaw_rad),
+      -std::sin(config_.controller.target_pitch_rad)};
   const Quaternion rail_orientation = orientation_from_forward(rail_direction);
   FlightState state; state.q_body_to_enu = rail_orientation;
-  double next_telemetry = 0.0, next_controller = 0.0, next_attitude = 0.0, pitch_integral = 0.0, yaw_integral = 0.0, previous_pitch_error = 0.0, previous_yaw_error = 0.0, estimated_altitude = 0.0;
-  Vec3 measured_euler = euler_from(rail_orientation);
+  double next_telemetry = 0.0, next_controller = 0.0, next_attitude = 0.0, pitch_integral = 0.0, yaw_integral = 0.0, estimated_altitude = 0.0;
+  Vec3 measured_direction_error = direction_error_body(rail_orientation, target_direction_enu);
   std::array<double, 4> commands{}, targets{}, deflections{}; std::deque<std::pair<double, std::array<double, 4>>> command_history;
+  const bool active_correction = config_.vehicle.canards_present && config_.vehicle.correction_enabled;
   int apogee_votes = 0; bool burnout_reported = false;
+  double previous_altitude_agl_m = 0.0;
+  const auto command_recovery = [&](FlightState& current) {
+    if (current.recovery_commanded) return;
+    current.recovery_commanded = true;
+    current.parachute_command_time_s = current.time_s;
+    result.events.emplace_back("recovery_commanded");
+  };
   while (state.time_s <= config_.duration_s) {
-    if (!burnout_reported && state.time_s >= config_.vehicle.burn_time_s) { result.events.emplace_back("burnout"); burnout_reported = true; }
+    if (!burnout_reported && state.time_s >= config_.vehicle.burn_time_s) {
+      result.events.emplace_back("burnout"); burnout_reported = true;
+      if (config_.vehicle.recovery_mode == RecoveryMode::Ejection) command_recovery(state);
+    }
     if (state.on_rail && state.position_enu_m.dot(rail_direction) >= config_.rail.length_m) { state.on_rail = false; result.events.emplace_back("rail_exit"); }
     const double attitude_period = std::max(config_.integration_step_s, config_.sensors.attitude_update_period_s);
     if (state.time_s >= next_attitude) {
-      measured_euler = euler_from(state.q_body_to_enu);
+      measured_direction_error = direction_error_body(state.q_body_to_enu, target_direction_enu);
       const double noise = std::max(0.0, config_.sensors.attitude_noise_std_rad);
-      measured_euler += noise * Vec3{
-          deterministic_noise(config_.sensors.seed, state.time_s, 0.07),
+      measured_direction_error += noise * Vec3{
+          0.0,
           deterministic_noise(config_.sensors.seed, state.time_s, 0.11),
           deterministic_noise(config_.sensors.seed, state.time_s, 0.19)};
       next_attitude += attitude_period;
     }
     bool controller_tick = false;
     if (state.time_s >= next_controller) {
-      const double pitch_error = config_.controller.target_pitch_rad - measured_euler.y(); const double yaw_error = config_.controller.target_yaw_rad - measured_euler.z();
-      pitch_integral = clamp(pitch_integral + pitch_error * 0.01, -0.5, 0.5); yaw_integral = clamp(yaw_integral + yaw_error * 0.01, -0.5, 0.5);
-      const double pitch = clamp(config_.controller.kp*pitch_error + config_.controller.ki*pitch_integral + config_.controller.kd*(pitch_error-previous_pitch_error)/0.01, -config_.vehicle.max_canard_deflection_rad, config_.vehicle.max_canard_deflection_rad);
-      const double yaw = clamp(config_.controller.kp*yaw_error + config_.controller.ki*yaw_integral + config_.controller.kd*(yaw_error-previous_yaw_error)/0.01, -config_.vehicle.max_canard_deflection_rad, config_.vehicle.max_canard_deflection_rad);
-      commands = {pitch + config_.vehicle.canard_mount_offset_rad[0], yaw + config_.vehicle.canard_mount_offset_rad[1], -pitch + config_.vehicle.canard_mount_offset_rad[2], -yaw + config_.vehicle.canard_mount_offset_rad[3]};
-      command_history.emplace_back(state.time_s, commands); previous_pitch_error = pitch_error; previous_yaw_error = yaw_error; next_controller += 0.01; controller_tick = true;
+      if (active_correction) {
+        const double pitch_error = measured_direction_error.y(); const double yaw_error = measured_direction_error.z();
+        pitch_integral = clamp(pitch_integral + pitch_error * 0.01, -0.5, 0.5); yaw_integral = clamp(yaw_integral + yaw_error * 0.01, -0.5, 0.5);
+        const double pitch = clamp(config_.controller.kp*pitch_error + config_.controller.ki*pitch_integral - config_.controller.kd*state.omega_body_rad_s.y(), -config_.vehicle.max_canard_deflection_rad, config_.vehicle.max_canard_deflection_rad);
+        const double yaw = clamp(config_.controller.kp*yaw_error + config_.controller.ki*yaw_integral - config_.controller.kd*state.omega_body_rad_s.z(), -config_.vehicle.max_canard_deflection_rad, config_.vehicle.max_canard_deflection_rad);
+        commands = {pitch + config_.vehicle.canard_mount_offset_rad[0], yaw + config_.vehicle.canard_mount_offset_rad[1], -pitch + config_.vehicle.canard_mount_offset_rad[2], -yaw + config_.vehicle.canard_mount_offset_rad[3]};
+        for (double& command : commands) {
+          command = clamp(command, -config_.vehicle.max_canard_deflection_rad,
+                          config_.vehicle.max_canard_deflection_rad);
+        }
+        command_history.emplace_back(state.time_s, commands);
+      } else {
+        pitch_integral = 0.0; yaw_integral = 0.0;
+        commands.fill(0.0); targets.fill(0.0); deflections.fill(0.0);
+        command_history.clear();
+      }
+      next_controller += 0.01; controller_tick = true;
     }
-    while (!command_history.empty() && state.time_s - command_history.front().first >= config_.vehicle.canard_command_delay_s) { targets = command_history.front().second; command_history.pop_front(); }
-    const double max_delta = config_.vehicle.max_canard_rate_rad_s * config_.integration_step_s;
-    for (std::size_t index = 0; index < deflections.size(); ++index) deflections[index] += clamp(targets[index] - deflections[index], -max_delta, max_delta);
-    if (!state.parachute_deployed && controller_tick && state.time_s > config_.vehicle.burn_time_s && state.velocity_enu_mps.z() < -0.5 && state.position_enu_m.z() > 20.0) {
+    if (active_correction) {
+      while (!command_history.empty() && state.time_s - command_history.front().first >= config_.vehicle.canard_command_delay_s) { targets = command_history.front().second; command_history.pop_front(); }
+      const double max_delta = config_.vehicle.max_canard_rate_rad_s * config_.integration_step_s;
+      for (std::size_t index = 0; index < deflections.size(); ++index) deflections[index] += clamp(targets[index] - deflections[index], -max_delta, max_delta);
+    }
+    if (!state.recovery_commanded && config_.vehicle.recovery_mode == RecoveryMode::Apogee && controller_tick && state.time_s > config_.vehicle.burn_time_s && state.velocity_enu_mps.z() < -0.5 && state.position_enu_m.z() > 20.0) {
       if (dynamics(state, config_, deflections).velocity_dot.norm() < 2.0*kGravity) ++apogee_votes; else apogee_votes = 0;
-      if (apogee_votes >= 2) { state.parachute_command_time_s = state.time_s + config_.vehicle.parachute_deploy_delay_s; state.parachute_deployed = true; result.events.emplace_back("apogee_detected"); result.events.emplace_back("parachute_deploy_commanded"); }
+      if (apogee_votes >= 2) { result.events.emplace_back("apogee_detected"); command_recovery(state); }
+    }
+    if (!state.recovery_commanded && config_.vehicle.recovery_mode == RecoveryMode::Altitude &&
+        state.velocity_enu_mps.z() < 0.0 &&
+        previous_altitude_agl_m > config_.vehicle.recovery_altitude_agl_m &&
+        state.position_enu_m.z() <= config_.vehicle.recovery_altitude_agl_m) {
+      command_recovery(state);
+    }
+    if (state.recovery_commanded && !state.parachute_deployed &&
+        state.time_s - state.parachute_command_time_s >= config_.vehicle.parachute_deploy_delay_s) {
+      state.parachute_deployed = true;
+      state.parachute_deployment_start_time_s = state.time_s;
+      result.events.emplace_back("recovery_deployment_started");
+    }
+    if (state.parachute_deployed && !state.parachute_fully_inflated &&
+        state.time_s - state.parachute_deployment_start_time_s >= config_.vehicle.parachute_inflation_time_s) {
+      state.parachute_fully_inflated = true;
+      result.events.emplace_back("recovery_fully_inflated");
     }
     if (state.time_s >= next_telemetry) {
       const AirProperties air = atmosphere_at(config_.environment, state.time_s, state.position_enu_m.z()); const Vec3 relative_velocity = state.velocity_enu_mps - air.wind_enu_mps; const double speed = relative_velocity.norm(); const double q = 0.5*air.density*speed*speed; const Vec3 relative_body = state.q_body_to_enu.to_rotation_matrix().transpose()*relative_velocity;
@@ -239,23 +317,25 @@ SimulationResult SimulationEngine::run() const {
       telemetry.latitude_deg = wgs84[0]; telemetry.longitude_deg = wgs84[1]; telemetry.altitude_msl_m = wgs84[2];
       telemetry.velocity_enu_mps = state.velocity_enu_mps; telemetry.quaternion = state.q_body_to_enu;
       telemetry.euler_rad = euler_from(state.q_body_to_enu); telemetry.omega_body_rad_s = state.omega_body_rad_s;
-      telemetry.canard_deflection_rad = deflections; telemetry.pid_output = {0.5*(commands[0]-commands[2]), 0.5*(commands[1]-commands[3]), 0.0};
+      telemetry.canard_deflection_rad = active_correction ? deflections : std::array<double, 4>{};
+      telemetry.pid_output = active_correction ? Vec3{0.5*(commands[0]-commands[2]), 0.5*(commands[1]-commands[3]), 0.0} : Vec3::Zero();
       telemetry.altitude_agl_m = std::max(0.0,state.position_enu_m.z()); telemetry.mach = speed/air.sound_speed_mps; telemetry.dynamic_pressure_pa = q;
       telemetry.air_temperature_k = air.temperature_k; telemetry.air_pressure_pa = air.pressure_pa;
       telemetry.air_relative_humidity = air.relative_humidity; telemetry.air_density_kg_m3 = air.density;
       telemetry.surface_temperature_k = air.temperature_k+config_.environment.friction_heat_coefficient*speed*speed;
       telemetry.estimated_altitude_agl_m = estimated_altitude; telemetry.parachute_deployed = state.parachute_deployed;
       telemetry.wind_enu_mps = air.wind_enu_mps; telemetry.relative_velocity_enu_mps = relative_velocity;
-      telemetry.controller_error_rad = {0.0, config_.controller.target_pitch_rad-telemetry.euler_rad.y(), config_.controller.target_yaw_rad-telemetry.euler_rad.z()};
+      telemetry.controller_error_rad = direction_error_body(state.q_body_to_enu, target_direction_enu);
       telemetry.airspeed_mps = speed; telemetry.thrust_n = thrust_at(config_.vehicle,state.time_s); telemetry.mass_kg = mass.mass_kg;
       telemetry.drag_force_n = q*config_.vehicle.reference_area_m2*aero.cd; telemetry.rain_impact_force_n = q*config_.vehicle.reference_area_m2*config_.environment.rain_cd_delta;
-      telemetry.canard_lift_n = q*config_.vehicle.canard_area_m2*config_.vehicle.canard_cl_alpha_per_rad*std::max({std::abs(deflections[0]),std::abs(deflections[1]),std::abs(deflections[2]),std::abs(deflections[3])});
+      telemetry.canard_lift_n = active_correction ? q*config_.vehicle.canard_area_m2*config_.vehicle.canard_cl_alpha_per_rad*std::max({std::abs(deflections[0]),std::abs(deflections[1]),std::abs(deflections[2]),std::abs(deflections[3])}) : 0.0;
       telemetry.static_margin_calibers = (config_.vehicle.cp_m-mass.cg_m)/config_.vehicle.diameter_m; telemetry.friction_heat_proxy = config_.environment.friction_heat_coefficient*speed*speed;
       telemetry.cg_m = mass.cg_m; telemetry.inertia_kg_m2 = mass.inertia.diagonal(); telemetry.on_rail = state.on_rail;
       telemetry.parachute_cds_m2 = parachute_cds_at(state,config_.vehicle); telemetry.barometer_altitude_agl_m = baro; telemetry.gps_altitude_agl_m = gps;
       telemetry.imu_acceleration_body_mps2 = state.q_body_to_enu.to_rotation_matrix().transpose()*dynamics(state,config_,deflections).velocity_dot + config_.sensors.imu_accel_noise_std_mps2*Vec3{deterministic_noise(config_.sensors.seed,state.time_s,0.2),deterministic_noise(config_.sensors.seed,state.time_s,0.4),deterministic_noise(config_.sensors.seed,state.time_s,0.6)};
       result.samples.push_back(std::move(telemetry)); next_telemetry += config_.telemetry_period_s;
     }
+    previous_altitude_agl_m = state.position_enu_m.z();
     state = rk4_step(state, config_, deflections, config_.integration_step_s);
     if (state.on_rail) { const double distance = std::max(0.0, state.position_enu_m.dot(rail_direction)); const double velocity = std::max(0.0, state.velocity_enu_mps.dot(rail_direction)); state.position_enu_m=distance*rail_direction; state.velocity_enu_mps=velocity*rail_direction; state.q_body_to_enu=rail_orientation; state.omega_body_rad_s.setZero(); }
     if (state.position_enu_m.z() <= 0.0 && state.time_s > 1.0 && !state.on_rail) { result.events.emplace_back("landing"); break; }

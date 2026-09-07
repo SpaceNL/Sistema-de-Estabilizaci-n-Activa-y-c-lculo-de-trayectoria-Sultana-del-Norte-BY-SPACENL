@@ -201,3 +201,4 @@ straight and the wake behind it collapses, dropping downforce by more than half,
 then swings back for the corner. Both profiles are inverted NACA sections, so
 lift is negative: this wing pushes down.
 Scene: [`examples/macarena.afoil`](examples/macarena.afoil).
+

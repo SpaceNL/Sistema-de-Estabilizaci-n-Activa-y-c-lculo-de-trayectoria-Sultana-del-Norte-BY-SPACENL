@@ -320,6 +320,51 @@ def test_phase_snapshots_require_parachute_deployment() -> None:
         CfdTab._requests(tab)
 
 
+def test_no_canard_flight_is_sanitized_before_cfd_snapshots() -> None:
+    enabled: list[bool] = []
+    status: list[str] = []
+    sample = SimpleNamespace(
+        time_s=0.0,
+        canard_deflection_rad=(0.1, -0.2, 0.3, -0.4),
+        airspeed_mps=20.0,
+        relative_velocity_enu_mps=(20.0, 0.0, 0.0),
+        quaternion=SimpleNamespace(w=1.0, x=0.0, y=0.0, z=0.0),
+        dynamic_pressure_pa=240.0,
+        canard_lift_n=17.0,
+        drag_force_n=5.0,
+        wind_enu_mps=(0.0, 0.0, 0.0),
+        air_temperature_k=290.0,
+        air_pressure_pa=95_000.0,
+        air_relative_humidity=0.3,
+        air_density_kg_m3=1.1,
+        parachute_deployed=False,
+        parachute_cds_m2=0.0,
+        cg_m=0.5,
+    )
+    tab = SimpleNamespace(
+        _weather_wind_enu=(0.0, 0.0, 0.0),
+        _vehicle={"mass": {"cg_dry_m": 0.5}},
+        _weather_value=lambda _field, fallback: fallback,
+        _populate_history_table=lambda: None,
+        _populate_phase_snapshots=lambda: None,
+        _phase_snapshots=(),
+        _phase_snapshot_error="sin snapshots",
+        _animate_sample=lambda _index: None,
+        play_canards=SimpleNamespace(setEnabled=enabled.append),
+        status=SimpleNamespace(setText=status.append),
+    )
+
+    CfdTab.set_flight_result(
+        tab, SimpleNamespace(samples=(sample,)), canards_present=False
+    )
+
+    assert tab._flight_schedule == ((0.0, 0.0, 0.0, 0.0, 0.0),)
+    assert tab._flight_details[0]["canards"] == (0.0, 0.0, 0.0, 0.0)
+    assert tab._flight_details[0]["lift_n"] == 0.0
+    assert tab._flight_details[0]["action"] == "sistema de canards ausente"
+    assert enabled[-1] is False
+
+
 def test_cfd_tab_exposes_only_the_fixed_five_phase_workflow() -> None:
     source = Path(cfd_tab_module.__file__).read_text(encoding="utf-8")
     for obsolete_control in (

@@ -396,11 +396,20 @@ class CfdTab(QWidget):
         self.rain.setValue(float(weather.rain_rate_mm_h))
         self._preview()
 
-    def set_flight_result(self, result: object) -> None:
+    def set_flight_result(
+        self, result: object, *, canards_present: bool = True
+    ) -> None:
         """Use the native 6-DoF/PID canard history for a transient CFD replay."""
         samples = tuple(result.samples)
         self._flight_schedule = tuple(
-            (float(sample.time_s), *(float(math.degrees(angle)) for angle in sample.canard_deflection_rad))
+            (
+                float(sample.time_s),
+                *(
+                    tuple(float(math.degrees(angle)) for angle in sample.canard_deflection_rad)
+                    if canards_present
+                    else (0.0, 0.0, 0.0, 0.0)
+                ),
+            )
             for sample in samples
         )
         self._flight_speed_schedule = tuple(
@@ -421,9 +430,17 @@ class CfdTab(QWidget):
             details.append({
                 "time_s": schedule[0],
                 "canards": canards,
-                "action": canard_correction_label(canards, previous),
+                "action": (
+                    canard_correction_label(canards, previous)
+                    if canards_present
+                    else "sistema de canards ausente"
+                ),
                 "dynamic_pressure_pa": float(getattr(sample, "dynamic_pressure_pa", 0.0)),
-                "lift_n": float(getattr(sample, "canard_lift_n", 0.0)),
+                "lift_n": (
+                    float(getattr(sample, "canard_lift_n", 0.0))
+                    if canards_present
+                    else 0.0
+                ),
                 "drag_n": float(getattr(sample, "drag_force_n", 0.0)),
                 "wind_enu_mps": tuple(float(value) for value in getattr(sample, "wind_enu_mps", self._weather_wind_enu)),
                 "temperature_k": float(getattr(sample, "air_temperature_k", self._weather_value("surface_temperature_k", 288.15))),
@@ -440,9 +457,14 @@ class CfdTab(QWidget):
         self._flight_details = tuple(details)
         self._populate_history_table()
         self._populate_phase_snapshots()
-        self.play_canards.setEnabled(bool(self._flight_schedule))
+        self.play_canards.setEnabled(bool(self._flight_schedule) and canards_present)
         if self._flight_schedule:
-            if self._phase_snapshots:
+            if not canards_present:
+                self.status.setText(
+                    "Trayectoria sin canards cargada: snapshots CFD de cuerpo fijo, "
+                    "sin zonas móviles ni corrección de vuelo."
+                )
+            elif self._phase_snapshots:
                 self.status.setText(
                     f"Historial PID real cargado: {len(self._flight_schedule)} muestras. "
                     "Se seleccionaron cinco snapshots CFD estáticos de las fases de vuelo."
@@ -450,6 +472,35 @@ class CfdTab(QWidget):
             else:
                 self.status.setText(self._phase_snapshot_error)
             self._animate_sample(0)
+
+    def set_flight_variant(
+        self,
+        result: object,
+        scenario: object,
+        variant: str,
+        canards_present: bool,
+    ) -> None:
+        """Load the detailed physical variant and invalidate prior CFD state."""
+        self.clear_flight_result()
+        self.set_scenario(scenario)
+        self._flight_variant = variant
+        self._cfd_canards_present = bool(canards_present)
+        self.set_flight_result(result, canards_present=canards_present)
+        for control in self.canards:
+            control.setEnabled(bool(canards_present))
+            if not canards_present:
+                control.setValue(0.0)
+        if not canards_present:
+            self.play_canards.setChecked(False)
+            self.play_canards.setEnabled(False)
+            self.history_detail.setText(
+                "Variante sin canards: superficies y sistema de corrección ausentes; "
+                "los snapshots CFD son de cuerpo fijo."
+            )
+            self.status.setText(
+                "Trayectoria sin canards cargada. No se crearán intervalos ni zonas "
+                "de movimiento de canards."
+            )
 
     def _populate_phase_snapshots(self) -> None:
         self.snapshot_list.clear()

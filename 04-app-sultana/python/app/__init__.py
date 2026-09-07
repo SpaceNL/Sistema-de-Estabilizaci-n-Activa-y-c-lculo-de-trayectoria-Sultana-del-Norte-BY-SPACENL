@@ -1,1 +1,2 @@
 """Sultana desktop application package."""
+
