@@ -8,7 +8,7 @@ Esta sección reúne la documentación técnica curada del **sistema de estabili
 |---|---|---|
 | Reporte técnico Sultana del Norte 2026 | **Referencia integral vigente** | [PDF](informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.pdf) · [DOCX editable](informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.docx) |
 
-El reporte técnico de 84 páginas integra planteamiento, arquitectura, electrónica, modelo físico, control, firmware, CAD, CFD, aplicación, validación declarada, limitaciones y anexos. Cuando exista una discrepancia con un documento de mayo de 2026, prevalecen el código versionado, los README de cada área y este reporte final.
+El reporte técnico de 84 páginas integra planteamiento, arquitectura, electrónica, modelo físico, control, firmware, CAD, CFD, aplicación, validación declarada, limitaciones y anexos. La aplicación v1.1.0 es posterior al cierre editorial del reporte; para comparación con/sin canards, importación OpenRocket y límites vigentes prevalecen el código versionado y los README de cada área.
 
 ## Material complementario
 
@@ -29,7 +29,7 @@ El reporte técnico de 84 páginas integra planteamiento, arquitectura, electró
 
 ## Arquitectura
 
-La vista compacta de componentes y flujo de datos está en [arquitectura-del-sistema.md](arquitectura/arquitectura-del-sistema.md).
+La vista compacta de componentes y flujo de datos está en [arquitectura-del-sistema.md](arquitectura/arquitectura-del-sistema.md). El contrato de la simulación comparativa está documentado en [comparacion-fisica-canards.md](arquitectura/comparacion-fisica-canards.md).
 
 ## Curaduría
 

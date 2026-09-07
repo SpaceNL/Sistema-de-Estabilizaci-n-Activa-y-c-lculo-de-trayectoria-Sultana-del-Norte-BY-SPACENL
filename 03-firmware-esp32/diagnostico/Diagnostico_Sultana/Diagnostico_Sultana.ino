@@ -16,6 +16,7 @@
 #include <ESP32Servo.h>
 #include <RF24.h>
 #include <TinyGPS++.h>
+#include "../../CanardLimits.h"
 
 // ----------------------- PINES DEL ESQUEMA -----------------------
 const int PIN_BNO_RST = 4;
@@ -162,8 +163,8 @@ void moverServo(int numero, float grados) {
     Serial.println("ERROR: primero escribe ARMAR SERVOS X08");
     return;
   }
-  if (numero < 1 || numero > 4 || !isfinite(grados) || fabs(grados) > 10.0f) {
-    Serial.println("ERROR: usa SERVO numero grados; numero 1-4, grados -10 a +10");
+  if (numero < 1 || numero > 4 || !isfinite(grados) || !canardAngleWithinLimit(grados)) {
+    Serial.println("ERROR: usa SERVO numero grados; numero 1-4, grados -20 a +20");
     return;
   }
 

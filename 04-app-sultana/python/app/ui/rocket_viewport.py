@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+from bisect import bisect_left
 import math
+from types import SimpleNamespace
 
 import numpy as np
 from PySide6.QtCore import QTimer
@@ -22,6 +24,14 @@ class RocketViewport(QWidget):
         self._rocket_mesh = None; self._rocket_mesh_center = None; self._rocket_mesh_length = 1.0
         self._rocket_actors: dict[str, object] = {}
         self._parachute_actor = None; self._parachute_shroud_actors: list[object] = []; self._parachute_shroud_meshes: list[object] = []
+        self._variant_samples: dict[str, list[object]] = {}
+        self._variant_actor_sets: dict[str, dict[str, object]] = {}
+        self._variant_actor_modes: dict[str, str] = {}
+        self._variant_parachute_actors: dict[str, object] = {}
+        self._variant_shroud_actors: dict[str, list[object]] = {}
+        self._variant_shroud_meshes: dict[str, list[object]] = {}
+        self._variant_times: dict[str, float] = {}
+        self._primary_variant = "with_canards"
         self._parachute_line_count = 10
         layout = QVBoxLayout(self); layout.setContentsMargins(0, 0, 0, 0)
         try:
@@ -138,33 +148,126 @@ class RocketViewport(QWidget):
         self._set_orbit_camera(np.array([0.0, 0.0, 0.0]), min(max(self._extent * 0.9, 85.0), 420.0))
         self._render_scene()
 
+    def clear_results(self) -> None:
+        self._samples = []
+        self._variant_samples.clear()
+        self._clear_dynamic_actor_cache()
+        if self._plotter is not None:
+            self._plotter.clear()
+            if self._terrain is not None:
+                self.show_terrain_preview()
+
+    def clear_bundle(self) -> None:
+        self.clear_results()
+
     def show_result(self, result: object) -> None:
-        if not self._plotter or not result.samples: return
-        self._samples = list(result.samples)
-        points = np.asarray([sample.position_enu_m for sample in self._samples], dtype=float)
-        self._extent = max(float(np.ptp(points, axis=0).max()), 50.0)
-        self._visual_scale = max(12.0, self._extent * 0.090)  # intentionally enlarged for legibility over the map
-        points = points.copy()
-        points[-1, 2] = -0.24  # touchdown is rendered on the textured ground plane
-        self._plotter.clear(); self._clear_dynamic_actor_cache(); self._plotter.set_background("#2c83ba", top="#d8f3ff"); self._plotter.add_axes(line_width=2)
-        self._add_world(points)
-        parachute_index = next((index for index, sample in enumerate(self._samples) if sample.parachute_deployed), None)
-        if parachute_index is None:
-            self._add_trajectory(points, "#e2772c", "trayectoria-completa")
-        else:
-            self._add_trajectory(points[:parachute_index + 1], "#e2772c", "ascenso-propulsado")
-            self._add_trajectory(points[parachute_index:], "#13a56d", "descenso-paracaidas")
-            opening = points[parachute_index]
-            self._plotter.add_mesh(self._pv.Sphere(center=opening, radius=self._visual_scale * 0.26), color="#ffb000", name="parachute-opening")
-            self._plotter.add_point_labels([opening], ["APERTURA DE PARACAIDAS"], point_size=0, font_size=13, text_color="#3b2a16", name="opening-label")
-        self._plotter.add_mesh(self._pv.Sphere(center=points[0], radius=self._visual_scale * 0.16), color="#34e59a", name="launch-marker")
-        landing_pin = self._pv.Cone(center=points[-1] + np.array([0.0, 0.0, self._visual_scale * 0.42]), direction=(0, 0, 1), radius=self._visual_scale * 0.22, height=self._visual_scale * 0.84)
-        self._plotter.add_mesh(landing_pin, color="#e23a2e", name="landing-marker")
-        self._plotter.add_mesh(self._pv.Sphere(center=points[-1], radius=self._visual_scale * 0.13), color="#ffca28", name="landing-contact")
-        self._plotter.add_point_labels([points[0], points[-1]], ["DESPEGUE", "ATERRIZAJE"], point_size=0, font_size=13, text_color="#3b2a16", name="site-labels")
-        self._plotter.add_text("Escena 3D interactiva: arrastra para girar, rueda para zoom", font_size=10, color="#102030", name="title")
-        self.set_sample_index(0)
-        self._set_orbit_camera(points[0], min(max(self._visual_scale * 6.0, 85.0), 360.0))
+        bundle = SimpleNamespace(
+            with_canards=result,
+            without_canards=None,
+            result_for=lambda key: result if key == "with_canards" else None,
+        )
+        self.show_bundle(bundle, "with_canards")
+
+    def show_bundle(self, bundle: object, primary_key: str) -> None:
+        """Render every available variant in one shared ENU scene."""
+        if not self._plotter:
+            return
+        variant_samples = {
+            key: list(bundle.result_for(key).samples)
+            for key in ("with_canards", "without_canards")
+            if bundle.result_for(key) is not None and bundle.result_for(key).samples
+        }
+        if not variant_samples:
+            return
+        if primary_key not in variant_samples:
+            primary_key = next(iter(variant_samples))
+        self._variant_samples = variant_samples
+        self._primary_variant = primary_key
+        self._samples = variant_samples[primary_key]
+        all_points = np.vstack([
+            np.asarray([sample.position_enu_m for sample in samples], dtype=float)
+            for samples in variant_samples.values()
+        ])
+        self._extent = max(float(np.ptp(all_points, axis=0).max()), 50.0)
+        self._visual_scale = max(12.0, self._extent * 0.090)
+        self._plotter.clear()
+        self._clear_dynamic_actor_cache()
+        self._plotter.set_background("#2c83ba", top="#d8f3ff")
+        self._plotter.add_axes(line_width=2)
+        self._add_world(all_points)
+        colors = {
+            "with_canards": "#e87924",
+            "without_canards": "#2684ff",
+        }
+        labels = {
+            "with_canards": "CON CANARDS",
+            "without_canards": "SIN CANARDS",
+        }
+        for key, samples in variant_samples.items():
+            points = np.asarray(
+                [sample.position_enu_m for sample in samples], dtype=float
+            ).copy()
+            points[-1, 2] = -0.24
+            self._add_trajectory(points, colors[key], f"trajectory-{key}")
+            parachute_index = next(
+                (
+                    index
+                    for index, sample in enumerate(samples)
+                    if sample.parachute_deployed
+                ),
+                None,
+            )
+            if parachute_index is not None:
+                opening = points[parachute_index]
+                self._plotter.add_mesh(
+                    self._pv.Sphere(
+                        center=opening, radius=self._visual_scale * 0.20
+                    ),
+                    color=colors[key],
+                    name=f"parachute-opening-{key}",
+                )
+            landing_pin = self._pv.Cone(
+                center=points[-1]
+                + np.array([0.0, 0.0, self._visual_scale * 0.42]),
+                direction=(0, 0, 1),
+                radius=self._visual_scale * 0.20,
+                height=self._visual_scale * 0.84,
+            )
+            self._plotter.add_mesh(
+                landing_pin, color=colors[key], name=f"landing-marker-{key}"
+            )
+            self._plotter.add_point_labels(
+                [points[-1]],
+                [f"ATERRIZAJE · {labels[key]}"],
+                point_size=0,
+                font_size=11,
+                text_color="#3b2a16",
+                name=f"landing-label-{key}",
+            )
+        launch = np.asarray(self._samples[0].position_enu_m, dtype=float)
+        self._plotter.add_mesh(
+            self._pv.Sphere(center=launch, radius=self._visual_scale * 0.16),
+            color="#34e59a",
+            name="launch-marker",
+        )
+        self._plotter.add_point_labels(
+            [launch],
+            ["DESPEGUE"],
+            point_size=0,
+            font_size=13,
+            text_color="#3b2a16",
+            name="launch-label",
+        )
+        self._plotter.add_text(
+            "Escena 3D comparativa: naranja con canards · azul sin canards",
+            font_size=10,
+            color="#102030",
+            name="title",
+        )
+        self.set_playback_time(float(self._samples[0].time_s))
+        self._set_orbit_camera(
+            launch, min(max(self._visual_scale * 6.0, 85.0), 360.0)
+        )
 
     def _add_trajectory(self, points: np.ndarray, color: str, name: str) -> None:
         """Add a thick tube so ascent/descent remains visible over a textured terrain map."""
@@ -248,23 +351,140 @@ class RocketViewport(QWidget):
         up = np.cross(right, forward); up /= max(np.linalg.norm(up), 1e-9)
         return forward, right, up
 
+    @staticmethod
+    def _quaternion_values(quaternion: object) -> np.ndarray:
+        return np.asarray(
+            [quaternion.w, quaternion.x, quaternion.y, quaternion.z], dtype=float
+        )
+
+    @staticmethod
+    def _forward_from_quaternion(quaternion: object) -> np.ndarray:
+        w, x, y, z = RocketViewport._quaternion_values(quaternion)
+        norm = max(float(np.linalg.norm((w, x, y, z))), 1e-12)
+        w, x, y, z = w / norm, x / norm, y / norm, z / norm
+        return np.asarray(
+            [
+                1.0 - 2.0 * (y * y + z * z),
+                2.0 * (x * y + w * z),
+                2.0 * (x * z - w * y),
+            ],
+            dtype=float,
+        )
+
+    @staticmethod
+    def _sample_at_time(samples: list[object], time_s: float) -> object:
+        times = [float(sample.time_s) for sample in samples]
+        clamped = min(max(float(time_s), times[0]), times[-1])
+        right_index = bisect_left(times, clamped)
+        if right_index <= 0:
+            return samples[0]
+        if right_index >= len(samples):
+            return samples[-1]
+        right = samples[right_index]
+        if math.isclose(float(right.time_s), clamped, abs_tol=1e-12):
+            return right
+        left = samples[right_index - 1]
+        span = float(right.time_s) - float(left.time_s)
+        fraction = 0.0 if span <= 0.0 else (clamped - float(left.time_s)) / span
+        left_q = RocketViewport._quaternion_values(left.quaternion)
+        right_q = RocketViewport._quaternion_values(right.quaternion)
+        if float(np.dot(left_q, right_q)) < 0.0:
+            right_q = -right_q
+        quaternion = left_q + fraction * (right_q - left_q)
+        quaternion /= max(float(np.linalg.norm(quaternion)), 1e-12)
+        return SimpleNamespace(
+            time_s=clamped,
+            position_enu_m=(1.0 - fraction)
+            * np.asarray(left.position_enu_m, dtype=float)
+            + fraction * np.asarray(right.position_enu_m, dtype=float),
+            velocity_enu_mps=(1.0 - fraction)
+            * np.asarray(left.velocity_enu_mps, dtype=float)
+            + fraction * np.asarray(right.velocity_enu_mps, dtype=float),
+            quaternion=SimpleNamespace(
+                w=quaternion[0],
+                x=quaternion[1],
+                y=quaternion[2],
+                z=quaternion[3],
+            ),
+            canard_deflection_rad=(1.0 - fraction)
+            * np.asarray(left.canard_deflection_rad, dtype=float)
+            + fraction * np.asarray(right.canard_deflection_rad, dtype=float),
+            parachute_deployed=bool(left.parachute_deployed),
+        )
+
     def set_sample_index(self, index: int) -> None:
-        if not self._plotter or not self._samples or not 0 <= index < len(self._samples): return
+        if not self._plotter or not self._samples or not 0 <= index < len(self._samples):
+            return
         self._current_index = index
-        sample = self._samples[index]; position = np.asarray(sample.position_enu_m, dtype=float)
-        velocity = np.asarray(sample.velocity_enu_mps, dtype=float)
-        if np.linalg.norm(velocity) < 1e-6: velocity = np.array([0.0, 0.0, 1.0])
-        forward, right, up = self._basis(velocity); scale = self._visual_scale
-        self._add_rocket_model(position, forward, right, up, sample.canard_deflection_rad, scale)
-        self._add_parachute(position, forward, scale, sample.parachute_deployed)
+        self.set_playback_time(float(self._samples[index].time_s))
+
+    def set_playback_time(self, time_s: float) -> None:
+        if not self._plotter or not self._variant_samples:
+            return
+        for key, samples in self._variant_samples.items():
+            clamped = min(
+                max(float(time_s), float(samples[0].time_s)),
+                float(samples[-1].time_s),
+            )
+            self._variant_times[key] = clamped
+            sample = self._sample_at_time(samples, clamped)
+            position = np.asarray(sample.position_enu_m, dtype=float)
+            forward = self._forward_from_quaternion(sample.quaternion)
+            if np.linalg.norm(forward) < 1e-6:
+                forward = np.asarray(sample.velocity_enu_mps, dtype=float)
+            if np.linalg.norm(forward) < 1e-6:
+                forward = np.array([0.0, 0.0, 1.0])
+            forward, right, up = self._basis(forward)
+            present = key == "with_canards"
+            self._add_rocket_model(
+                position,
+                forward,
+                right,
+                up,
+                sample.canard_deflection_rad,
+                self._visual_scale,
+                variant=key,
+                canards_present=present,
+            )
+            self._add_parachute(
+                position,
+                forward,
+                self._visual_scale,
+                sample.parachute_deployed,
+                variant=key,
+            )
         # Camera deliberately does not move: QtInteractor remains free for user rotation/zoom.
         self._render_scene()
+
+    def set_primary_variant(self, key: str) -> None:
+        if key not in self._variant_samples:
+            return
+        self._primary_variant = key
+        self._samples = self._variant_samples[key]
+        current_time = self._variant_times.get(key, float(self._samples[0].time_s))
+        times = [float(sample.time_s) for sample in self._samples]
+        self._current_index = min(
+            range(len(times)), key=lambda index: abs(times[index] - current_time)
+        )
+        self._rocket_actors = self._variant_actor_sets.get(key, {})
+        self._parachute_actor = self._variant_parachute_actors.get(key)
+        self._parachute_shroud_actors = self._variant_shroud_actors.get(key, [])
+        self._parachute_shroud_meshes = self._variant_shroud_meshes.get(key, [])
+
+    def set_detail_variant(self, key: str) -> None:
+        self.set_primary_variant(key)
 
     def center_on_rocket(self) -> None:
         """Move only the camera to the current vehicle sample; the simulation state is unchanged."""
         if not self._plotter or not self._samples:
             return
-        position = np.asarray(self._samples[self._current_index].position_enu_m, dtype=float)
+        sample = self._sample_at_time(
+            self._samples,
+            self._variant_times.get(
+                self._primary_variant, float(self._samples[self._current_index].time_s)
+            ),
+        )
+        position = np.asarray(sample.position_enu_m, dtype=float)
         self._set_orbit_camera(position, max(self._visual_scale * 4.2, 35.0))
         self._render_scene()
 
@@ -280,6 +500,12 @@ class RocketViewport(QWidget):
         self._rocket_actors.clear()
         self._parachute_actor = None
         self._parachute_shroud_actors.clear(); self._parachute_shroud_meshes.clear()
+        self._variant_actor_sets.clear()
+        self._variant_actor_modes.clear()
+        self._variant_parachute_actors.clear()
+        self._variant_shroud_actors.clear()
+        self._variant_shroud_meshes.clear()
+        self._variant_times.clear()
 
     @staticmethod
     def _rotation_from_z(forward: np.ndarray) -> np.ndarray:
@@ -293,68 +519,133 @@ class RocketViewport(QWidget):
         skew = np.array(((0.0, -axis[2], axis[1]), (axis[2], 0.0, -axis[0]), (-axis[1], axis[0], 0.0)))
         return np.eye(3) + skew * axis_norm + skew @ skew * (1.0 - dot)
 
-    def _ensure_rocket_actors(self) -> None:
-        if self._rocket_actors or self._rocket_mesh is None:
-            return
+    def _ensure_rocket_actors(
+        self, variant: str, canards_present: bool
+    ) -> bool:
+        actors = self._variant_actor_sets.setdefault(variant, {})
+        if actors:
+            return self._variant_actor_modes.get(variant) == "mesh"
+        if self._rocket_mesh is None:
+            return False
+        group_ids = self._rocket_mesh.cell_data.get("GroupIds")
+        if group_ids is None and not canards_present:
+            # A monolithic mesh cannot prove physical canard removal.  Use the
+            # procedural no-canard geometry instead of displaying extra parts.
+            return False
+        if group_ids is None:
+            local = self._rocket_mesh.copy(deep=True)
+            local.translate(-self._rocket_mesh_center, inplace=True)
+            actors["rocket-model"] = self._plotter.add_mesh(
+                local,
+                color="#e87924",
+                smooth_shading=True,
+                name=f"{variant}-rocket-model",
+                reset_camera=False,
+            )
+            self._variant_actor_modes[variant] = "mesh"
+            return True
         local = self._rocket_mesh.copy(deep=True)
         local.translate(-self._rocket_mesh_center, inplace=True)
-        group_ids = local.cell_data.get("GroupIds")
-        if group_ids is None:
-            self._rocket_actors["rocket-model"] = self._plotter.add_mesh(local, color="#1976d2", smooth_shading=True, name="rocket-model", reset_camera=False)
-            return
         for name, groups, color, metallic in (
             ("rocket-body", (0,), "#1976d2", 0.18), ("rocket-copper", (1, 9), "#d86b16", 0.35),
             ("rocket-collar", (2, 7, 8), "#8eb6d8", 0.45), ("rocket-canards", (3, 4, 5, 6, 10, 11, 12, 13), "#17212b", 0.12),
         ):
+            if not canards_present and name in {"rocket-collar", "rocket-canards"}:
+                continue
             cells = np.flatnonzero(np.isin(group_ids, groups))
             if len(cells):
-                self._rocket_actors[name] = self._plotter.add_mesh(local.extract_cells(cells), color=color, smooth_shading=True, metallic=metallic, roughness=0.32, name=name, reset_camera=False)
+                actors[name] = self._plotter.add_mesh(
+                    local.extract_cells(cells),
+                    color=color,
+                    smooth_shading=True,
+                    metallic=metallic,
+                    roughness=0.32,
+                    name=f"{variant}-{name}",
+                    reset_camera=False,
+                )
+        self._variant_actor_modes[variant] = "mesh"
+        return True
 
-    def _add_rocket_model(self, position: np.ndarray, forward: np.ndarray, right: np.ndarray, up: np.ndarray, deflections: object, scale: float) -> None:
-        if self._rocket_mesh is not None:
-            self._ensure_rocket_actors()
+    def _add_rocket_model(
+        self,
+        position: np.ndarray,
+        forward: np.ndarray,
+        right: np.ndarray,
+        up: np.ndarray,
+        deflections: object,
+        scale: float,
+        *,
+        variant: str = "with_canards",
+        canards_present: bool = True,
+    ) -> None:
+        if self._ensure_rocket_actors(variant, canards_present):
             transform = np.eye(4)
             transform[:3, :3] = self._rotation_from_z(forward) * ((2.10 * scale) / self._rocket_mesh_length)
             transform[:3, 3] = position
-            for actor in self._rocket_actors.values():
+            for actor in self._variant_actor_sets[variant].values():
                 actor.user_matrix = transform
                 actor.SetVisibility(True)
+            if variant == self._primary_variant:
+                self._rocket_actors = self._variant_actor_sets[variant]
             return
         # Procedural fallback: white PVC body, copper nose and tail fins, upper black movable canards.
+        actors = self._variant_actor_sets.setdefault(variant, {})
+        self._variant_actor_modes[variant] = "procedural"
         body = self._pv.Cylinder(center=position - forward * (0.10 * scale), direction=forward, radius=0.12 * scale, height=0.92 * scale)
         nose = self._pv.Cone(center=position + forward * (0.53 * scale), direction=forward, radius=0.12 * scale, height=0.34 * scale)
-        collar = self._pv.Cone(center=position + forward * (0.03 * scale), direction=-forward, radius=0.20 * scale, height=0.16 * scale)
-        self._plotter.add_mesh(body, color="#f2f2ed", smooth_shading=True, name="rocket-body", reset_camera=False)
-        self._plotter.add_mesh(nose, color="#b5611c", smooth_shading=True, name="rocket-nose", reset_camera=False)
-        self._plotter.add_mesh(collar, color="#b8bbb7", smooth_shading=True, name="canard-collar", reset_camera=False)
+        actors["rocket-body"] = self._plotter.add_mesh(body, color="#f2f2ed", smooth_shading=True, name=f"{variant}-rocket-body", reset_camera=False)
+        actors["rocket-nose"] = self._plotter.add_mesh(nose, color="#b5611c", smooth_shading=True, name=f"{variant}-rocket-nose", reset_camera=False)
+        if canards_present:
+            collar = self._pv.Cone(center=position + forward * (0.03 * scale), direction=-forward, radius=0.20 * scale, height=0.16 * scale)
+            actors["rocket-collar"] = self._plotter.add_mesh(collar, color="#b8bbb7", smooth_shading=True, name=f"{variant}-rocket-collar", reset_camera=False)
         radial_axes = (up, right, -up, -right)
         tail_center = position - forward * (0.47 * scale)
         for fin_index, radial in enumerate(radial_axes):
             fin_center = tail_center + radial * (0.22 * scale)
             tail_fin = self._pv.Plane(center=fin_center, direction=radial, i_size=0.56 * scale, j_size=0.44 * scale)
-            self._plotter.add_mesh(tail_fin, color="#b85f18", name=f"tail-fin-{fin_index}", reset_camera=False)
-        for canard_index, (radial, deflection) in enumerate(zip(radial_axes, deflections)):
-            canard_center = position + forward * (0.02 * scale) + radial * (0.16 * scale)
-            canard = self._pv.Plane(center=canard_center, direction=radial, i_size=0.42 * scale, j_size=0.18 * scale)
-            canard.rotate_vector(forward, float(np.degrees(deflection)), point=canard_center, inplace=True)
-            self._plotter.add_mesh(canard, color="#111111", show_edges=True, edge_color="#29d9ff", name=f"canard-{canard_index}", reset_camera=False)
+            actors[f"tail-fin-{fin_index}"] = self._plotter.add_mesh(tail_fin, color="#b85f18", name=f"{variant}-tail-fin-{fin_index}", reset_camera=False)
+        if canards_present:
+            for canard_index, (radial, deflection) in enumerate(zip(radial_axes, deflections)):
+                canard_center = position + forward * (0.02 * scale) + radial * (0.16 * scale)
+                canard = self._pv.Plane(center=canard_center, direction=radial, i_size=0.42 * scale, j_size=0.18 * scale)
+                canard.rotate_vector(forward, float(np.degrees(deflection)), point=canard_center, inplace=True)
+                actors[f"canard-{canard_index}"] = self._plotter.add_mesh(canard, color="#111111", show_edges=True, edge_color="#29d9ff", name=f"{variant}-canard-{canard_index}", reset_camera=False)
+        if variant == self._primary_variant:
+            self._rocket_actors = actors
 
-    def _add_parachute(self, position: np.ndarray, forward: np.ndarray, scale: float, deployed: bool) -> None:
-        if self._parachute_actor is None:
+    def _add_parachute(
+        self,
+        position: np.ndarray,
+        forward: np.ndarray,
+        scale: float,
+        deployed: bool,
+        *,
+        variant: str = "with_canards",
+    ) -> None:
+        actor = self._variant_parachute_actors.get(variant)
+        shroud_actors = self._variant_shroud_actors.setdefault(variant, [])
+        shroud_meshes = self._variant_shroud_meshes.setdefault(variant, [])
+        if actor is None:
             canopy = self._pv.Sphere(radius=1.0, start_phi=0, end_phi=90)
-            self._parachute_actor = self._plotter.add_mesh(canopy, color="#e91e63", opacity=0.96, smooth_shading=True, name="parachute", reset_camera=False)
+            actor = self._plotter.add_mesh(canopy, color="#e91e63", opacity=0.96, smooth_shading=True, name=f"{variant}-parachute", reset_camera=False)
+            self._variant_parachute_actors[variant] = actor
             for index in range(self._parachute_line_count):
                 shroud = self._pv.Line((0.0, 0.0, 0.0), (0.0, 0.0, 0.01))
-                self._parachute_shroud_meshes.append(shroud)
-                self._parachute_shroud_actors.append(self._plotter.add_mesh(shroud, color="#ffd166", line_width=3, name=f"shroud-{index}", reset_camera=False))
+                shroud_meshes.append(shroud)
+                shroud_actors.append(self._plotter.add_mesh(shroud, color="#ffd166", line_width=3, name=f"{variant}-shroud-{index}", reset_camera=False))
         if not deployed:
-            self._parachute_actor.SetVisibility(False)
-            for actor in self._parachute_shroud_actors: actor.SetVisibility(False)
+            actor.SetVisibility(False)
+            for shroud_actor in shroud_actors:
+                shroud_actor.SetVisibility(False)
             return
         canopy_center = position + np.array([0.0, 0.0, 1.20 * scale])
         canopy_transform = np.eye(4); canopy_transform[:3, :3] *= 0.92 * scale; canopy_transform[:3, 3] = canopy_center
-        self._parachute_actor.user_matrix = canopy_transform; self._parachute_actor.SetVisibility(True)
+        actor.user_matrix = canopy_transform; actor.SetVisibility(True)
         for index, angle in enumerate(np.linspace(0, 2 * np.pi, self._parachute_line_count, endpoint=False)):
             anchor = canopy_center + np.array([np.cos(angle), np.sin(angle), -0.25]) * 0.72 * scale
-            self._parachute_shroud_meshes[index].points = np.asarray((anchor, position + forward * 0.08 * scale))
-            self._parachute_shroud_actors[index].SetVisibility(True)
+            shroud_meshes[index].points = np.asarray((anchor, position + forward * 0.08 * scale))
+            shroud_actors[index].SetVisibility(True)
+        if variant == self._primary_variant:
+            self._parachute_actor = actor
+            self._parachute_shroud_actors = shroud_actors
+            self._parachute_shroud_meshes = shroud_meshes

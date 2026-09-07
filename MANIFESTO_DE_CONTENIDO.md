@@ -41,8 +41,17 @@ Este documento registra cómo se transforma la entrega original en la publicaci�
 ### Software
 
 - Se excluyeron entornos virtuales, cachés, resultados, compilaciones y ejecutables anteriores.
-- La aplicación conserva 46 archivos Python, 5 C++, 107 de Kutta, 7 configuraciones y 31 recursos de datos.
+- La aplicación v1.1.0 conserva 70 archivos Python, 9 fuentes/cabeceras C++, el módulo Kutta, configuraciones reproducibles y dos modelos OpenRocket de referencia.
 - La identidad anterior fue eliminada de rutas, interfaz, protocolo propio y textos públicos.
+- Los binarios siguen fuera del historial Git y se publican como activos versionados de GitHub Releases.
+
+## Actualización `v1.1.0`
+
+- Se integró la comparación física con y sin canards, la importación OpenRocket/RASP y el Monte Carlo emparejado.
+- Se añadieron pruebas de configuración, importación, visualización, exportación y regresión física.
+- Firmware y núcleo nativo comparten el contrato de recorrido mecánico de ±20°.
+- El ejecutable único de Windows y su SHA-256 se publican en la Release `v1.1.0`.
+- Los paquetes multimedia y la distribución portable histórica permanecen en `v1.0.0`.
 
 ### Documentación
 

@@ -97,6 +97,23 @@ def _load_parameter_registry(path: Path) -> dict[str, Any]:
     return parameters
 
 
+def _actuator_state(actuators: dict[str, Any]) -> tuple[bool, bool]:
+    count = int(_require(actuators, "count", "actuators"))
+    present = bool(actuators.get("canards_present", True))
+    enabled = bool(actuators.get("correction_enabled", present))
+    if present and count != 4:
+        raise ConfigValidationError("v1 requires exactly four canards")
+    if not present and count != 0:
+        raise ConfigValidationError(
+            "Un vehículo sin canards debe declarar actuators.count = 0"
+        )
+    if enabled and not present:
+        raise ConfigValidationError(
+            "No se puede activar la corrección sin canards físicos"
+        )
+    return present, enabled
+
+
 def load_scenario(vehicle_path: str | Path, environment_path: str | Path) -> LoadedScenario:
     vehicle_file, environment_file = Path(vehicle_path), Path(environment_path)
     vehicle, environment = _read_yaml(vehicle_file), _read_yaml(environment_file)
@@ -111,11 +128,16 @@ def load_scenario(vehicle_path: str | Path, environment_path: str | Path) -> Loa
     for field in ("inertia_dry_kg_m2", "inertia_wet_kg_m2"):
         if any(value <= 0 for value in _vec3(_require(vehicle["mass"], field, "mass"), f"mass.{field}")):
             raise ConfigValidationError(f"mass.{field} values must be positive")
-    if int(_require(vehicle["actuators"], "count", "actuators")) != 4:
-        raise ConfigValidationError("v1 requires exactly four canards")
+    _actuator_state(vehicle["actuators"])
     for key in ("burn_time_s",):
         _positive(_require(vehicle["propulsion"], key, "propulsion"), f"propulsion.{key}")
-    if not isinstance(_require(vehicle["propulsion"], "thrust_curve_csv", "propulsion"), str):
+    propulsion_sources = (
+        "thrust_curve_csv" in vehicle["propulsion"],
+        "thrust_curve_inline" in vehicle["propulsion"],
+    )
+    if sum(propulsion_sources) != 1:
+        raise ConfigValidationError("propulsion must define exactly one thrust_curve_csv or thrust_curve_inline")
+    if propulsion_sources[0] and not isinstance(vehicle["propulsion"]["thrust_curve_csv"], str):
         raise ConfigValidationError("propulsion.thrust_curve_csv must be a relative CSV path")
     motors = vehicle["propulsion"].get("motors", [])
     if motors:
@@ -126,9 +148,14 @@ def load_scenario(vehicle_path: str | Path, environment_path: str | Path) -> Loa
         if not selected or selected not in motor_ids:
             raise ConfigValidationError("propulsion.selected_motor_id must identify one configured motor")
         for motor in motors:
-            for key in ("id", "label", "thrust_curve_csv"):
+            for key in ("id", "label"):
                 if not isinstance(motor.get(key), str) or not motor[key]:
                     raise ConfigValidationError(f"motor.{key} must be a non-empty string")
+            motor_sources = ("thrust_curve_csv" in motor, "thrust_curve_inline" in motor)
+            if sum(motor_sources) != 1:
+                raise ConfigValidationError("motor must define exactly one thrust_curve_csv or thrust_curve_inline")
+            if motor_sources[0] and (not isinstance(motor["thrust_curve_csv"], str) or not motor["thrust_curve_csv"]):
+                raise ConfigValidationError("motor.thrust_curve_csv must be a non-empty string")
             for key in ("grain_length_m", "propellant_mass_kg", "burn_time_s"):
                 _positive(motor.get(key), f"motor.{key}")
     rocketcea = vehicle["propulsion"].get("rocketcea")
@@ -183,7 +210,26 @@ def motor_options(scenario: LoadedScenario) -> list[tuple[str, str]]:
 
 def load_thrust_curve(scenario: LoadedScenario) -> list[tuple[float, float]]:
     motor = selected_motor(scenario)
-    source = motor["thrust_curve_csv"] if motor else scenario.vehicle["propulsion"]["thrust_curve_csv"]
+    propulsion = motor if motor else scenario.vehicle["propulsion"]
+    inline = propulsion.get("thrust_curve_inline")
+    if inline is not None:
+        if not isinstance(inline, list) or any(
+            not isinstance(row, (list, tuple)) or len(row) != 2 for row in inline
+        ):
+            raise ConfigValidationError("Inline thrust curve must have two or more increasing two-value rows")
+        curve = [
+            (
+                _positive(row[0], "thrust time", allow_zero=True),
+                _positive(row[1], "thrust", allow_zero=True),
+            )
+            for row in inline
+        ]
+        if len(curve) < 2 or any(
+            right[0] <= left[0] for left, right in zip(curve, curve[1:])
+        ):
+            raise ConfigValidationError("Inline thrust curve must have two or more increasing time samples")
+        return curve
+    source = propulsion["thrust_curve_csv"]
     path = _resolve_data_path(scenario, source)
     if not path.is_file():
         raise ConfigValidationError(f"Thrust curve not found: {path}")
@@ -311,10 +357,46 @@ def build_core_config(scenario: LoadedScenario, duration_s: float, request_predi
         setattr(cfg.launch_site, field, float(site[field]))
     mapping = {**geometry, **mass, **aero, **recovery}
     for field, value in mapping.items():
+        if field in {"body_surface", "fixed_fin_surface", "canard_surface"}:
+            continue
         if hasattr(cfg.vehicle, field):
             setattr(cfg.vehicle, field, value)
+    for field in ("body_surface", "fixed_fin_surface", "canard_surface"):
+        values = aero.get(field)
+        if values is None:
+            continue
+        if not isinstance(values, dict):
+            raise ConfigValidationError(f"aerodynamics.{field} must be a mapping")
+        surface = sultana_core.AerodynamicSurface()
+        surface.cn_alpha_per_rad = _positive(
+            values.get("cn_alpha_per_rad"),
+            f"aerodynamics.{field}.cn_alpha_per_rad",
+            allow_zero=True,
+        )
+        surface.cp_axial_m = _positive(
+            values.get("cp_axial_m"),
+            f"aerodynamics.{field}.cp_axial_m",
+            allow_zero=True,
+        )
+        setattr(cfg.vehicle, field, surface)
+    recovery_mode = str(recovery.get("mode", "apogee")).lower()
+    recovery_modes = {
+        "apogee": sultana_core.RecoveryMode.apogee,
+        "ejection": sultana_core.RecoveryMode.ejection,
+        "altitude": sultana_core.RecoveryMode.altitude,
+    }
+    if recovery_mode not in recovery_modes:
+        raise ConfigValidationError("recovery.mode must be apogee, ejection or altitude")
+    cfg.vehicle.recovery_mode = recovery_modes[recovery_mode]
+    if recovery_mode == "altitude":
+        cfg.vehicle.recovery_altitude_agl_m = _positive(
+            recovery.get("altitude_agl_m"), "recovery.altitude_agl_m"
+        )
     cfg.vehicle.max_canard_deflection_rad = math.radians(float(actuators["max_canard_deflection_deg"]))
     cfg.vehicle.max_canard_rate_rad_s = math.radians(float(actuators["max_canard_rate_deg_s"]))
+    canards_present, correction_enabled = _actuator_state(actuators)
+    cfg.vehicle.canards_present = canards_present
+    cfg.vehicle.correction_enabled = correction_enabled
     for field in ("canard_command_delay_s", "canard_mount_offset_rad"):
         if field in actuators and hasattr(cfg.vehicle, field):
             setattr(cfg.vehicle, field, np.array(actuators[field], dtype=float) if field.endswith("_rad") else float(actuators[field]))

@@ -1,0 +1,87 @@
+<?xml version='1.0' encoding='utf-8'?>
+<openrocket version="1.10" creator="OpenRocket 24.12">
+  <rocket>
+    <name>AKUDHAIEUCFHIWEFCKWUEFHIWUFHCWIFCUWHEFICUWHF</name>
+    <motorconfiguration configid="aa6aa33d-93ed-4a10-8a80-80ed48442279" default="true">
+      <stage number="0" active="true"/>
+    </motorconfiguration>
+    <subcomponents><stage><name>Etapa principal</name><subcomponents>
+      <nosecone>
+        <name>Ojiva</name><overridemass>0.07434456991776835</overridemass>
+        <overridecg>0.1261728540157621</overridecg><overridecd>0.05326684863817783</overridecd>
+        <material type="bulk" density="1250.0">PLA</material><length>0.18</length>
+        <thickness>0.002</thickness><shape>ellipsoid</shape><aftradius>0.025400000000000002</aftradius>
+      </nosecone>
+      <bodytube>
+        <name>Cuerpo</name><overridemass>0.298340718029624</overridemass>
+        <overridecg>0.35000000000000003</overridecg><overridecd>0.392951793689721</overridecd>
+        <material type="bulk" density="1390.0">PVC</material><length>0.7000000000000001</length>
+        <thickness>0.002</thickness><radius>0.025400000000000002</radius>
+        <motormount><overhang>0.0</overhang>
+          <motor configid="aa6aa33d-93ed-4a10-8a80-80ed48442279">
+            <type>single</type><manufacturer>AeroTech</manufacturer>
+            <digest>189c2c23a7eb1d2154694991283fb639</digest><designation>HP-H115DM</designation>
+            <diameter>0.029</diameter><length>0.203</length><delay>14.0</delay>
+          </motor>
+        </motormount>
+        <subcomponents>
+          <trapezoidfinset>
+            <name>Aletas trapezoidales posteriores</name><instancecount>4</instancecount><fincount>4</fincount>
+            <position type="bottom">0.0</position><overridemass>0.013994400000000006</overridemass>
+            <overridecg>0.09041496427229809</overridecg><overridecd>0.08107319514106062</overridecd>
+            <material type="bulk" density="170.0">Balsa</material><thickness>0.003</thickness>
+            <rootchord>0.147</rootchord><tipchord>0.049</tipchord>
+            <sweeplength>0.08959591425351553</sweeplength><height>0.07</height>
+          </trapezoidfinset>
+          <trapezoidfinset>
+            <name>Canards</name><instancecount>4</instancecount><fincount>4</fincount>
+            <position type="top">0.15</position><overridemass>0.07122150000000003</overridemass>
+            <overridecg>0.06206666666666666</overridecg><overridecd>0.020517370915946884</overridecd>
+            <material type="bulk" density="1250.0">PLA</material><thickness>0.005</thickness>
+            <rootchord>0.0931</rootchord><tipchord>0.0</tipchord>
+            <sweeplength>0.0931</sweeplength><height>0.07200000000000001</height>
+          </trapezoidfinset>
+          <masscomponent>
+            <name>Masa</name><position type="top">0.14</position><overridemass>0.35000000000000003</overridemass>
+            <overridecg>0.075</overridecg><overridecd>0.0</overridecd>
+            <packedlength>0.15</packedlength><packedradius>0.022000000000000002</packedradius>
+            <mass>0.35000000000000003</mass>
+          </masscomponent>
+          <parachute>
+            <name>Paracaídas</name><position type="top">0.02</position>
+            <overridemass>0.020355419236907257</overridemass><overridecg>0.0125</overridecg>
+            <overridecd>0.0</overridecd><packedlength>0.1</packedlength><packedradius>0.02</packedradius>
+            <cd>auto</cd><material type="surface" density="0.067">Ripstop nylon</material>
+            <deployevent>ejection</deployevent><deployaltitude>200.0</deployaltitude>
+            <deploydelay>0.0</deploydelay><diameter>0.5</diameter><linecount>10</linecount>
+          </parachute>
+          <engineblock>
+            <name>Retén de motor</name><position type="bottom">0.0</position>
+            <overridemass>0.06582264927801336</overridemass><overridecg>0.0125</overridecg>
+            <material type="bulk" density="2700.0">Aluminum</material><length>0.025</length>
+            <outerradius>auto</outerradius><thickness>0.008</thickness>
+          </engineblock>
+        </subcomponents>
+      </bodytube>
+    </subcomponents></stage></subcomponents>
+  </rocket>
+  <simulations>
+    <simulation status="notsimulated">
+      <name>Simulation 1</name><simulator>RK4Simulator</simulator><calculator>BarrowmanCalculator</calculator>
+      <conditions>
+        <configid>aa6aa33d-93ed-4a10-8a80-80ed48442279</configid>
+        <launchrodlength>1.0</launchrodlength><launchintowind>true</launchintowind>
+        <launchrodangle>0.0</launchrodangle><launchroddirection>90.0</launchroddirection>
+        <windaverage>2.0</windaverage><windturbulence>0.1</windturbulence>
+        <winddirection>1.5707963267948966</winddirection>
+        <wind model="average"><speed>2.0</speed><direction>1.5707963267948966</direction><standarddeviation>0.2</standarddeviation></wind>
+        <windmodeltype>Average</windmodeltype><launchaltitude>0.0</launchaltitude>
+        <launchlatitude>28.61</launchlatitude><launchlongitude>-80.6</launchlongitude>
+        <atmosphere model="isa"/><timestep>0.05</timestep><maxtime>1200.0</maxtime>
+      </conditions>
+      <flightdata maxaltitude="669.371" maxvelocity="141.848" maxacceleration="109.281"
+        maxmach="0.418" timetoapogee="11.209" flighttime="72.024" groundhitvelocity="10.215"
+        launchrodvelocity="14.282" deploymentvelocity="39.588" optimumdelay="9.566"/>
+    </simulation>
+  </simulations>
+</openrocket>

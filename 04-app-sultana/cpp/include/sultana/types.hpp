@@ -32,6 +32,10 @@ struct MassPoint {
   Vec3 inertia_kg_m2{Vec3::Zero()};
 };
 struct AeroPoint { double mach{}; double cd{}; double cn_alpha_per_rad{}; };
+struct AerodynamicSurface {
+  double cn_alpha_per_rad{};
+  double cp_axial_m{};
+};
 struct AtmospherePoint {
   double altitude_agl_m{};
   double temperature_k{};
@@ -47,6 +51,12 @@ struct CalibrationStatus {
   [[nodiscard]] bool complete() const { return thrust_curve && mass_properties && aerodynamics; }
 };
 
+enum class RecoveryMode {
+  Apogee,
+  Ejection,
+  Altitude,
+};
+
 struct VehicleModel {
   double diameter_m{0.0508};
   double reference_area_m2{0.0020268};
@@ -60,16 +70,26 @@ struct VehicleModel {
   Vec3 inertia_wet_kg_m2{0.028, 0.25, 0.25};
   double cd_base{0.55};
   double cp_m{0.78};
+  bool canards_present{true};
+  bool correction_enabled{true};
   double canard_area_m2{0.0012};
   double canard_arm_m{0.42};
   double canard_cl_alpha_per_rad{2.5};
-  double max_canard_deflection_rad{0.2617993878};
+  double max_canard_deflection_rad{0.3490658503988659};
   double max_canard_rate_rad_s{11.63552835};
   double parachute_area_m2{0.7};
   double parachute_cd{1.5};
   double parachute_deploy_delay_s{0.25};
   double parachute_inflation_time_s{0.8};
+  RecoveryMode recovery_mode{RecoveryMode::Apogee};
+  double recovery_altitude_agl_m{0.0};
   double body_cn_alpha_per_rad{2.0};
+  // Separated passive aerodynamic contributors. When their combined
+  // coefficient is zero, the solver retains compatibility with the legacy
+  // aggregate body_cn_alpha_per_rad/cp_m pair.
+  AerodynamicSurface body_surface{};
+  AerodynamicSurface fixed_fin_surface{};
+  AerodynamicSurface canard_surface{};
   double cd_alpha2{0.0};
   double cd_reynolds_per_log{0.0};
   double reference_reynolds{100000.0};
@@ -141,8 +161,11 @@ struct FlightState {
   Quaternion q_body_to_enu{1.0, 0.0, 0.0, 0.0};
   Vec3 omega_body_rad_s{Vec3::Zero()};
   bool parachute_deployed{false};
+  bool recovery_commanded{false};
+  bool parachute_fully_inflated{false};
   bool on_rail{true};
   double parachute_command_time_s{-1.0};
+  double parachute_deployment_start_time_s{-1.0};
 };
 
 struct TelemetrySample {

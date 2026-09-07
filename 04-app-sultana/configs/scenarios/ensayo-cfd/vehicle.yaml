@@ -33,7 +33,7 @@ aerodynamics:
   canard_cl_alpha_per_rad: 2.5
 actuators:
   count: 4
-  max_canard_deflection_deg: 15.0
+  max_canard_deflection_deg: 20.0
   max_canard_rate_deg_s: 666.67
   canard_command_delay_s: 0.02
   canard_mount_offset_rad:

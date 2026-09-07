@@ -19,6 +19,7 @@ Esta sección contiene los tres programas de aviónica de Sultana del Norte. Los
 - Radio: nRF24L01, canal 76, 250 kbps, CRC de 16 bits
 - Dirección del proyecto: `SNL01`
 - Protocolo de telemetría: versión 2, paquetes de 32 bytes
+- Límite mecánico compartido: ±20° mediante `CanardLimits.h`
 
 Bibliotecas verificadas:
 
@@ -79,6 +80,8 @@ arduino-cli compile --fqbn esp32:esp32:esp32s3 03-firmware-esp32/estacion-terren
 ## Comandos de banco
 
 El sketch de diagnóstico exige la frase `ARMAR SERVOS X08` antes de generar PWM. El control de vuelo acepta `ARMAR SULTANA`, `DESARMAR` y `ESTADO`; aun así, los canards siguen bloqueados mientras los dos seguros de movimiento permanezcan en `false`.
+
+Diagnóstico y control de vuelo usan el mismo límite definido en `03-firmware-esp32/CanardLimits.h`; las pruebas del núcleo C++ verifican ese contrato para evitar que aplicación y firmware diverjan.
 
 ## Resultado de compilación de referencia
 

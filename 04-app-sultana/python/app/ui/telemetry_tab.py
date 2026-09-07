@@ -107,10 +107,15 @@ class TelemetryTab(QWidget):
         self.mass_curve = self.thermal_plot.plot(pen=pg.mkPen("#3d3935", width=2), name="Masa kg")
         self.thrust_curve = self.thermal_plot.plot(pen=pg.mkPen("#e2772c", width=3), name="Empuje N")
         self.canard_plot = self._plot("Deflexion individual de canards", "grados")
+        # Keep the title directly inspectable for accessibility/tests while
+        # retaining PlotWidget as the public chart object.
+        self.canard_plot.titleLabel = self.canard_plot.plotItem.titleLabel
         self.canard_curves = [self.canard_plot.plot(pen=pg.mkPen(color, width=2), name=f"Canard {index + 1}") for index, color in enumerate(("#e2772c", "#9b3f73", "#43855a", "#7656a5"))]
         plot_options = (self.altitude_plot, self.attitude_plot, self.wind_plot, self.aero_plot, self.thermal_plot, self.canard_plot)
         for index, plot in enumerate(plot_options):
-            plot.setMinimumHeight(190)
+            # Keep all six charts and the playback/export bar reachable on a
+            # 1080p display with common Windows scaling.
+            plot.setMinimumHeight(150)
             plots_layout.addWidget(plot, index // 2, index % 2)
             line = pg.InfiniteLine(angle=90, movable=False, pen=pg.mkPen("#d8c9bb", width=1, style=Qt.DashLine))
             plot.addItem(line); self._plot_lines.append(line)
@@ -384,8 +389,21 @@ class TelemetryTab(QWidget):
         self.update_selection(index)
         self.sample_selected.emit(index)
 
-    def set_result(self, result: object) -> None:
+    def set_result(
+        self,
+        result: object,
+        *,
+        variant: str = "with_canards",
+        canards_present: bool = True,
+    ) -> None:
         self._result = result
+        self._variant = variant
+        self._canards_present = bool(canards_present)
+        self.canard_plot.setTitle(
+            "Deflexión individual de canards · con canards"
+            if canards_present
+            else "Sistema de canards ausente · sin canards"
+        )
         if self._serial.is_open:
             return
         samples = result.samples
@@ -409,6 +427,19 @@ class TelemetryTab(QWidget):
         self.events.clear(); self.events.addItems(result.events)
         self._timer.stop(); self.play_button.setChecked(False); self.timeline.setRange(0, len(samples) - 1); self.timeline.setValue(0)
         self._populate_canard_steps(samples, canards)
+        # setValue(0) emits nothing when the slider was already at zero.
+        # Populate the detail panel explicitly whenever a result is selected.
+        self.update_selection(0)
+
+    def clear_result(self) -> None:
+        self._result = None
+        self._timer.stop()
+        self.play_button.setChecked(False)
+        for curve in self._all_curves():
+            curve.setData([], [])
+        self.events.clear()
+        self.canard_steps.setRowCount(0)
+        self.current_values.setText("Sin trayectoria seleccionada.")
 
     def _populate_canard_steps(self, samples: object, canards: np.ndarray) -> None:
         self._step_stride = max(1, len(samples) // 350)
@@ -426,7 +457,30 @@ class TelemetryTab(QWidget):
         for line in self._plot_lines: line.setValue(sample.time_s)
         angles = [float(np.degrees(value)) for value in sample.canard_deflection_rad]
         wind = sample.wind_enu_mps
-        self.current_values.setText(f"t={sample.time_s:.2f} s | viento ENU=({wind[0]:.2f}, {wind[1]:.2f}, {wind[2]:.2f}) m/s | paracaidas={'SI' if sample.parachute_deployed else 'NO'}")
+        canard_state = (
+            "canards activos"
+            if getattr(self, "_canards_present", True)
+            else "sistema de canards ausente"
+        )
+        self.current_values.setText(f"t={sample.time_s:.2f} s | viento ENU=({wind[0]:.2f}, {wind[1]:.2f}, {wind[2]:.2f}) m/s | paracaidas={'SI' if sample.parachute_deployed else 'NO'} | {canard_state}")
+        if getattr(self, "_canards_present", True):
+            canard_details = (
+                f"L_canard = q S_c CLalpha delta = {sample.canard_lift_n:.3f} N\n"
+                "Mezcla cuatro canards: [pitch, yaw, -pitch, -yaw], limitada a +/-15 grados\n"
+                f"PID: u = Kp e + Ki integral(e) + Kd de/dt = "
+                f"({sample.pid_output[0]:.4f}, {sample.pid_output[1]:.4f}) rad\n\n"
+                f"Canard 1={angles[0]:.2f}°, C2={angles[1]:.2f}°, "
+                f"C3={angles[2]:.2f}°, C4={angles[3]:.2f}°\n"
+                f"Error controlador pitch/yaw = "
+                f"({sample.controller_error_rad[1]:.4f}, "
+                f"{sample.controller_error_rad[2]:.4f}) rad\n"
+            )
+        else:
+            canard_details = (
+                "Sistema de canards/PID: no instalado en esta variante\n"
+                "Fuerza, momento, deflexiones y salida de control de canards: "
+                "cero exacto por construcción\n"
+            )
         self.math.setPlainText(
             "CALCULOS DEL NUCLEO C++ EN ESTA MUESTRA\n\n"
             "Estado: x=[r_ENU, v_ENU, q_cuerpo_a_ENU, omega_cuerpo]\n"
@@ -439,13 +493,10 @@ class TelemetryTab(QWidget):
             f"D = q S Cd = {sample.drag_force_n:.3f} N\n"
             f"F_lluvia = q S DeltaCd_lluvia = {sample.rain_impact_force_n:.5f} N\n"
             f"Q_friccion (proxy) = h_c V_rel^2 = {sample.friction_heat_proxy:.6f}\n"
-            f"L_canard = q S_c CLalpha delta = {sample.canard_lift_n:.3f} N\n"
             f"Margen estatico = (x_cp - x_cg) / D = {sample.static_margin_calibers:.3f} calibres\n"
-            "Mezcla cuatro canards: [pitch, yaw, -pitch, -yaw], limitada a +/-15 grados\n"
-            f"PID: u = Kp e + Ki integral(e) + Kd de/dt = ({sample.pid_output[0]:.4f}, {sample.pid_output[1]:.4f}) rad\n\n"
-            f"Canard 1={angles[0]:.2f}°, C2={angles[1]:.2f}°, C3={angles[2]:.2f}°, C4={angles[3]:.2f}°\n"
-            f"Error controlador pitch/yaw = ({sample.controller_error_rad[1]:.4f}, {sample.controller_error_rad[2]:.4f}) rad\n"
-            f"Empuje={sample.thrust_n:.2f} N, masa={sample.mass_kg:.3f} kg, Mach={sample.mach:.3f}"
+            + canard_details
+            + f"Empuje={sample.thrust_n:.2f} N, masa={sample.mass_kg:.3f} kg, "
+            f"Mach={sample.mach:.3f}"
         )
         row = min(index // self._step_stride, self.canard_steps.rowCount() - 1)
         if row >= 0: self.canard_steps.selectRow(row)

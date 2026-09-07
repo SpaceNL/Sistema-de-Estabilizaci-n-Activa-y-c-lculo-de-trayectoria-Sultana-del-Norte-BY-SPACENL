@@ -15,7 +15,7 @@ flowchart LR
     RadioV <--> RadioT["Estación terrestre ESP32-S3"]
     RadioT --> App["Aplicación Sultana del Norte"]
     App --> Telemetria["Telemetría y análisis"]
-    App --> Simulacion["Simulación 6-DoF y trayectoria"]
+    App --> Simulacion["Simulación 6-DoF<br/>y comparación física"]
     App --> CFD["Laboratorio CFD y túnel 2D"]
 ```
 
@@ -35,5 +35,7 @@ flowchart LR
 - La dirección de radio propia del sistema es `SNL01` en ambos extremos.
 - Los paquetes binarios de vuelo y las líneas de estación terrestre deben mantenerse compatibles.
 - Los actuadores permanecen bloqueados por defecto hasta validar cableado, mezcla, sentidos y límites en banco.
+- El límite mecánico común es ±20° y se comparte entre firmware y pruebas nativas mediante `03-firmware-esp32/CanardLimits.h`.
+- La comparación con/sin canards mantiene entradas comunes y modelos físicos independientes; consulta [comparacion-fisica-canards.md](comparacion-fisica-canards.md).
 - El pinout definido en firmware es la referencia de software. El esquema electrónico conserva discrepancias documentadas que requieren confirmación física antes de energizar actuadores.
 - Los resultados CFD y HIL conservados son modelados o preliminares salvo que el documento indique explícitamente una medición experimental.

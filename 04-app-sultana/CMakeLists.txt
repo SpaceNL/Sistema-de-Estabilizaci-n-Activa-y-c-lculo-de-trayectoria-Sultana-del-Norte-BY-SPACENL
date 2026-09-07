@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(sultana_flight_simulator VERSION 1.0.0 LANGUAGES CXX)
+project(sultana_flight_simulator VERSION 1.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -26,6 +26,8 @@ if(NOT pybind11_FOUND)
 endif()
 
 add_library(sultana_physics STATIC
+  cpp/src/aerodynamics.cpp
+  cpp/src/attitude_controller.cpp
   cpp/src/simulation.cpp
 )
 target_include_directories(sultana_physics PUBLIC cpp/include)

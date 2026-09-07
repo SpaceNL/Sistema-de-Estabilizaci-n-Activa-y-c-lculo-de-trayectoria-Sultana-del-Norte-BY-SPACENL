@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.0.0"><img alt="Release v1.0.0" src="https://img.shields.io/badge/release-v1.0.0-f57c00?style=flat-square"></a>
+  <a href="https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.1.0"><img alt="Release v1.1.0" src="https://img.shields.io/badge/release-v1.1.0-f57c00?style=flat-square"></a>
   <img alt="ESP32-S3" src="https://img.shields.io/badge/ESP32--S3-3.3.2-e7352c?style=flat-square&logo=espressif">
   <img alt="Arduino" src="https://img.shields.io/badge/Arduino-firmware-00878f?style=flat-square&logo=arduino">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat-square&logo=python&logoColor=white">
-  <img alt="C++" src="https://img.shields.io/badge/C%2B%2B-17-00599c?style=flat-square&logo=cplusplus">
+  <img alt="C++" src="https://img.shields.io/badge/C%2B%2B-20-00599c?style=flat-square&logo=cplusplus">
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-0078d4?style=flat-square&logo=windows11">
 </p>
 
@@ -50,6 +50,8 @@ Este repositorio reúne el proyecto completo: diseño mecánico, evidencia CFD, 
 - Registra datos en microSD y transmite telemetría por nRF24L01.
 - Recibe y rotula telemetría mediante una estación terrestre ESP32-S3.
 - Simula trayectoria y dinámica de seis grados de libertad en la aplicación de escritorio.
+- Compara con las mismas entradas el vehículo con canards activos y una variante física sin canards.
+- Importa modelos OpenRocket y curvas RASP con trazabilidad de cada valor utilizado.
 - Visualiza mapas, telemetría, canards, fuerzas, Monte Carlo y dispersión de aterrizaje.
 - Prepara casos CFD externos con OpenFOAM y ofrece un túnel de viento 2D cualitativo.
 - Exporta resultados en CSV/Parquet y conserva escenarios configurables.
@@ -59,7 +61,7 @@ Este repositorio reúne el proyecto completo: diseño mecánico, evidencia CFD, 
 ```mermaid
 flowchart LR
     Sensors["BNO085 · BMP390 · GPS"] --> Flight["ESP32-S3<br/>estimación + PID a 200 Hz"]
-    Flight --> Safety["interbloqueos<br/>límites ±12°"]
+    Flight --> Safety["interbloqueos<br/>límites ±20°"]
     Safety --> Actuators["4 canards"]
     Flight --> Storage["microSD"]
     Flight <--> AirRadio["nRF24L01<br/>telemetría v2"]
@@ -74,12 +76,12 @@ La descripción de contratos, responsabilidades y límites entre componentes est
 
 ## Descargar la aplicación
 
-La Release [`v1.0.0`](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.0.0) contiene dos opciones para Windows 10/11 x64:
+La Release [`v1.1.0`](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.1.0) contiene la aplicación actualizada para Windows 10/11 x64:
 
 | Descarga | Recomendación | Enlace |
 |---|---|---|
-| Paquete portable ZIP | **Recomendado.** Extrae la carpeta y ejecuta la aplicación; suele iniciar más rápido | [`Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip`](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip) |
-| Ejecutable único | Un solo archivo; el primer inicio puede tardar más mientras prepara sus recursos | [`Sultana-del-Norte-v1.0.0-Windows-x64.exe`](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-v1.0.0-Windows-x64.exe) |
+| Ejecutable único | Aplicación completa; el primer inicio puede tardar mientras prepara sus recursos | [`Sultana-del-Norte-v1.1.0-Windows-x64.exe`](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.1.0/Sultana-del-Norte-v1.1.0-Windows-x64.exe) |
+| Portable anterior | Distribución portable estable de la versión 1.0.0 | [`Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip`](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip) |
 
 El programa puede abrir y usar simulación, mapas, telemetría y vistas previas sin Docker. **Docker Desktop solo es necesario para ejecutar casos externos de OpenFOAM.**
 
@@ -87,7 +89,7 @@ El programa puede abrir y usar simulación, mapas, telemetría y vistas previas 
 > Los binarios no tienen firma digital comercial. Windows SmartScreen puede mostrar una advertencia por editor desconocido. Compara el SHA-256 con `SHA256SUMS.txt` de la Release antes de ejecutar:
 >
 > ```powershell
-> Get-FileHash .\Sultana-del-Norte-v1.0.0-Windows-x64.exe -Algorithm SHA256
+> Get-FileHash .\Sultana-del-Norte-v1.1.0-Windows-x64.exe -Algorithm SHA256
 > ```
 
 ## Galería
@@ -107,12 +109,12 @@ El programa puede abrir y usar simulación, mapas, telemetría y vistas previas 
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/readme/app-simulador-3d.png" alt="Simulador 3D y mapa de trayectoria" width="100%"><br>
+      <img src="assets/readme/app-simulador-3d-v1.1.jpg" alt="Simulador 3D y mapa de trayectoria" width="100%"><br>
       <strong>Simulación y trayectoria</strong><br>
       Escenario, entorno, mapa y reproducción tridimensional.
     </td>
     <td width="50%" align="center">
-      <img src="assets/readme/app-laboratorio-cfd.png" alt="Laboratorio CFD de la aplicación" width="100%"><br>
+      <img src="assets/readme/app-laboratorio-cfd-v1.1.jpg" alt="Laboratorio CFD de la aplicación" width="100%"><br>
       <strong>Laboratorio aerodinámico</strong><br>
       Vista previa, canards, magnitudes y casos OpenFOAM.
     </td>
@@ -124,7 +126,7 @@ El programa puede abrir y usar simulación, mapas, telemetría y vistas previas 
 
 <br>
 
-![Panel de telemetría y análisis](assets/readme/app-telemetria.png)
+![Panel de telemetría y análisis](assets/readme/app-telemetria-v1.1.jpg)
 
 ![Comparativa aerodinámica de cinco iteraciones](01-diseno-cad/renders/comparativa-aletas-20-grados.png)
 
@@ -132,14 +134,14 @@ El programa puede abrir y usar simulación, mapas, telemetría y vistas previas 
 
 </details>
 
-## Estado técnico de `v1.0.0`
+## Estado técnico de `v1.1.0`
 
 | Componente | Verificación de referencia |
 |---|---|
 | Diagnóstico ESP32-S3 | Compila con ESP32 core 3.3.2; 455 483 bytes de flash |
 | Control de vuelo ESP32-S3 | Compila con ESP32 core 3.3.2; 429 243 bytes de flash |
 | Estación terrestre ESP32-S3 | Compila con ESP32 core 3.3.2; 321 739 bytes de flash |
-| Aplicación Python | 112 pruebas superadas |
+| Aplicación Python | 181 pruebas superadas |
 | Núcleo físico C++ | Compilación Release y 1/1 prueba CTest superada |
 | Módulo Kutta/Go | Pruebas superadas en sus paquetes |
 | Higiene del repositorio | 16 pruebas de estructura, identidad, secretos y contratos |
@@ -206,6 +208,7 @@ Los inventarios CSV de CAD, electrónica y documentación registran origen, tama
 - [Reporte técnico final — PDF](05-documentacion/informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.pdf)
 - [Reporte técnico final — DOCX editable](05-documentacion/informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.docx)
 - [Documentación curada y estados de revisión](05-documentacion/README.md)
+- [Notas de la versión v1.1.0](docs/releases/v1.1.0.md)
 - [Notas de la versión v1.0.0](docs/releases/v1.0.0.md)
 - [Video principal del proyecto](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-ExpoCiencias-2026.mp4)
 - [Material técnico y multimedia](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-v1.0.0-material-tecnico-y-multimedia.zip)

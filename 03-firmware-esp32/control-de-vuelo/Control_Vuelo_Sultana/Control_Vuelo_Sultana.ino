@@ -25,6 +25,7 @@
 #include <ESP32Servo.h>
 #include <RF24.h>
 #include <TinyGPS++.h>
+#include "../../CanardLimits.h"
 
 // Declaraciones adelantadas requeridas por el preprocesador de archivos .ino.
 struct PaqueteControl;
@@ -64,7 +65,6 @@ const int SERVO_MAX_US = 2100;
 int servoCentroUs[4] = {1500, 1500, 1500, 1500};
 int servoDireccion[4] = {+1, +1, +1, +1};  // CALIBRAR UNO POR UNO
 const float US_POR_GRADO = 1000.0f / 120.0f;
-const float ANGULO_MAX_CANARD = 12.0f;
 const float VELOCIDAD_MAX_CANARD_GRADOS_S = 400.0f;
 
 // Filas: servo 1..4. Columnas: roll, pitch, yaw.
@@ -573,14 +573,14 @@ void aplicarCanards(const Vector3 &ejes, float dt, bool activo) {
     float factor=1.0f;
     for (int s=0;s<4;s++) {
       for (int a=0;a<3;a++) deseado[s]+=mezclaCanards[s][a]*vectorEjes[a];
-      factor=max(factor,fabsf(deseado[s])/ANGULO_MAX_CANARD);
+      factor=max(factor,fabsf(deseado[s])/CANARD_DEFLECTION_LIMIT_DEG);
     }
     for (int s=0;s<4;s++) deseado[s]/=factor;
   }
 
   float pasoMax=VELOCIDAD_MAX_CANARD_GRADOS_S*limitar(dt,0,0.05f);
   for (int s=0;s<4;s++) {
-    float objetivo=limitar(deseado[s],-ANGULO_MAX_CANARD,ANGULO_MAX_CANARD);
+    float objetivo=limitCanardAngleDeg(deseado[s]);
     comandoCanard[s]+=limitar(objetivo-comandoCanard[s],-pasoMax,pasoMax);
     if (servos[s].attached()) {
       float pulso=servoCentroUs[s]+servoDireccion[s]*comandoCanard[s]*US_POR_GRADO;
@@ -613,7 +613,7 @@ void actualizarControl(uint32_t ahoraUs) {
     for (int i=0;i<3;i++) {
       float rateObjetivo=limitar(KpActitud[i]*error[i],-RATE_MAX_RAD_S,RATE_MAX_RAD_S);
       salida[i]=pidRate[i].actualizar(rateObjetivo,rateMedido[i],dt,
-                                      ANGULO_MAX_CANARD)*escalaQ;
+                                      CANARD_DEFLECTION_LIMIT_DEG)*escalaQ;
     }
     salidaEjes=Vector3(salida[0],salida[1],salida[2]);
   } else {

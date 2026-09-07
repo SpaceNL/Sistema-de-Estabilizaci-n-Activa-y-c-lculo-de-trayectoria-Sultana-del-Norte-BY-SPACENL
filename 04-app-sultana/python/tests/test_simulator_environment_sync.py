@@ -59,6 +59,23 @@ def test_environment_sync_does_not_emit_a_user_weather_change(monkeypatch) -> No
     app.processEvents()
 
 
+def test_user_coordinate_change_emits_parameterless_weather_change(
+    monkeypatch,
+) -> None:
+    """A spin-box value must not be forwarded into the zero-argument signal."""
+    app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr(simulator_tab, "MapWidget", _MapStub)
+    monkeypatch.setattr(simulator_tab, "RocketViewport", _ViewportStub)
+    tab = simulator_tab.SimulatorTab()
+    changed: list[bool] = []
+    tab.weather_input_changed.connect(lambda: changed.append(True))
+
+    tab.latitude.setValue(tab.latitude.value() + 0.01)
+    app.processEvents()
+
+    assert changed == [True]
+
+
 def test_real_weather_profile_can_sync_to_cfd_without_turbulence_attribute() -> None:
     """Open-Meteo profiles do not carry a CFD turbulence field."""
     control = _ValueStub()

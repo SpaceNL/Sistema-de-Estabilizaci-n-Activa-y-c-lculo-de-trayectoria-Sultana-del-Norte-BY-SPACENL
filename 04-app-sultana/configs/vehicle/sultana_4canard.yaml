@@ -27,7 +27,7 @@ aerodynamics:
   canard_cl_alpha_per_rad: 2.5
 actuators:
   count: 4
-  max_canard_deflection_deg: 15
+  max_canard_deflection_deg: 20
   # KST X08H Plus at its nominal 7.4 V: 0.12 s / 60 degrees.
   max_canard_rate_deg_s: 500
   canard_command_delay_s: 0.02

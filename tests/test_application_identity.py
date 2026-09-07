@@ -51,6 +51,6 @@ def test_application_metadata_matches_release_version() -> None:
     cmake = (application_root / "CMakeLists.txt").read_text(encoding="utf-8")
     cmake_version = re.search(r"project\(sultana_flight_simulator VERSION ([0-9.]+)", cmake)
 
-    assert metadata["project"]["version"] == "1.0.0"
+    assert metadata["project"]["version"] == "1.1.0"
     assert cmake_version is not None
-    assert cmake_version.group(1) == "1.0.0"
+    assert cmake_version.group(1) == "1.1.0"
