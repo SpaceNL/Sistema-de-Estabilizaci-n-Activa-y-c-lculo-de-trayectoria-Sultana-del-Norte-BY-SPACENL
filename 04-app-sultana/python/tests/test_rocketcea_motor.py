@@ -22,4 +22,4 @@ def test_rocketcea_report_preserves_declared_composition_and_catalogue_sizes() -
     assert reports[-1].sorbitol_mass_fraction == pytest.approx(0.6972)
     assert reports[-1].kno3_mass_fraction == pytest.approx(0.2988)
     assert all(report.ideal_isp_s > 0 and report.cstar_m_s > 0 and report.chamber_temperature_k > 0 for report in reports)
-    assert "no sustituye curva de empuje medida" in reports[-1].status
+    assert "does not replace a measured thrust curve" in reports[-1].status

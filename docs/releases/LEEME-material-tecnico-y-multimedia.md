@@ -1,24 +1,19 @@
-# Material técnico y multimedia · Sultana del Norte
+<p align="right"><a href="LEEME-material-tecnico-y-multimedia.es.md"><img alt="Ver en español" src="https://img.shields.io/badge/Ver_en-Espa%C3%B1ol-f57c00?style=for-the-badge"></a></p>
 
-Este paquete reúne la evidencia pesada que se mantiene fuera del historial Git para que el repositorio siga siendo rápido de clonar.
+# Technical and multimedia material · Sultana del Norte
 
-## Contenido
+This package contains large evidence assets kept outside Git history so the repository remains fast to clone.
 
-| Carpeta | Contenido | Archivos |
+| Folder | Contents | Files |
 |---|---|---:|
-| `multimedia/fotografias/` | Fotografías de cámara y material gráfico | 158 |
-| `multimedia/videos/` | Videos breves de evidencia | 4 |
-| `cad-interactivo/` | Visualizadores HTML, animaciones MP4 y exportaciones ZIP únicas | 12 |
-| `electronica/` | BOM interactiva de la PCB para consulta sin conexión | 1 |
-| **Total** | Material técnico y multimedia | **175** |
+| `multimedia/fotografias/` | Camera photos and graphic material | 158 |
+| `multimedia/videos/` | Short evidence videos | 4 |
+| `cad-interactivo/` | Unique HTML viewers, MP4 animations, and ZIP exports | 12 |
+| `electronica/` | Offline interactive PCB BOM | 1 |
+| **Total** | Technical and multimedia assets | **175** |
 
-Las 162 fotografías y videos son contenidos distintos por SHA-256. En los recursos CAD se conservó una sola copia de cada contenido idéntico y se normalizaron los nombres públicos.
+The 162 photos and videos are distinct by SHA-256. Dynamic CAD content retains one copy of each identical asset and uses normalized public names.
 
-## Cómo consultar los archivos
+Open `.html` files in a modern browser, play `.mp4` files with an H.264-compatible player, and extract ZIP exports separately when needed. `electronica/interactive-bom.html` provides offline component and PCB-position browsing.
 
-- Abre los archivos `.html` con un navegador moderno.
-- Reproduce los `.mp4` con cualquier reproductor compatible con H.264.
-- Los `.zip` dentro de `cad-interactivo/` son exportaciones originales asociadas a las animaciones y pueden extraerse por separado.
-- `electronica/interactive-bom.html` permite explorar componentes y posiciones de la PCB sin conexión.
-
-Este material sirve como evidencia y referencia de diseño; no es necesario para ejecutar la aplicación de escritorio.
+These files are design evidence and reference material; the desktop application does not require them.

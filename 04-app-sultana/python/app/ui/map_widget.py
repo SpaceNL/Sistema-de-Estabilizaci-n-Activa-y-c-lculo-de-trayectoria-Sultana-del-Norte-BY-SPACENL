@@ -64,7 +64,7 @@ class MapWidget(QWidget):
             self._web.setHtml(self._html(), QUrl("https://sultana.local/"))
             layout.addWidget(self._web)
         except ImportError:
-            self._fallback = QLabel("Mapa no disponible. Instale PySide6-WebEngine para usar el mapa interactivo.")
+            self._fallback = QLabel("Map unavailable. Install PySide6-WebEngine to use the interactive map.")
             self._fallback.setWordWrap(True)
             layout.addWidget(self._fallback)
 
@@ -105,12 +105,12 @@ function removeDispersionCard(key) {
   const card=document.getElementById('dispersion-card-'+key); if(card) card.remove();
   const panel=document.getElementById('dispersion-panel'); if(!panel.children.length) panel.style.display='none';
 }
-window.setLaunchSite = (lon,lat,name) => { launchMarker=marker('#00c7ff',[lon,lat],launchMarker); launchMarker.setPopup(new maplibregl.Popup().setText('Despegue: '+name)); map.flyTo({center:[lon,lat],zoom:17}); };
+window.setLaunchSite = (lon,lat,name) => { launchMarker=marker('#00c7ff',[lon,lat],launchMarker); launchMarker.setPopup(new maplibregl.Popup().setText('Launch: '+name)); map.flyTo({center:[lon,lat],zoom:17}); };
 window.setFlight = (points, chutePoint) => {
   if (!points || !points.length) return;
   landingMarker=marker('#ff5c5c',points[points.length-1],landingMarker);
-  landingMarker.setPopup(new maplibregl.Popup().setText('Aterrizaje simulado'));
-  if (chutePoint) { parachuteMarker=marker('#ffae00',chutePoint,parachuteMarker); parachuteMarker.setPopup(new maplibregl.Popup().setText('Apertura de paracaidas')); }
+  landingMarker.setPopup(new maplibregl.Popup().setText('Simulated landing'));
+  if (chutePoint) { parachuteMarker=marker('#ffae00',chutePoint,parachuteMarker); parachuteMarker.setPopup(new maplibregl.Popup().setText('Parachute deployment')); }
   else if (parachuteMarker) { parachuteMarker.remove(); parachuteMarker=null; }
   const feature={type:'Feature',geometry:{type:'LineString',coordinates:points}};
   if(map.getSource('flight')) map.getSource('flight').setData(feature);
@@ -125,9 +125,9 @@ window.setDispersion = (originLat, originLon, centerEnu, ellipse, label) => {
   const feature={type:'Feature',geometry:{type:'Polygon',coordinates:[coordinates]}};
   if(map.getSource('dispersion')) map.getSource('dispersion').setData(feature);
   else { map.addSource('dispersion',{type:'geojson',data:feature}); map.addLayer({id:'dispersion-fill',type:'fill',source:'dispersion',paint:{'fill-color':'#9b5de5','fill-opacity':0.18}}); map.addLayer({id:'dispersion-outline',type:'line',source:'dispersion',paint:{'line-color':'#c77dff','line-width':3,'line-dasharray':[2,1]}}); }
-  const center=toLngLat(centerEnu[0],centerEnu[1]); dispersionMarker=marker('#9b5de5',center,dispersionMarker); dispersionMarker.setPopup(new maplibregl.Popup().setText('Centro estimado de dispersión'));
-  renderDispersionCard('single','Análisis de dispersión',label);
-  const legend=document.getElementById('dispersion-legend'); legend.textContent='El área sombreada contiene aproximadamente 95% de las corridas simuladas.'; legend.style.display='block';
+  const center=toLngLat(centerEnu[0],centerEnu[1]); dispersionMarker=marker('#9b5de5',center,dispersionMarker); dispersionMarker.setPopup(new maplibregl.Popup().setText('Estimated dispersion center'));
+  renderDispersionCard('single','Dispersion analysis',label);
+  const legend=document.getElementById('dispersion-legend'); legend.textContent='The shaded area contains approximately 95% of simulated runs.'; legend.style.display='block';
   const bounds=coordinates.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(coordinates[0],coordinates[0])); map.fitBounds(bounds,{padding:55,maxZoom:14});
 };
 window.clearDispersion = () => {
@@ -138,12 +138,12 @@ window.clearDispersion = () => {
   if(map.getSource('dispersion')) map.removeSource('dispersion');
 };
 const variants = {
-  with_canards: {color:'#e87924', fill:'#e87924', label:'Con canards', flight:'flight-with_canards', dispersion:'dispersion-with_canards'},
-  without_canards: {color:'#2684ff', fill:'#2684ff', label:'Sin canards', flight:'flight-without_canards', dispersion:'dispersion-without_canards'}
+  with_canards: {color:'#e87924', fill:'#e87924', label:'With canards', flight:'flight-with_canards', dispersion:'dispersion-with_canards'},
+  without_canards: {color:'#2684ff', fill:'#2684ff', label:'Without canards', flight:'flight-without_canards', dispersion:'dispersion-without_canards'}
 };
 const flightMarkers = {}, dispersionMarkers = {};
 const flightCoordinates = {}, variantVisibility = {with_canards:true, without_canards:true};
-function requireVariant(key) { if(!variants[key]) throw new Error('Variante desconocida: '+key); return variants[key]; }
+function requireVariant(key) { if(!variants[key]) throw new Error('Unknown variant: '+key); return variants[key]; }
 function markerVisible(current, visible) { if(current && current.getElement()) current.getElement().style.display=visible?'':'none'; }
 function fitVisibleFlights() {
   const points=[]; Object.keys(flightCoordinates).forEach(key => { if(variantVisibility[key]) points.push(...flightCoordinates[key]); });
@@ -169,8 +169,8 @@ window.setVariantFlight = (key, points, chutePoint, label) => {
   if(map.getSource(sourceId)) map.getSource(sourceId).setData(feature);
   else { map.addSource(sourceId,{type:'geojson',data:feature}); map.addLayer({id:layerId,type:'line',source:sourceId,paint:{'line-color':meta.color,'line-width':4}}); }
   const current=flightMarkers[key]||{};
-  current.landing=marker(meta.color,points[points.length-1],current.landing); current.landing.setPopup(new maplibregl.Popup().setText('Aterrizaje · '+(label||meta.label)));
-  if(chutePoint) { current.parachute=marker('#ffae00',chutePoint,current.parachute); current.parachute.setPopup(new maplibregl.Popup().setText('Apertura de paracaídas · '+(label||meta.label))); }
+  current.landing=marker(meta.color,points[points.length-1],current.landing); current.landing.setPopup(new maplibregl.Popup().setText('Landing · '+(label||meta.label)));
+  if(chutePoint) { current.parachute=marker('#ffae00',chutePoint,current.parachute); current.parachute.setPopup(new maplibregl.Popup().setText('Parachute deployment · '+(label||meta.label))); }
   else if(current.parachute) { current.parachute.remove(); current.parachute=null; }
   flightMarkers[key]=current; window.setVariantVisible(key,variantVisibility[key]); fitVisibleFlights();
 };
@@ -190,9 +190,9 @@ window.setVariantDispersion = (key, originLat, originLon, centerEnu, ellipse, la
   const coordinates=[]; for(let index=0;index<=72;index++){const theta=index/72*2*Math.PI;const east=centerEnu[0]+major*Math.cos(theta)*Math.cos(heading)-minor*Math.sin(theta)*Math.sin(heading);const north=centerEnu[1]+major*Math.cos(theta)*Math.sin(heading)+minor*Math.sin(theta)*Math.cos(heading);coordinates.push(toLngLat(east,north));}
   const feature={type:'Feature',geometry:{type:'Polygon',coordinates:[coordinates]}}, sourceId=meta.dispersion;
   if(map.getSource(sourceId)) map.getSource(sourceId).setData(feature); else {map.addSource(sourceId,{type:'geojson',data:feature});map.addLayer({id:sourceId+'-fill',type:'fill',source:sourceId,paint:{'fill-color':meta.fill,'fill-opacity':0.16}});map.addLayer({id:sourceId+'-outline',type:'line',source:sourceId,paint:{'line-color':meta.color,'line-width':3,'line-dasharray':[2,1]}});}
-  const center=toLngLat(centerEnu[0],centerEnu[1]); dispersionMarkers[key]=marker(meta.color,center,dispersionMarkers[key]); dispersionMarkers[key].setPopup(new maplibregl.Popup().setText('Centro de dispersión · '+meta.label));
-  renderDispersionCard(key,'Análisis · '+meta.label,label);
-  document.getElementById('dispersion-legend').textContent='Las áreas sombreadas contienen aproximadamente 95% de las corridas simuladas.'; document.getElementById('dispersion-legend').style.display='block'; window.setVariantVisible(key,variantVisibility[key]);
+  const center=toLngLat(centerEnu[0],centerEnu[1]); dispersionMarkers[key]=marker(meta.color,center,dispersionMarkers[key]); dispersionMarkers[key].setPopup(new maplibregl.Popup().setText('Dispersion center · '+meta.label));
+  renderDispersionCard(key,'Analysis · '+meta.label,label);
+  document.getElementById('dispersion-legend').textContent='The shaded areas contain approximately 95% of simulated runs.'; document.getElementById('dispersion-legend').style.display='block'; window.setVariantVisible(key,variantVisibility[key]);
 };
 window.clearVariantDispersion = key => {
   const keys=key===null?Object.keys(variants):[key]; keys.forEach(currentKey=>{const meta=requireVariant(currentKey);if(dispersionMarkers[currentKey]){dispersionMarkers[currentKey].remove();delete dispersionMarkers[currentKey];}removeDispersionCard(currentKey);for(const suffix of ['-outline','-fill'])if(map.getLayer(meta.dispersion+suffix))map.removeLayer(meta.dispersion+suffix);if(map.getSource(meta.dispersion))map.removeSource(meta.dispersion);});
@@ -216,7 +216,7 @@ window.clearVariantDispersion = key => {
         if self._web and self._ready:
             self._web.page().runJavaScript(expression)
 
-    def set_launch_site(self, latitude: float, longitude: float, name: str = "sitio seleccionado") -> None:
+    def set_launch_site(self, latitude: float, longitude: float, name: str = "selected site") -> None:
         self._launch = (latitude, longitude, name)
         self._javascript(f"window.setLaunchSite({longitude:.8f}, {latitude:.8f}, {json.dumps(name)});")
 
@@ -225,7 +225,7 @@ window.clearVariantDispersion = key => {
             "with_canards",
             coordinates_lon_lat,
             parachute_point_lon_lat,
-            "Con canards",
+            "With canards",
         )
 
     @classmethod

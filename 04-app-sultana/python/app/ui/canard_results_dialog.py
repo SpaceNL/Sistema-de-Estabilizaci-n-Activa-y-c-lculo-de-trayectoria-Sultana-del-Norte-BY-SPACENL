@@ -21,15 +21,15 @@ class CanardResultsDialog(QDialog):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Resultados: con canards frente a sin canards")
+        self.setWindowTitle("Results: with canards against canards")
         self.setModal(False)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, False)
         self.resize(850, 390)
 
         root = QVBoxLayout(self)
         note = QLabel(
-            "Ambos vuelos usan el mismo clima, motor y sitio. Las diferencias "
-            "se calculan únicamente con los resultados del simulador Sultana."
+            "Both flights use the same climate, engine and site. "
+            "are calculated only with the results of the Sultana simulator."
         )
         note.setWordWrap(True)
         root.addWidget(note)
@@ -37,9 +37,9 @@ class CanardResultsDialog(QDialog):
         self.table = QTableWidget(0, 5, self)
         self.table.setHorizontalHeaderLabels(
             [
-                "Métrica",
-                "Con canards",
-                "Sin canards",
+                "Metric",
+                "With canards",
+                "Without canards",
                 "Diferencia",
                 "Cambio relativo",
             ]
@@ -53,14 +53,14 @@ class CanardResultsDialog(QDialog):
 
         actions = QHBoxLayout()
         actions.addStretch(1)
-        close_button = QPushButton("Cerrar")
+        close_button = QPushButton("Close")
         close_button.clicked.connect(self.hide)
         actions.addWidget(close_button)
         root.addLayout(actions)
 
     def set_bundle(self, bundle: CanardRunBundle) -> bool:
         self.table.setRowCount(len(bundle.metrics))
-        tooltip = "Diferencia = con canards − sin canards"
+        tooltip = "Difference = with canards − without canards"
         for row_index, metric in enumerate(bundle.metrics):
             relative = (
                 "N/D"

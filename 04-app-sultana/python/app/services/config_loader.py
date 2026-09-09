@@ -105,11 +105,11 @@ def _actuator_state(actuators: dict[str, Any]) -> tuple[bool, bool]:
         raise ConfigValidationError("v1 requires exactly four canards")
     if not present and count != 0:
         raise ConfigValidationError(
-            "Un vehículo sin canards debe declarar actuators.count = 0"
+            "A vehicle without canards must declare actuators.count = 0"
         )
     if enabled and not present:
         raise ConfigValidationError(
-            "No se puede activar la corrección sin canards físicos"
+            "Correction cannot be enabled without physical canards"
         )
     return present, enabled
 
@@ -195,7 +195,7 @@ def load_scenario(vehicle_path: str | Path, environment_path: str | Path) -> Loa
 
 
 def selected_motor(scenario: LoadedScenario) -> dict[str, Any] | None:
-    """Return the selected catalogue motor, or ``None`` for legacy scenarios."""
+    """Return the selected catalogue engine, or`None`` for legacy scenarios."""
     propulsion = scenario.vehicle["propulsion"]
     motor_id = propulsion.get("selected_motor_id")
     for motor in propulsion.get("motors", []):

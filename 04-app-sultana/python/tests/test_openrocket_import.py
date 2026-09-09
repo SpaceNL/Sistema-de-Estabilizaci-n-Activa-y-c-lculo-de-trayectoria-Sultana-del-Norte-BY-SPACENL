@@ -140,9 +140,9 @@ def test_import_report_marks_current_weather_and_unresolved_motor() -> None:
     )
     by_parameter = {row.parameter: row for row in rows}
 
-    assert by_parameter["Motor OpenRocket"].status == "pendiente"
-    assert by_parameter["Entorno"].status == "sustituido"
-    assert "clima actual" in by_parameter["Entorno"].applied_value.lower()
+    assert by_parameter["OpenRocket motor"].status == "pending"
+    assert by_parameter["Environment"].status == "replaced"
+    assert "current map weather" in by_parameter["Environment"].applied_value.lower()
 
 
 def test_ork_without_simulation_keeps_airframe_and_disables_reference(tmp_path: Path) -> None:

@@ -1,8 +1,4 @@
-"""Physical comparison of the Sultana variants with and without canards.
-
-Saved OpenRocket ``flightdata`` never enters this boundary.  Both variants are
-built from their independent airframe properties and one shared Sultana
-environment/motor snapshot.
+"""Physical comparison of the Sultana variants with and without canards. Sold OpenRocket '`flightdata`'never enters this boundary. Both varieties are built from their independent airframe properties and one shared Sultana environment / motor snapshot.
 """
 from __future__ import annotations
 
@@ -37,7 +33,7 @@ class VariantSelection:
 
     def keys(self) -> tuple[VariantKey, ...]:
         if not self.with_canards and not self.without_canards:
-            raise ValueError("Selecciona al menos una variante")
+            raise ValueError("Select at least one variant")
         return tuple(
             key
             for key, enabled in (
@@ -123,12 +119,12 @@ def _tag_variant(
         inventory.pop("electronics", None)
         inventory["correction_system"] = {
             "present": False,
-            "status": "eliminado físicamente en la variante sin canards",
+            "status": "physically removed from the canard-free variant",
         }
     else:
         vehicle.setdefault("physical_inventory", {})["correction_system"] = {
             "present": True,
-            "status": "canards y corrección activos",
+            "status": "canards and correction active",
         }
     vehicle.setdefault("physical_inventory", {}).setdefault(
         "openrocket_import", {}
@@ -257,7 +253,7 @@ def build_variant_configs(
 ) -> VariantConfigSet:
     """Build both configs from one common environment snapshot."""
     if (weather_profile is None) == (openrocket_profile is None):
-        raise ValueError("Selecciona exactamente una fuente de entorno")
+        raise ValueError("Select exactly one environment source")
     configs = [
         build_core_config(scenario, duration_s, request_prediction)
         for scenario in (scenarios.with_canards, scenarios.without_canards)
@@ -277,7 +273,7 @@ def build_variant_configs(
     without_snapshot = _common_snapshot(configs[1])
     if with_snapshot != without_snapshot:
         raise ValueError(
-            "Las variantes no comparten exactamente clima, motor, riel y recuperación"
+            "The variants do not share exactly the same weather, motor, rail, and recovery settings"
         )
     canonical = json.dumps(
         with_snapshot, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
@@ -307,7 +303,7 @@ def _inclination_deg(quaternion: object) -> float:
 def _flight_metrics(result: object) -> FlightMetrics:
     samples = list(result.samples)
     if not samples:
-        raise ValueError("La simulación no contiene muestras")
+        raise ValueError("The simulation contains no samples")
     accelerations = []
     for first, second in zip(samples, samples[1:]):
         delta_t = float(second.time_s) - float(first.time_s)
@@ -331,11 +327,11 @@ def _flight_metrics(result: object) -> FlightMetrics:
 
 _METRICS = (
     ("apogee_agl_m", "Apogeo AGL", "m"),
-    ("max_speed_mps", "Velocidad máxima", "m/s"),
-    ("max_acceleration_mps2", "Aceleración máxima", "m/s²"),
-    ("duration_s", "Duración de vuelo", "s"),
-    ("landing_distance_m", "Distancia de aterrizaje", "m"),
-    ("max_inclination_deg", "Inclinación máxima", "°"),
+    ("max_speed_mps", "Maximum speed", "m/s"),
+    ("max_acceleration_mps2", "Maximum acceleration", "m/s²"),
+    ("duration_s", "Flight duration", "s"),
+    ("landing_distance_m", "Landing distance", "m"),
+    ("max_inclination_deg", "Maximum inclination", "°"),
 )
 
 

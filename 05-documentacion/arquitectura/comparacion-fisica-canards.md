@@ -1,52 +1,37 @@
-# Comparación física con y sin canards
+<p align="right"><a href="comparacion-fisica-canards.es.md"><img alt="Ver en español" src="https://img.shields.io/badge/Ver_en-Espa%C3%B1ol-f57c00?style=for-the-badge"></a></p>
 
-La aplicación Sultana del Norte compara dos configuraciones físicas completas bajo las mismas condiciones de lanzamiento:
+# Physical comparison with and without canards
 
-1. vehículo con cuatro canards y corrección activa;
-2. vehículo sin canards ni sistema de corrección.
+The Sultana del Norte application compares two complete physical configurations under identical launch conditions:
 
-La segunda variante no es una copia visual con el PID apagado. Cada variante conserva su propia masa, centro de gravedad, inercias, centro de presión y modelo aerodinámico importados desde un proyecto OpenRocket.
+1. a vehicle with four canards and active correction;
+2. a vehicle with neither canards nor a correction system.
 
-## Contrato de configuración
+The second variant is not a visual copy with PID disabled. Each variant retains its own mass, center of gravity, inertia, center of pressure, and aerodynamic model imported from an OpenRocket project.
 
-El núcleo distingue dos propiedades:
+## Configuration contract
 
-| Variante | `canards_present` | `correction_enabled` |
-| --- | ---: | ---: |
-| Con canards | `true` | `true` |
-| Sin canards | `false` | `false` |
+| Variant | `canards_present` | `correction_enabled` |
+|---|---:|---:|
+| With canards | `true` | `true` |
+| Without canards | `false` | `false` |
 
-No es válida una configuración con corrección activa y canards ausentes. En la variante sin canards, el núcleo exige conteo cero de actuadores y produce fuerza, momento, deflexión y orden de control de canards iguales a cero.
+Active correction without physical canards is invalid. For the canardless variant, the core requires zero actuators and produces zero canard force, moment, deflection, and control command.
 
-## Entradas comunes
+## Shared inputs
 
-Una comparación usa el mismo:
+A comparison uses the same launch site, altitude, rail, date, time, weather profile, engine, thrust curve, integration interval, duration, and paired Monte Carlo perturbations. Differences can therefore be attributed to each physical model and the correction system rather than accidental environmental changes.
 
-- sitio, altitud y riel de lanzamiento;
-- fecha, hora y perfil meteorológico;
-- motor y curva de empuje;
-- duración e intervalo de integración;
-- conjunto de perturbaciones para cada pareja Monte Carlo.
+## OpenRocket import
 
-Esto permite atribuir las diferencias al modelo físico de cada variante y al sistema de corrección, no a cambios accidentales de entorno.
+Before accepting an `.ork` pair, the application checks base geometry, surfaces, recovery, motor mount, and common structural components. Differences associated with the canard assembly and its electronics are allowed.
 
-## Importación OpenRocket
+Each import decision is classified as `imported`, `derived`, `substituted`, `ignored`, or `pending`. Saved `<flightdata>` elements are recorded as ignored: they are not inputs, calibration targets, or acceptance criteria.
 
-Antes de aceptar una pareja `.ork`, la aplicación verifica geometría base, superficies, recuperación, montaje del motor y componentes estructurales comunes. Se permiten las diferencias asociadas al conjunto de canards y a su electrónica.
+## Results and traceability
 
-Cada decisión de importación se clasifica como `importado`, `derivado`, `sustituido`, `ignorado` o `pendiente`. Los elementos `<flightdata>` se registran como ignorados: no son entradas, objetivos de calibración ni criterios de aprobación.
+The map and 3D scene draw both trajectories against a shared clock. Comparative export produces telemetry for each variant, a difference table, an input SHA-256 manifest, and `flightdata_policy: ignored`. Paired Monte Carlo reuses the same random perturbation for every flight pair and generates two comparable landing ellipses.
 
-## Resultados y trazabilidad
+## Limitations
 
-El mapa y la escena 3D dibujan ambas trayectorias con un reloj común. La exportación comparativa produce:
-
-- una telemetría por variante;
-- una tabla de diferencias;
-- un manifiesto con huellas SHA-256 de las entradas;
-- la declaración `flightdata_policy: ignored`.
-
-El Monte Carlo emparejado reutiliza la misma perturbación aleatoria para cada par de vuelos y entrega dos elipses de aterrizaje comparables.
-
-## Límites
-
-La comparación sigue siendo `preliminary_analysis` mientras masa/inercia, propulsión o aerodinámica no estén calibradas. No sustituye ensayos de banco, CFD validado ni pruebas de vuelo.
+The comparison remains `preliminary_analysis` while mass/inertia, propulsion, or aerodynamics are uncalibrated. It does not replace bench tests, validated CFD, or flight testing.

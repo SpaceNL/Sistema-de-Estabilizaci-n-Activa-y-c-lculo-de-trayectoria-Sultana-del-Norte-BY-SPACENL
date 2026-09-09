@@ -1,52 +1,50 @@
-# Diseño CAD y aerodinámica
+<p align="right"><a href="README.es.md"><img alt="Ver en español" src="https://img.shields.io/badge/Ver_en-Espa%C3%B1ol-f57c00?style=for-the-badge"></a></p>
 
-Modelos mecánicos, renders y evidencias CFD del vehículo Sultana del Norte y su sistema de superficies de control.
+# CAD design and aerodynamics
 
-![Ensamble de Sultana del Norte](renders/ensamble-v1a.png)
+Mechanical models, renders, and CFD evidence for the Sultana del Norte vehicle and its active control surfaces.
 
-## Contenido
+![Sultana del Norte assembly](renders/ensamble-v1a.png)
 
-| Ruta | Descripción |
-| --- | --- |
-| [`modelos/`](modelos/) | Modelo STL listo para inspección o fabricación |
-| [`renders/`](renders/) | Ensamble, canards, comparativas y resultados de diseño |
-| [`simulacion-cfd/`](simulacion-cfd/) | Capturas organizadas por condición y ángulo |
-| [`material-complementario/`](material-complementario/) | Plano de propulsión separado del sistema de control |
-| [`INVENTARIO.csv`](INVENTARIO.csv) | Origen, destino, tamaño y SHA-256 de cada archivo |
+## Contents
 
-## Modelo 3D
+| Path | Description |
+|---|---|
+| [`modelos/`](modelos/) | STL model for inspection or manufacturing |
+| [`renders/`](renders/) | Assembly, canard, comparison, and design-result images |
+| [`simulacion-cfd/`](simulacion-cfd/) | Captures organized by condition and angle |
+| [`material-complementario/`](material-complementario/) | Propulsion drawing separate from the control system |
+| [`INVENTARIO.csv`](INVENTARIO.csv) | Source, destination, size, and SHA-256 for each file |
 
-El archivo principal es [`sultana-del-norte-final-naca.stl`](modelos/sultana-del-norte-final-naca.stl). La entrega contenía un STL “final corregido” y otro de “validación”; ambos tienen exactamente el mismo SHA-256, por lo que se conserva una sola copia con un nombre inequívoco.
+## 3D model
 
-Los modelos usados internamente por la aplicación —OBJ, STL y VTP— se encuentran en [`04-app-sultana/data/models/`](../04-app-sultana/data/models/).
+The main file is [`sultana-del-norte-final-naca.stl`](modelos/sultana-del-norte-final-naca.stl). The original delivery contained a “corrected final” STL and a “validation” STL with identical SHA-256 hashes, so this repository retains one unambiguously named copy.
 
-## Evidencia CFD
+Models used by the application—OBJ, STL, and VTP—are stored in [`04-app-sultana/data/models/`](../04-app-sultana/data/models/).
 
-Las 72 capturas se normalizaron en dos familias a 171 m/s:
+## CFD evidence
 
-| Ángulo | Turbulencia | Condiciones reales |
-| ---: | ---: | ---: |
+The 72 captures were normalized into two 171 m/s families:
+
+| Angle | Turbulence | Real conditions |
+|---:|---:|---:|
 | 0° | 7 | 5 |
 | 5° | 8 | 6 |
 | 10° | 5 | 7 |
 | 15° | 9 | 7 |
 | 20° | 11 | 7 |
 
-Las imágenes permiten comparar campos y tendencias, pero no contienen por sí solas una malla, un caso de solver ni todos los parámetros necesarios para reproducir el cálculo. Por ello se presentan como evidencia visual de la iteración de diseño, no como validación aerodinámica definitiva.
+The images support comparisons of fields and design trends, but do not include the mesh, solver case, or every parameter required to reproduce the calculation. They are visual iteration evidence, not definitive aerodynamic validation.
 
-![Comparativa con viento adverso](renders/comparativa-viento-adverso.png)
+![Adverse-wind comparison](renders/comparativa-viento-adverso.png)
 
-## Material pesado
+## Complementary material and manufacturing
 
-Los giros interactivos, MP4 y ZIP de visualización se incluirán en la Release `v1.0.0`. Se omitieron del historial normal las copias exactas que aparecían simultáneamente en las carpetas de documentación y renders.
+[`plano-motor-knsb-snl-220-01.pdf`](material-complementario/plano-motor-knsb-snl-220-01.pdf) is an independent motor drawing, not a drawing of the active-stabilization mechanism.
 
-## Material complementario de propulsión
+Before manufacturing:
 
-[`plano-motor-knsb-snl-220-01.pdf`](material-complementario/plano-motor-knsb-snl-220-01.pdf) es un plano independiente del motor. Se conserva como referencia de propulsión y no debe interpretarse como plano del mecanismo de estabilización activa.
-
-## Antes de fabricar
-
-- Confirma unidades, escala y tolerancias en el programa CAD.
-- Verifica holguras, ejes y límites mecánicos de los canards.
-- Realiza pruebas de banco sin propulsión y con actuadores desenergizados al montar.
-- No uses una captura CFD como sustituto de verificación estructural o aerodinámica.
+- Confirm units, scale, and tolerances in the CAD program.
+- Verify canard clearances, axes, and mechanical limits.
+- Perform unpowered, propulsion-free bench checks during assembly.
+- Do not treat a CFD screenshot as structural or aerodynamic verification.

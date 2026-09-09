@@ -93,9 +93,9 @@ def test_without_canards_detail_labels_system_as_absent(
         canards_present=False,
     )
 
-    assert "sin canards" in tab.canard_plot.titleLabel.text.lower()
-    assert "ausente" in tab.current_values.text().lower()
-    assert "no instalado" in tab.math.toPlainText().lower()
+    assert "without canards" in tab.canard_plot.titleLabel.text.lower()
+    assert "absent" in tab.current_values.text().lower()
+    assert "not installed" in tab.math.toPlainText().lower()
     assert "PID: u =" not in tab.math.toPlainText()
     assert "Canard 1=" not in tab.math.toPlainText()
 
@@ -111,7 +111,7 @@ def test_telemetry_export_bar_fits_a_scaled_1080p_workspace(qtbot) -> None:
     export_button = next(
         button
         for button in tab.findChildren(QPushButton)
-        if button.text() == "Exportar CSV/Parquet"
+        if button.text() == "Export CSV/Parquet"
     )
     bottom = export_button.mapTo(tab, export_button.rect().bottomRight()).y()
 

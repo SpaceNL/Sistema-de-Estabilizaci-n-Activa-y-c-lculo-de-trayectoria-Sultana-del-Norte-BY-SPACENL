@@ -32,23 +32,23 @@ class CanardComparisonPanel(QGroupBox):
         self.setFlat(True)
         root = QVBoxLayout(self)
         explanation = QLabel(
-            "El cohete sin canards se recalcula físicamente sin sus superficies, "
-            "servos ni corrección. Activa la comparación para ejecutar también "
-            "la simulación normal con el mismo clima, motor y sitio."
+            "The rocket without canards is physically recalculated without its surfaces, "
+            "servos or correction. Activates comparison to run also "
+            "normal simulation with the same climate, engine and site."
         )
         explanation.setWordWrap(True)
         root.addWidget(explanation)
 
         self.compare_checkbox = QCheckBox(
-            "Comparar también con la simulación normal"
+            "Compare also with normal simulation"
         )
         root.addWidget(self.compare_checkbox)
 
         files = QGridLayout()
-        self.with_file_button = QPushButton("Elegir archivo con canards…")
-        self.without_file_button = QPushButton("Elegir archivo sin canards…")
-        self.with_summary = QLabel("Con canards: archivo pendiente")
-        self.without_summary = QLabel("Sin canards: archivo pendiente")
+        self.with_file_button = QPushButton("Choose file with canards...")
+        self.without_file_button = QPushButton("Choose file without canards...")
+        self.with_summary = QLabel("With canards: pending file")
+        self.without_summary = QLabel("No canards: pending file")
         self.with_summary.setWordWrap(True)
         self.without_summary.setWordWrap(True)
         files.addWidget(self.with_file_button, 0, 0)
@@ -61,15 +61,15 @@ class CanardComparisonPanel(QGroupBox):
         detail_row = QHBoxLayout()
         self.report_button = QPushButton("Ver informe…")
         self.report_button.setEnabled(False)
-        self.results_button = QPushButton("Ver resultados…")
+        self.results_button = QPushButton("See results...")
         self.results_button.setEnabled(False)
         self.detail_selector = QComboBox()
-        self.detail_selector.addItem("Detalle: con canards", "with_canards")
-        self.detail_selector.addItem("Detalle: sin canards", "without_canards")
+        self.detail_selector.addItem("Detail: with canards", "with_canards")
+        self.detail_selector.addItem("Detail: no canards", "without_canards")
         detail_row.addWidget(self.report_button)
         detail_row.addWidget(self.results_button)
         detail_row.addStretch(1)
-        detail_row.addWidget(QLabel("Mostrar en detalle"))
+        detail_row.addWidget(QLabel("Show in detail"))
         detail_row.addWidget(self.detail_selector)
         root.addLayout(detail_row)
 
@@ -114,11 +114,11 @@ class CanardComparisonPanel(QGroupBox):
         with_model = pair.with_canards.model
         without_model = pair.without_canards.model
         self.with_summary.setText(
-            f"{with_model.source_path.name} · masa seca {with_model.dry_mass_kg:.3f} kg · "
+            f"{with_model.source_path.name} · dry mass {with_model.dry_mass_kg:.3f} kg · "
             f"CG {with_model.cg_dry_m:.3f} m"
         )
         self.without_summary.setText(
-            f"{without_model.source_path.name} · masa seca {without_model.dry_mass_kg:.3f} kg · "
+            f"{without_model.source_path.name} · dry mass {without_model.dry_mass_kg:.3f} kg · "
             f"CG {without_model.cg_dry_m:.3f} m"
         )
         self.report_button.setEnabled(True)

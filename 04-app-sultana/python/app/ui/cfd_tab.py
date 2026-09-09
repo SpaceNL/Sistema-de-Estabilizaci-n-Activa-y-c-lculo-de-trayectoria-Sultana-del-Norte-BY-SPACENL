@@ -92,7 +92,7 @@ class CfdTab(QWidget):
         self._flight_inlet_velocity_schedule: tuple[tuple[float, float, float, float], ...] = ()
         self._flight_details: tuple[dict[str, Any], ...] = ()
         self._phase_snapshots: tuple[object, ...] = ()
-        self._phase_snapshot_error = "Ejecuta el vuelo 6-DoF para seleccionar los cinco snapshots de fase."
+        self._phase_snapshot_error = "Run flight 6-DoF to select the five phase snapshots."
         self._completed_snapshot_results: tuple[object, ...] = ()
         self._history_row_indices: list[int] = []
         self._selected_history_row = -1
@@ -101,77 +101,77 @@ class CfdTab(QWidget):
         self._controls: dict[str, QDoubleSpinBox] = {}; self._playback_mode = "canards"; self._preview_dirty = False
         self._cfd_frame_count = 0
         root = QVBoxLayout(self)
-        banner = QLabel("LABORATORIO DE FLUJO · Vista previa ilustrativa y CFD detallado/OpenFOAM son modos distintos. Valida malla, convergencia y sensibilidad antes de diseñar.")
+        banner = QLabel("FLOW LABORATORY · Illustrative preview and detailed CFD/OpenFOAM are separate modes. Validate mesh, convergence, and sensitivity before design use.")
         banner.setWordWrap(True); root.addWidget(banner)
         splitter = QSplitter(Qt.Horizontal); root.addWidget(splitter, 1)
         left = QWidget(); controls = QVBoxLayout(left)
-        self.case_name = QLineEdit("canards-ensayo")
+        self.case_name = QLineEdit("canards- test")
         self.surface_stl_path = QLineEdit()
-        self.surface_stl_path.setPlaceholderText("Opcional: STL cerrado sólo para la malla CFD (no cambia masa ni CG)")
-        self.surface_stl_path.setToolTip("Selecciona una superficie STL cerrada para OpenFOAM, en metros y con el eje longitudinal en +X. Las propiedades físicas proceden del modelo activo, no del STL.")
+        self.surface_stl_path.setPlaceholderText("Opcional: STL closed for mesh only CFD (does not change mass or CG)")
+        self.surface_stl_path.setToolTip("Select a closed STL surface for OpenFOAM, in meters and with the longitudinal axis along +X. Physical properties come from the active model, not the STL.")
         self.surface_stl_browse = QPushButton("Elegir STL…")
         self.surface_stl_browse.clicked.connect(self._choose_surface_stl)
         surface_row = QWidget(); surface_layout = QHBoxLayout(surface_row)
         surface_layout.setContentsMargins(0, 0, 0, 0); surface_layout.addWidget(self.surface_stl_path, 1); surface_layout.addWidget(self.surface_stl_browse)
         self.snapshot_list = QListWidget(); self.snapshot_list.setMinimumHeight(132)
         self.snapshot_list.setSelectionMode(QAbstractItemView.NoSelection)
-        self.snapshot_list.setToolTip("Cinco momentos fijos derivados automáticamente de la trayectoria 6-DoF.")
+        self.snapshot_list.setToolTip("Five fixed moments automatically derived from the 6-DoF trajectory.")
         case_form = QFormLayout()
-        case_form.addRow(help_label("Nombre base", "Prefijo usado para identificar las carpetas y resultados de los cinco casos OpenFOAM."), self.case_name)
-        case_form.addRow(help_label("Modo", "Cinco estados estacionarios seleccionados desde fases representativas del vuelo 6-DoF."), QLabel("5 snapshots estáticos de fase · simpleFoam"))
-        case_form.addRow(help_label("Superficie CFD STL", "Sólo define la superficie mallada por OpenFOAM. Para cambiar masa, CG y dimensiones usa un .ork en la pestaña principal."), surface_row)
-        case_form.addRow(help_label("Snapshots automáticos", "Despegue, ascenso intermedio, paracaídas, descenso intermedio y aterrizaje."), self.snapshot_list)
+        case_form.addRow(help_label("Nombre base", "The option used to identify folders and results of the five OpenFOAM cases."), self.case_name)
+        case_form.addRow(help_label("Mode", "Five steady states selected from representative phases of the 6-DoF flight."), QLabel("5 static phase snapshots · simpleFoam"))
+        case_form.addRow(help_label("CFD STL surface", "OpenFOAM meshes only this surface. To change mass, CG, and dimensions, use an .ork file on the main tab."), surface_row)
+        case_form.addRow(help_label("Automatic Snapshot", "Take off, intermediate ascent, parachute, intermediate descent and landing."), self.snapshot_list)
         self.case_options = QGroupBox("Caso OpenFOAM"); self.case_options.setLayout(case_form)
         form = QFormLayout()
         self.speed = self._spin(45, 0, 450); self.alpha = self._spin(0, -45, 45); self.beta = self._spin(0, -45, 45); self.rain = self._spin(0, 0, 100)
         tunnel_help = (
-            "Velocidad relativa de entrada usada por la vista previa y el caso CFD.",
-            "Ángulo vertical entre el flujo y el eje longitudinal del cohete.",
-            "Ángulo lateral entre el flujo y el eje longitudinal del cohete.",
-            "Intensidad de lluvia utilizada para estimar la modificación aerodinámica.",
+            "Relative input speed used by the preview and case CFD.",
+            "Vertical angle between the flow and the longitudinal axis of the rocket.",
+            "Side angle between the flow and the longitudinal axis of the rocket.",
+            "Rain intensity used to estimate aerodynamic modification.",
         )
-        for (label, widget), explanation in zip((("Velocidad aire (m/s)", self.speed), ("Ángulo de ataque α (°)", self.alpha), ("Deriva β (°)", self.beta), ("Lluvia (mm/h)", self.rain)), tunnel_help):
+        for (label, widget), explanation in zip((("Air speed (m / s)", self.speed), ("α (°) attack angle", self.alpha), ("Deriva β (°)", self.beta), ("Rain (mm / h)", self.rain)), tunnel_help):
             form.addRow(help_label(label, explanation), widget)
-        env_group = QGroupBox("Condiciones de túnel"); env_group.setLayout(form); controls.addWidget(env_group)
+        env_group = QGroupBox("Tunnel conditions"); env_group.setLayout(form); controls.addWidget(env_group)
         canard_form = QFormLayout(); self.canards = [self._spin(0, -15, 15, decimals=2, step=0.1) for _ in range(4)]
         canard_names = ("C1 superior", "C2 derecha", "C3 inferior", "C4 izquierda")
         for index, widget in enumerate(self.canards):
             canard_form.addRow(
-                help_label(f"{canard_names[index]} (−15° a +15°)", "Deflexión física del canard. Positivo/negativo cambia la fuerza y el momento alrededor del cohete."),
+                help_label(f"{canard_names[index]} (−15° a +15°)", "Physical deflection of the canard. Positive / negative changes the force and the moment around the rocket."),
                 widget,
             )
-        canard_group = QGroupBox("Canards articulados · rango físico ±15°"); canard_group.setLayout(canard_form); controls.addWidget(canard_group)
+        canard_group = QGroupBox("Articulated canards · physical range ± 15 °"); canard_group.setLayout(canard_form); controls.addWidget(canard_group)
         self.layer_group, self.layer_checkboxes = self._layer_controls()
         controls.addWidget(self.layer_group)
-        self.scalar_group = QGroupBox("Modelo completo (SI)"); scalar_form = QFormLayout(); self.scalar_group.setLayout(scalar_form)
+        self.scalar_group = QGroupBox("Full model (SI)"); scalar_form = QFormLayout(); self.scalar_group.setLayout(scalar_form)
         for key, label, low, high in (
-            ("geometry.diameter_m", "Diámetro (m)", 0.001, 2), ("geometry.reference_area_m2", "Área de referencia (m²)", 0.000001, 20),
+            ("geometry.diameter_m", "Diameter (m)", 0.001, 2), ("geometry.reference_area_m2", "Reference area (m ²)", 0.000001, 20),
             ("geometry.body_length_m", "Longitud (m)", 0.01, 20), ("geometry.cp_m", "CP (m)", 0, 20),
-            ("mass.dry_mass_kg", "Masa seca (kg)", 0.01, 200), ("mass.propellant_mass_kg", "Propelente (kg)", 0, 100),
+            ("mass.dry_mass_kg", "Dry mass (kg)", 0.01, 200), ("mass.propellant_mass_kg", "Propelente (kg)", 0, 100),
             ("mass.cg_dry_m", "CG seco (m)", 0, 20), ("mass.cg_wet_m", "CG cargado (m)", 0, 20),
             ("mass.inertia_dry_kg_m2.0", "Ixx seca", 0.000001, 100), ("mass.inertia_dry_kg_m2.1", "Iyy seca", 0.000001, 100),
             ("mass.inertia_dry_kg_m2.2", "Izz seca", 0.000001, 100), ("mass.inertia_wet_kg_m2.0", "Ixx cargada", 0.000001, 100),
             ("mass.inertia_wet_kg_m2.1", "Iyy cargada", 0.000001, 100), ("mass.inertia_wet_kg_m2.2", "Izz cargada", 0.000001, 100),
             ("aerodynamics.cd_base", "Cd base", 0.01, 5), ("aerodynamics.body_cn_alpha_per_rad", "Cnα cuerpo", 0, 50),
             ("aerodynamics.cd_alpha2", "Cd α²", 0, 50), ("aerodynamics.angular_damping_nm_per_rad_s", "Amortiguamiento", 0, 50),
-            ("aerodynamics.canard_area_m2", "Área canard (m²)", 0.000001, 1), ("aerodynamics.canard_arm_m", "Brazo canard (m)", 0, 10),
-            ("aerodynamics.canard_cl_alpha_per_rad", "CLα canard", 0, 20), ("actuators.max_canard_deflection_deg", "Límite servo (°)", 0.1, 90),
-            ("actuators.max_canard_rate_deg_s", "Velocidad servo (°/s)", 1, 5000), ("actuators.canard_command_delay_s", "Retardo servo (s)", 0, 5),
-            ("recovery.parachute_area_m2", "Área paracaídas (m²)", 0.0001, 100), ("recovery.parachute_cd", "Cd paracaídas", 0.01, 10),
-            ("recovery.parachute_deploy_delay_s", "Retardo paracaídas (s)", 0, 60), ("recovery.parachute_inflation_time_s", "Inflado paracaídas (s)", 0, 60),
-            ("propulsion.burn_time_s", "Tiempo de combustión (s)", 0.01, 60), ("controller.kp", "PID Kp", 0, 100),
+            ("aerodynamics.canard_area_m2", "Canard area (m ²)", 0.000001, 1), ("aerodynamics.canard_arm_m", "Brazo canard (m)", 0, 10),
+            ("aerodynamics.canard_cl_alpha_per_rad", "CLα canard", 0, 20), ("actuators.max_canard_deflection_deg", "Sero limit (°)", 0.1, 90),
+            ("actuators.max_canard_rate_deg_s", "Sero speed (° / s)", 1, 5000), ("actuators.canard_command_delay_s", "Retardo servo (s)", 0, 5),
+            ("recovery.parachute_area_m2", "Parachute area (m ²)", 0.0001, 100), ("recovery.parachute_cd", "Cd parachute", 0.01, 10),
+            ("recovery.parachute_deploy_delay_s", "Parachute retardant (s)", 0, 60), ("recovery.parachute_inflation_time_s", "Inflated parachute (s)", 0, 60),
+            ("propulsion.burn_time_s", "Combustion time (s)", 0.01, 60), ("controller.kp", "PID Kp", 0, 100),
             ("controller.ki", "PID Ki", 0, 100), ("controller.kd", "PID Kd", 0, 100),
-            ("weather.surface_temperature_k", "Temperatura (K)", 150, 350), ("weather.surface_pressure_pa", "Presión (Pa)", 1000, 120000),
-            ("weather.humidity_ratio", "Humedad (0–1)", 0, 1), ("weather.turbulence_intensity_mps", "Ráfagas (m/s)", 0, 100),
-            ("weather.rain_cd_delta", "ΔCd lluvia", 0, 10), ("weather.friction_heat_coefficient", "Coef. fricción", 0, 10),
-            ("rail.length_m", "Longitud de riel (m)", 0.1, 100), ("rail.elevation_deg", "Elevación de riel (°)", -10, 100), ("rail.azimuth_deg", "Azimut de riel (°)", -360, 360),
-            ("sensors.imu_accel_noise_std_mps2", "Ruido IMU", 0, 100), ("sensors.barometer_noise_std_m", "Ruido barómetro", 0, 100), ("sensors.gps_noise_std_m", "Ruido GPS", 0, 100),
+            ("weather.surface_temperature_k", "Temperature (K)", 150, 350), ("weather.surface_pressure_pa", "Pressure (Pa)", 1000, 120000),
+            ("weather.humidity_ratio", "Humidity (0-1)", 0, 1), ("weather.turbulence_intensity_mps", "Rocks (m / s)", 0, 100),
+            ("weather.rain_cd_delta", "ΔCd rain", 0, 10), ("weather.friction_heat_coefficient", "Coef. friction", 0, 10),
+            ("rail.length_m", "Longitud de riel (m)", 0.1, 100), ("rail.elevation_deg", "Rail elevation (°)", -10, 100), ("rail.azimuth_deg", "Azimut de riel (°)", -360, 360),
+            ("sensors.imu_accel_noise_std_mps2", "Ruido IMU", 0, 100), ("sensors.barometer_noise_std_m", "Barometer noise", 0, 100), ("sensors.gps_noise_std_m", "Ruido GPS", 0, 100),
         ):
             box = self._spin(0, low, high)
             self._controls[key] = box
             scalar_form.addRow(help_label(label, self._model_field_help(key, label)), box)
         self.apply_preview_button = QPushButton("Aplicar cambios a la vista previa")
-        self.apply_preview_button.setToolTip("Actualiza solo la geometría, ángulos y viento ilustrativos. No ejecuta CFD.")
+        self.apply_preview_button.setToolTip("It updates only the geometry, angles and illustrative wind. CFD.")
         self.apply_preview_button.clicked.connect(self.apply_preview)
         controls.addWidget(self.apply_preview_button)
         self.tables_group = self._tables()
@@ -181,17 +181,17 @@ class CfdTab(QWidget):
         right = QWidget(); right_layout = QVBoxLayout(right); self.viewport = CfdViewport(right); right_layout.addWidget(self.viewport, 1)
         attach_help(self.viewport, "Visor CFD 3D. Representa una magnitud a la vez usando los campos VTK y las fuerzas exportadas por OpenFOAM.")
         view_controls = QHBoxLayout()
-        view_controls.addWidget(QLabel("Cámara 3D ◈"))
+        view_controls.addWidget(QLabel("3D camera"))
         self.camera_preset = QComboBox()
-        for label, key in (("Isométrica", "isometric"), ("Lateral", "side"), ("Frontal", "front"),
+        for label, key in (("Isometric", "isometric"), ("Lateral", "side"), ("Frontal", "front"),
                            ("Superior", "top"), ("Posterior", "rear")):
             self.camera_preset.addItem(label, key)
-        self.camera_preset.setToolTip("◈ 3D: cambia la orientación de cámara sin alterar los datos CFD.")
+        self.camera_preset.setToolTip("♦ 3D: changes the camera orientation without altering the data CFD.")
         self.camera_preset.currentIndexChanged.connect(lambda _index: self.viewport.set_camera_preset(str(self.camera_preset.currentData())))
         view_controls.addWidget(self.camera_preset)
-        view_controls.addWidget(HelpButton("Cambia solo el punto de vista de la cámara; no modifica los resultados CFD."))
-        self.follow_button = QPushButton("Seguir cohete")
-        self.follow_button.setCheckable(True); self.follow_button.setToolTip("Mantiene el foco de la cámara en el cohete durante la animación.")
+        view_controls.addWidget(HelpButton("Change the camera's view only; do not change the results CFD."))
+        self.follow_button = QPushButton("Follow rocket")
+        self.follow_button.setCheckable(True); self.follow_button.setToolTip("It keeps the camera's focus on the rocket during animation.")
         self.follow_button.toggled.connect(self._set_following)
         view_controls.addWidget(self.follow_button)
         right_layout.addLayout(view_controls)
@@ -200,15 +200,15 @@ class CfdTab(QWidget):
         for key, (name, unit) in CFD_VISUAL_MODES.items():
             self.cfd_layer.addItem(f"{name} · {unit}", key)
         self.cfd_layer.setEnabled(False); self.cfd_layer.currentIndexChanged.connect(self._cfd_visual_mode_changed)
-        cfd_controls.addWidget(self.cfd_layer); cfd_controls.addWidget(HelpButton("Selecciona una sola magnitud CFD y adapta la representación 3D a velocidad, presión, vorticidad, fuerzas o momento.")); cfd_controls.addWidget(QLabel("Se muestra una sola magnitud a la vez con una representación 3D adaptada."), 1)
+        cfd_controls.addWidget(self.cfd_layer); cfd_controls.addWidget(HelpButton("Select one CFD quantity and adapt the 3D representation to velocity, pressure, vorticity, forces, or moment.")); cfd_controls.addWidget(QLabel("Shows one quantity at a time with a matching 3D representation."), 1)
         right_layout.addLayout(cfd_controls)
         for mode, button in self.layer_checkboxes.items():
             button.toggled.connect(lambda checked, key=mode: checked and self._select_cfd_visual_mode(key))
-        self.weather_badge = QLabel("Clima CFD: esperando escenario.")
+        self.weather_badge = QLabel("Weather CFD: esperando escenario.")
         self.weather_badge.setWordWrap(True); right_layout.addWidget(self.weather_badge)
-        self.readout = QLabel("Vista previa ilustrativa activa. No hay resultados CFD detallados todavía."); self.readout.setWordWrap(True); right_layout.addWidget(self.readout)
+        self.readout = QLabel("Active illustrative preview. No results CFD yet detailed."); self.readout.setWordWrap(True); right_layout.addWidget(self.readout)
         self.status = QLabel("Comprobando Docker…"); self.status.setWordWrap(True); right_layout.addWidget(self.status)
-        self.run_announcement = QLabel("CFD detallado listo para ejecutar")
+        self.run_announcement = QLabel("CFD detailed ready to run")
         self.run_announcement.setStyleSheet("padding: 7px; border-radius: 4px; background: #24303a; color: #dcecf5; font-weight: 600;")
         self.run_announcement.setWordWrap(True); right_layout.addWidget(self.run_announcement)
         self.run_progress = QProgressBar(); self.run_progress.setRange(0, 100); self.run_progress.setValue(0)
@@ -216,7 +216,7 @@ class CfdTab(QWidget):
         self._last_cfd_result: object | None = None
         self.history_table = QTableWidget(0, 9)
         self.history_table.setHorizontalHeaderLabels(
-            ["t (s)", "C1 superior", "C2 derecha", "C3 inferior", "C4 izquierda", "Acción PID",
+            ["t (s)", "C1 superior", "C2 derecha", "C3 inferior", "C4 izquierda", "Action PID",
              "q (Pa)", "Sust. (N)", "Arrastre (N)"]
         )
         self.history_table.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -227,32 +227,32 @@ class CfdTab(QWidget):
         self.history_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.history_table.horizontalHeader().setSectionResizeMode(5, QHeaderView.Stretch)
         self.history_table.cellClicked.connect(self._scrub_history)
-        attach_help(self.history_table, "Historial temporal del PID, deflexiones, presión dinámica, sustentación y arrastre de la trayectoria 6-DoF.")
+        attach_help(self.history_table, "Time history of PID output, deflection, dynamic pressure, lift, and drag along the 6-DoF trajectory.")
         right_layout.addWidget(self.history_table)
-        self.history_detail = QLabel("Ejecuta el vuelo 6-DoF para cargar el historial PID real de los canards.")
+        self.history_detail = QLabel("Run flight 6-DoF to load the history PID The canards.")
         self.history_detail.setWordWrap(True); right_layout.addWidget(self.history_detail)
-        actions = QHBoxLayout(); self.run_button = QPushButton("Ejecutar simulación CFD detallada"); self.run_button.setToolTip("Prepara malla y ejecuta OpenFOAM. Puede tardar; las capas resultan solo del VTK exportado."); self.run_button.clicked.connect(self._run); actions.addWidget(self.run_button)
-        self.cancel_button = QPushButton("Cancelar"); self.cancel_button.setEnabled(False); actions.addWidget(self.cancel_button)
-        self.download_button = QPushButton("Descargar resultados completos")
-        self.download_button.setToolTip("Guarda un ZIP con VTK, malla, caso, fuerzas, log y guía de análisis.")
+        actions = QHBoxLayout(); self.run_button = QPushButton("Run Simulation CFD detallada"); self.run_button.setToolTip("Prepara malla y ejecuta OpenFOAM. Puede tardar; las capas resultan solo del VTK exportado."); self.run_button.clicked.connect(self._run); actions.addWidget(self.run_button)
+        self.cancel_button = QPushButton("Cancel"); self.cancel_button.setEnabled(False); actions.addWidget(self.cancel_button)
+        self.download_button = QPushButton("Download Full Results")
+        self.download_button.setToolTip("Save a ZIP with VTK data, mesh, case, forces, log, and analysis guide.")
         self.download_button.setEnabled(False); self.download_button.clicked.connect(self._download_results); actions.addWidget(self.download_button)
-        self.load_result_button = QPushButton("Cargar último CFD")
-        self.load_result_button.setToolTip("Abre el último resultado OpenFOAM ya terminado, sin volver a ejecutarlo.")
+        self.load_result_button = QPushButton("Last load CFD")
+        self.load_result_button.setToolTip("Open the latest OpenFOAM result already finished, without rerunning it.")
         self.load_result_button.clicked.connect(self._load_latest_result); actions.addWidget(self.load_result_button)
         self.snapshot_result_selector = QComboBox()
-        self.snapshot_result_selector.setToolTip("Selecciona una de las fases CFD que ya terminaron.")
+        self.snapshot_result_selector.setToolTip("Select one of the completed CFD phases.")
         self.snapshot_result_selector.setVisible(False)
-        self.show_snapshot_button = QPushButton("Mostrar snapshot")
-        self.show_snapshot_button.setToolTip("Carga en el visor 3D el snapshot CFD seleccionado, sin volver a simular.")
+        self.show_snapshot_button = QPushButton("Show snapshot")
+        self.show_snapshot_button.setToolTip("Carga en el visor 3D el snapshot CFD selected, without resimulating.")
         self.show_snapshot_button.setVisible(False)
         self.show_snapshot_button.clicked.connect(self._show_selected_snapshot)
         actions.addWidget(self.snapshot_result_selector); actions.addWidget(self.show_snapshot_button)
-        self.save_name = QLineEdit("ensayo-cfd"); self.save_button = QPushButton("Guardar escenario"); self.save_button.clicked.connect(self._save); actions.addWidget(self.save_name); actions.addWidget(self.save_button); right_layout.addLayout(actions)
+        self.save_name = QLineEdit("ensayo-cfd"); self.save_button = QPushButton("Save Stage"); self.save_button.clicked.connect(self._save); actions.addWidget(self.save_name); actions.addWidget(self.save_button); right_layout.addLayout(actions)
         playback = QHBoxLayout(); self.timeline = QSlider(Qt.Horizontal); self.timeline.setRange(0, 600); self.timeline.valueChanged.connect(self._animate_sample); playback.addWidget(self.timeline, 1)
-        playback.addWidget(HelpButton("Recorre el snapshot CFD cargado o la animación temporal de los canards."))
-        self.play_cfd = QPushButton("Reproducir CFD"); self.play_cfd.setCheckable(True); self.play_cfd.setEnabled(False)
+        playback.addWidget(HelpButton("Recorre el snapshot CFD loaded or temporary animation of the canards."))
+        self.play_cfd = QPushButton("Play CFD"); self.play_cfd.setCheckable(True); self.play_cfd.setEnabled(False)
         self.play_cfd.toggled.connect(self._toggle_cfd_play); playback.addWidget(self.play_cfd)
-        self.play_canards = QPushButton("Reproducir canards"); self.play_canards.setCheckable(True); self.play_canards.setEnabled(False)
+        self.play_canards = QPushButton("Play canards"); self.play_canards.setCheckable(True); self.play_canards.setEnabled(False)
         self.play_canards.toggled.connect(self._toggle_canards_play); playback.addWidget(self.play_canards); right_layout.addLayout(playback)
         splitter.addWidget(right); splitter.setSizes([480, 1000])
         self._timer = QTimer(self); self._timer.setInterval(1000 // 60); self._timer.timeout.connect(self._next_frame)
@@ -271,9 +271,9 @@ class CfdTab(QWidget):
 
     @staticmethod
     def _layer_controls() -> tuple[QGroupBox, dict[str, QRadioButton]]:
-        group = QGroupBox("Magnitud visible · selección exclusiva")
+        group = QGroupBox("Visible magnitude · exclusive selection")
         grid = QGridLayout(group)
-        legend = QLabel("Solo se dibuja una magnitud CFD a la vez para mantener el cohete legible y limitar el uso de memoria.")
+        legend = QLabel("Solo se dibuja una magnitud CFD at the same time to keep the rocket legible and limit the use of memory.")
         legend.setWordWrap(True); grid.addWidget(legend, 0, 0, 1, 3)
         colors = {
             "velocity": "#28c9ff", "pressure": "#ffdd33", "vorticity": "#cf35f4",
@@ -286,11 +286,11 @@ class CfdTab(QWidget):
             swatch = QLabel("■")
             swatch.setStyleSheet(f"color: {colors[key]}; font-size: 16px;")
             checkbox = QRadioButton(f"{name} · {unit}", group)
-            checkbox.setToolTip(f"Mostrar únicamente {name.lower()} en el visor 3D.")
+            checkbox.setToolTip(f"Show only {name.lower()} en el visor 3D.")
             grid.addWidget(swatch, row, 0)
             grid.addWidget(checkbox, row, 1)
             grid.addWidget(
-                HelpButton(f"Muestra únicamente {name.lower()} con la escala y geometría visual apropiadas; oculta las demás magnitudes.", group),
+                HelpButton(f"Sample only {name.lower()} with appropriate scale and visual geometry; hide the other magnities.", group),
                 row,
                 2,
             )
@@ -304,32 +304,32 @@ class CfdTab(QWidget):
         self.thrust_table = self._table(["t (s)", "Empuje (N)"], 2)
         self.mass_table = self._table(["t", "Prop", "CG", "Ixx", "Iyy", "Izz"], 6)
         self.aero_table = self._table(["Mach", "Cd", "Cnα/rad"], 3)
-        for title, table in (("Empuje", self.thrust_table), ("Masa / inercia", self.mass_table), ("Aerodinámica", self.aero_table)):
+        for title, table in (("Empuje", self.thrust_table), ("Mass / inertia", self.mass_table), ("Aerodynamic", self.aero_table)):
             explanations = {
-                "Empuje": "Curva editable de fuerza del motor respecto al tiempo.",
-                "Masa / inercia": "Evolución de propelente, centro de gravedad y momentos de inercia.",
-                "Aerodinámica": "Coeficientes Cd y Cnα interpolados según el número de Mach.",
+                "Empuje": "Engine force-editable curve over time.",
+                "Mass / inertia": "Evolution of propelent, center of gravity and moments of inertia.",
+                "Aerodynamic": "Cd and Cnα coefficients interpolated according to Mach number.",
             }
             layout.addWidget(help_label(title, explanations[title])); layout.addWidget(table)
-            attach_help(table, explanations[title] + " Modificar una celda cambia el escenario usado en la siguiente simulación.")
+            attach_help(table, explanations[title] + " Modifying a cell changes the scenario used in the next simulation.")
         return group
 
     @staticmethod
     def _model_field_help(key: str, label: str) -> str:
         section = key.split(".", 1)[0]
         purpose = {
-            "geometry": "Define la geometría y las referencias usadas para malla, estabilidad y fuerzas.",
-            "mass": "Define masa, centro de gravedad o inercia y modifica la respuesta 6-DoF.",
-            "aerodynamics": "Modifica el modelo aerodinámico de cuerpo y canards.",
-            "actuators": "Limita la rapidez, amplitud o retraso de los servos de canards.",
-            "recovery": "Configura el despliegue y comportamiento del paracaídas.",
-            "propulsion": "Configura la fase propulsada del vuelo.",
+            "geometry": "It defines the geometry and references used for mesh, stability and forces.",
+            "mass": "Define mass, centre of gravity or inertia and modify the 6-DoF response.",
+            "aerodynamics": "Modifies the aerodynamic model of body and canards.",
+            "actuators": "Limit the speed, amplitude or delay of canard servos.",
+            "recovery": "Configure the parachute deployment and behavior.",
+            "propulsion": "Configure the powered phase of flight.",
             "controller": "Ganancia del controlador PID de actitud.",
-            "weather": "Condición ambiental que modifica densidad, perturbaciones o cargas.",
-            "rail": "Geometría y orientación inicial del riel de lanzamiento.",
+            "weather": "Environmental condition that changes density, disturbances or loads.",
+            "rail": "Geometry and initial orientation of the launch rail.",
             "sensors": "Ruido usado por el sensor simulado y el estimador EKF.",
-        }.get(section, "Parámetro del modelo físico.")
-        return f"{label}: {purpose} Se aplica al siguiente cálculo y no altera resultados ya terminados."
+        }.get(section, "Parameter of the physical model.")
+        return f"{label}: {purpose} It applies to the following calculation and does not alter results already completed."
 
     @staticmethod
     def _table(headers: list[str], columns: int) -> QTableWidget:
@@ -369,7 +369,7 @@ class CfdTab(QWidget):
 
     def set_docker_status(self, status: DockerStatus) -> None:
         self.status.setText(
-            status.message + (" Imagen OpenFOAM lista." if status.image_present else " La imagen se descargará al ejecutar.")
+            status.message + (" Imagen OpenFOAM lista." if status.image_present else " The image will be downloaded when running.")
             + f" Backend: {status.execution_backend}."
         )
 
@@ -433,7 +433,7 @@ class CfdTab(QWidget):
                 "action": (
                     canard_correction_label(canards, previous)
                     if canards_present
-                    else "sistema de canards ausente"
+                    else "Canard system absent"
                 ),
                 "dynamic_pressure_pa": float(getattr(sample, "dynamic_pressure_pa", 0.0)),
                 "lift_n": (
@@ -461,13 +461,13 @@ class CfdTab(QWidget):
         if self._flight_schedule:
             if not canards_present:
                 self.status.setText(
-                    "Trayectoria sin canards cargada: snapshots CFD de cuerpo fijo, "
-                    "sin zonas móviles ni corrección de vuelo."
+                    "Trajectory without canards loaded: snapshot CFD de cuerpo fijo, "
+                    "no mobile areas or flight correction."
                 )
             elif self._phase_snapshots:
                 self.status.setText(
-                    f"Historial PID real cargado: {len(self._flight_schedule)} muestras. "
-                    "Se seleccionaron cinco snapshots CFD estáticos de las fases de vuelo."
+                    f"Loaded measured PID history: {len(self._flight_schedule)} samples. "
+                    "Five CFD snapshots were selected from key flight phases."
                 )
             else:
                 self.status.setText(self._phase_snapshot_error)
@@ -494,12 +494,12 @@ class CfdTab(QWidget):
             self.play_canards.setChecked(False)
             self.play_canards.setEnabled(False)
             self.history_detail.setText(
-                "Variante sin canards: superficies y sistema de corrección ausentes; "
-                "los snapshots CFD son de cuerpo fijo."
+                "Canard-free variant: missing surfaces and correction system; "
+                "the CFD snapshots use a fixed body frame."
             )
             self.status.setText(
-                "Trayectoria sin canards cargada. No se crearán intervalos ni zonas "
-                "de movimiento de canards."
+                "Trajectory without charged canards. No intervals or areas will be created "
+                "of canard movement."
             )
 
     def _populate_phase_snapshots(self) -> None:
@@ -510,7 +510,7 @@ class CfdTab(QWidget):
         except ValueError as exc:
             self._phase_snapshots = ()
             self._phase_snapshot_error = str(exc)
-            self.snapshot_list.addItem(f"No disponible: {exc}")
+            self.snapshot_list.addItem(f"Not available: {exc}")
             return
         for ordinal, selection in enumerate(self._phase_snapshots, start=1):
             self.snapshot_list.addItem(f"{ordinal}/5 · t={selection.source_time_s:.2f} s · {selection.reason}")
@@ -518,9 +518,9 @@ class CfdTab(QWidget):
     def _mark_preview_dirty(self, _value: float | None = None) -> None:
         self._preview_dirty = True
         if hasattr(self, "apply_preview_button"):
-            self.apply_preview_button.setText("Aplicar cambios a la vista previa •")
+            self.apply_preview_button.setText("Apply changes to preview •")
         if hasattr(self, "readout"):
-            self.readout.setText("Cambios sin aplicar. La vista previa sigue mostrando la configuración anterior.")
+            self.readout.setText("Changes not applied. The preview continues to show the above configuration.")
 
     def apply_preview(self) -> None:
         """Apply an intentional, non-CFD preview update once controls are complete."""
@@ -530,15 +530,15 @@ class CfdTab(QWidget):
         humidity = self._weather_value("humidity_ratio", 0.0)
         self.viewport.set_weather_context(wind, temperature, pressure, humidity, self._weather_source)
         self.weather_badge.setText(
-            f"CLIMA HEREDADO · {self._weather_source} · viento ENU "
+            f"INHERITED WEATHER · {self._weather_source} · wind ENU "
             f"({wind[0]:.2f}, {wind[1]:.2f}, {wind[2]:.2f}) m/s · "
             f"{temperature - 273.15:.1f} °C · {pressure:.0f} Pa · HR {humidity * 100:.0f}% · "
-            f"lluvia {self.rain.value():.1f} mm/h"
+            f"rain {self.rain.value():.1f} mm/h"
         )
         self.viewport.set_conditions(self.speed.value(), self.alpha.value(), self.beta.value(), tuple(box.value() for box in self.canards), self.rain.value())
         self._preview_dirty = False
-        self.apply_preview_button.setText("Aplicar cambios a la vista previa")
-        self.readout.setText("Vista previa ilustrativa aplicada: geometría, canards y dirección de viento. No representa resultados CFD.")
+        self.apply_preview_button.setText("Apply changes to preview")
+        self.readout.setText("The application of the previous illustrative view: geometry, canards and wind direction. CFD.")
 
     def _preview(self) -> None:
         """Compatibility path for loading a scenario; interactive edits are deferred."""
@@ -546,7 +546,7 @@ class CfdTab(QWidget):
 
     def _set_following(self, enabled: bool) -> None:
         self.viewport.set_follow_rocket(enabled)
-        self.follow_button.setText("Dejar cámara manual" if enabled else "Seguir cohete")
+        self.follow_button.setText("Leave manual camera" if enabled else "Follow rocket")
 
     def _cfd_visual_mode_changed(self, _index: int) -> None:
         mode = str(self.cfd_layer.currentData())
@@ -649,7 +649,7 @@ class CfdTab(QWidget):
 
     def _choose_surface_stl(self) -> None:
         path, _selected = QFileDialog.getOpenFileName(
-            self, "Elegir superficie CAD para CFD", self.surface_stl_path.text(), "Superficies STL (*.stl);;Todos los archivos (*)",
+            self, "Choose CAD surface for CFD", self.surface_stl_path.text(), "STL surfaces (*.stl);;All files (*)",
         )
         if path:
             self.surface_stl_path.setText(path)
@@ -659,25 +659,25 @@ class CfdTab(QWidget):
                     viewport.set_model_path(path)
                 except (OSError, RuntimeError, ValueError) as exc:
                     self.surface_stl_path.clear()
-                    self.status.setText(f"No se pudo cargar la vista previa del STL: {exc}")
+                    self.status.setText(f"Could not load the preview of the STL: {exc}")
                     return
-            self.status.setText("STL seleccionado para CFD y vista previa. Debe estar en metros/+X; no modifica masa, CG ni motor del modelo activo.")
+            self.status.setText("STL selected for CFD and preview. It must be in meters / + X; it does not modify mass, CG or engine of the active model.")
 
     def clear_flight_result(self) -> None:
         """Invalidate snapshots produced by a different physical rocket."""
         self._flight_schedule = (); self._flight_speed_schedule = (); self._flight_inlet_velocity_schedule = ()
         self._flight_details = (); self._phase_snapshots = (); self._completed_snapshot_results = ()
-        self.snapshot_list.clear(); self.snapshot_list.addItem("Ejecuta el vuelo 6-DoF con el modelo activo.")
+        self.snapshot_list.clear(); self.snapshot_list.addItem("Run flight 6-DoF with the active model.")
         self.play_canards.setEnabled(False)
 
     def _request(self, *, case_name: str, snapshot_time_s: float, snapshot_reason: str) -> CfdCaseRequest:
         if not self._flight_details:
-            raise ValueError("Ejecuta una trayectoria 6-DoF completa para obtener snapshots CFD")
+            raise ValueError("Run a complete 6-DoF trajectory to generate CFD snapshots")
         detail = min(self._flight_details, key=lambda item: abs(float(item["time_s"]) - snapshot_time_s))
         canard_values = tuple(float(value) for value in detail["canards"])
         body_velocity = tuple(float(value) for value in detail.get("body_velocity_mps", (0.0, 0.0, 0.0)))
         if len(body_velocity) != 3:
-            raise ValueError("La trayectoria no contiene velocidad relativa en ejes del cohete")
+            raise ValueError("The path does not contain relative speed on rocket axes")
         speed = math.sqrt(sum(value * value for value in body_velocity))
         wind = tuple(float(value) for value in detail["wind_enu_mps"])
         temperature, pressure, humidity = (float(detail["temperature_k"]), float(detail["pressure_pa"]), float(detail["humidity_ratio"]))
@@ -692,11 +692,11 @@ class CfdTab(QWidget):
             beta_deg=0.0,
             rain_rate_mm_h=self.rain.value(),
             canard_deg=canard_values,
-            # La lluvia heredada describe el entorno y la vista ilustrativa.
+            # The inherited rain describes the environment and the illustrative view.
             # No debe convertir silenciosamente un caso de aire RANS en
             # overInterDyMFoam: ese solver requiere campos y propiedades de
-            # fases que este formulario no solicita.  El caso CFD detallado
-            # sigue siendo aire monofásico y conserva la tasa de lluvia en su
+            # phases that this form does not request. The detailed CFD case
+            # remains monophasic air and retains the rate of rain in its
             # manifiesto para que el resultado sea trazable.
             use_multiphase=False,
             inlet_velocity_schedule=((0.0, *body_velocity),),
@@ -725,40 +725,40 @@ class CfdTab(QWidget):
 
     def _run(self) -> None:
         if not self._flight_schedule:
-            self.status.setText("Ejecuta una trayectoria 6-DoF completa con recuperación activa para seleccionar los cinco snapshots CFD.")
+            self.status.setText("Run a complete 6-DoF trajectory with active recovery to select the five CFD snapshots.")
             return
         selected_surface = self.surface_stl_path.text().strip()
         if selected_surface:
             candidate = Path(selected_surface).expanduser()
             if candidate.suffix.lower() != ".stl" or not candidate.is_file():
-                self.status.setText("La superficie CFD elegida no es un archivo STL existente; elige un .stl válido o deja el campo vacío.")
+                self.status.setText("The selected CFD surface is not an existing STL file; choose a valid .stl file or leave the field empty.")
                 return
         try:
             vehicle, environment, tables = self.model_data()
         except ValueError as exc:
-            self.status.setText(f"Configuración inválida: {exc}"); return
+            self.status.setText(f"Invalid configuration: {exc}"); return
         self.run_button.setEnabled(False); self.cancel_button.setEnabled(True); self.download_button.setEnabled(False)
         self._last_cfd_result = None
         self._completed_snapshot_results = ()
         self._refresh_snapshot_result_selector(None)
         self.run_progress.setVisible(True); self.run_progress.setRange(0, 0)
-        self.run_announcement.setText("SIMULACIÓN CFD DETALLADA EN PROCESO · preparando geometría, malla y solver OpenFOAM…")
+        self.run_announcement.setText("SIMULATION CFD DETALLADA EN PROCESO · preparing geometry, mesh and OpenFOAM solver...")
         self.run_announcement.setStyleSheet("padding: 7px; border-radius: 4px; background: #174d68; color: #ffffff; font-weight: 700;")
         try:
             requests = self._requests()
         except ValueError as exc:
             self.run_button.setEnabled(True); self.cancel_button.setEnabled(False)
-            self.status.setText(f"No se pudieron seleccionar snapshots: {exc}")
+            self.status.setText(f"Snapshot could not be selected: {exc}")
             return
         if len(requests) != 5:
             self.run_button.setEnabled(True); self.cancel_button.setEnabled(False)
-            self.status.setText("No se pudieron obtener los cinco snapshots de fase requeridos.")
+            self.status.setText("The five required phase snapshots could not be obtained.")
             return
         self._active_cfd_end_time = requests[0].transient_end_time_s
-        self.status.setText("Se ejecutarán 5 snapshots CFD de fase en serie: despegue, ascenso, paracaídas, descenso y aterrizaje.")
+        self.status.setText("Five CFD snapshots will run in sequence: liftoff, ascent, parachute deployment, descent, and landing.")
         if requests[0].rain_rate_mm_h > 0.0:
             self.status.setText(
-                f"Preparando CFD de aire; lluvia {requests[0].rain_rate_mm_h:.1f} mm/h registrada como condición ambiental (no multifásica)…"
+                f"Preparando CFD of air; rain {requests[0].rain_rate_mm_h:.1f} mm / h registered as environmental condition (non-multiphase)..."
             )
         self.run_requested.emit(requests, vehicle, environment, tables, self.viewport)
 
@@ -767,7 +767,7 @@ class CfdTab(QWidget):
             vehicle, environment, tables = self.model_data()
             self.save_requested.emit(self.save_name.text(), vehicle, environment, tables)
         except ValueError as exc:
-            self.status.setText(f"No se guardó: {exc}")
+            self.status.setText(f"It was not stored: {exc}")
 
     def set_completed_snapshot_results(self, results: object) -> None:
         """Keep every successful flight-phase case available after the queue ends."""
@@ -801,7 +801,7 @@ class CfdTab(QWidget):
             return
         result = self._completed_snapshot_results[index]
         label = self.snapshot_result_selector.currentText()
-        self.set_run_finished(result, f"Mostrando snapshot CFD seleccionado: {label}")
+        self.set_run_finished(result, f"Showing selected CFD snapshot: {label}")
 
     def set_run_finished(self, result: object | None, message: str) -> None:
         self.run_button.setEnabled(True); self.cancel_button.setEnabled(False); self.status.setText(message)
@@ -826,9 +826,9 @@ class CfdTab(QWidget):
             backend = getattr(result, "backend", "OpenFOAM")
             execution_backend = getattr(result, "execution_backend", "CPU de respaldo")
             scope = getattr(result, "execution_scope", "full_flight")
-            scope_label = ("snapshot representativo estático" if scope == "snapshot" else
-                           "intervalo local (no vuelo continuo completo)" if scope == "motion_interval" else "vuelo completo")
-            self.readout.setText(f"{backend} · {execution_backend} · {scope_label} · Fuerza ({fx:.2f}, {fy:.2f}, {fz:.2f}) N · Momento ({mx:.3f}, {my:.3f}, {mz:.3f}) N·m · p_ref manométrica {result.pressure_pa:.1f} Pa")
+            scope_label = ("static representative snapshot" if scope == "snapshot" else
+                           "local interval (not a complete continuous flight)" if scope == "motion_interval" else "complete flight")
+            self.readout.setText(f"{backend} · {execution_backend} · {scope_label} · Force ({fx:.2f}, {fy:.2f}, {fz:.2f}) N · Moment ({mx:.3f}, {my:.3f}, {mz:.3f}) N·m · gauge p_ref {result.pressure_pa:.1f} Pa")
             self.viewport.show_cfd_result(result)
             velocity_index = self.cfd_layer.findData("velocity")
             if velocity_index >= 0:
@@ -838,14 +838,14 @@ class CfdTab(QWidget):
                     blocker = QSignalBlocker(velocity_button); velocity_button.setChecked(True); del blocker
             if backend == "OpenFOAM" and getattr(result, "status", "completed") == "completed" and bool(getattr(result, "converged", False)):
                 self.readout.setText(
-                    f"CFD detallado/OpenFOAM · Backend {execution_backend} · {scope_label} · Fuerza ({fx:.2f}, {fy:.2f}, {fz:.2f}) N · "
-                    f"Momento ({mx:.3f}, {my:.3f}, {mz:.3f}) N·m · p_ref manométrica {result.pressure_pa:.1f} Pa"
+                    f"Detailed CFD/OpenFOAM · Backend {execution_backend} · {scope_label} · Force ({fx:.2f}, {fy:.2f}, {fz:.2f}) N · "
+                    f"Moment ({mx:.3f}, {my:.3f}, {mz:.3f}) N·m · gauge p_ref {result.pressure_pa:.1f} Pa"
                 )
             else:
-                convergence_reason = str(getattr(result, "convergence_reason", "sin verificación de convergencia"))
+                convergence_reason = str(getattr(result, "convergence_reason", "without convergence verification"))
                 self.readout.setText(
-                    f"Resultado preliminar ({backend}) · Fuerza ({fx:.2f}, {fy:.2f}, {fz:.2f}) N. "
-                    f"No es CFD validado: {convergence_reason}."
+                    f"Resultado preliminar ({backend}) · Force ({fx:.2f}, {fy:.2f}, {fz:.2f}) N. "
+                    f"Not validated CFD: {convergence_reason}."
                 )
             validated = backend == "OpenFOAM" and bool(getattr(result, "converged", False))
             available = self.viewport.cfd_available_layers() if validated else {}
@@ -860,32 +860,32 @@ class CfdTab(QWidget):
                 self._last_cfd_result = result; self.download_button.setEnabled(True)
                 if recovery_magnitude > 1e-12:
                     self.readout.setText(
-                        f"CFD cohete = ({fx:.3f}, {fy:.3f}, {fz:.3f}) N · recuperación q·CdS = {recovery_magnitude:.3f} N · "
-                        f"|F sistema| = {system_magnitude:.3f} N · Momento sobre CG ({mx:.3f}, {my:.3f}, {mz:.3f}) N·m"
+                        f"CFD rocket = ({fx:.3f}, {fy:.3f}, {fz:.3f}) N · recovery q · CdS = {recovery_magnitude:.3f} N · "
+                        f"|F system| = {system_magnitude:.3f} N · Moment about CG ({mx:.3f}, {my:.3f}, {mz:.3f}) N·m"
                     )
                 if self._cfd_frame_count:
                     self.history_detail.setText(
                         f"Serie CFD temporal cargada: {self._cfd_frame_count} estados VTK. "
-                        "Cada paso sincroniza canards, campos, fuerzas y momentos OpenFOAM."
+                        "Each step synchronizes canards, fields, forces and OpenFOAM moments."
                     )
                     self.play_cfd.setEnabled(self._cfd_frame_count > 1)
                     self.play_canards.setEnabled(bool(self._flight_schedule))
                     self._animate_sample(0)
                 self.run_progress.setValue(100)
-                self.run_announcement.setText("CFD DETALLADO COMPLETADO · campos VTK, fuerzas y momentos OpenFOAM listos para analizar.")
+                self.run_announcement.setText("DETAILED CFD COMPLETE · OpenFOAM VTK fields, forces, and moments are ready for analysis.")
                 self.run_announcement.setStyleSheet("padding: 7px; border-radius: 4px; background: #1f6b45; color: #ffffff; font-weight: 700;")
             else:
                 self.download_button.setEnabled(False)
                 self.run_progress.setVisible(False)
                 self.run_announcement.setText(
-                    "CFD NO VALIDADO · " + str(getattr(result, "convergence_reason", "faltan campos OpenFOAM válidos"))
+                    "UNVALIDATED CFD · " + str(getattr(result, "convergence_reason", "OpenFOAM fields are not valid"))
                 )
                 self.run_announcement.setStyleSheet("padding: 7px; border-radius: 4px; background: #8b2f2f; color: #ffffff; font-weight: 700;")
                 self.run_announcement.setStyleSheet("padding: 7px; border-radius: 4px; background: #7b3f15; color: #ffffff; font-weight: 700;")
         else:
             self._refresh_snapshot_result_selector(None)
             self.run_progress.setVisible(False)
-            self.run_announcement.setText("SIMULACIÓN CFD NO COMPLETADA · revisa el mensaje y vuelve a ejecutar.")
+            self.run_announcement.setText("CFD SIMULATION NOT COMPLETED · Check the message and run again.")
             self.run_announcement.setStyleSheet("padding: 7px; border-radius: 4px; background: #7b2020; color: #ffffff; font-weight: 700;")
 
     def set_run_progress(self, line: str) -> None:
@@ -894,7 +894,7 @@ class CfdTab(QWidget):
             return
         if line.startswith("CFD_STATUS "):
             fields = dict(part.strip().split("=", 1) for part in line[11:].split(";") if "=" in part)
-            phase = fields.get("phase", "preparación")
+            phase = fields.get("phase", "preparation")
             elapsed = fields.get("elapsed_s", "?"); remaining = fields.get("remaining_s", "?")
             self.run_announcement.setText(f"SNAPSHOT CFD · {phase} · transcurrido {elapsed} s · restante {remaining} s")
             return
@@ -903,26 +903,26 @@ class CfdTab(QWidget):
             total = 500.0
             value = max(0, min(99, round(float(match.group(1)) / total * 100)))
             self.run_progress.setRange(0, 100); self.run_progress.setValue(value)
-            self.run_announcement.setText(f"SIMULACIÓN CFD DETALLADA EN PROCESO · solver OpenFOAM {value}% · iteración/tiempo {match.group(1)} de {total:g}")
+            self.run_announcement.setText(f"SIMULATION CFD DETALLADA EN PROCESO · solver OpenFOAM {value}% · iteration / time {match.group(1)} de {total:g}")
         elif any(keyword in line for keyword in ("blockMesh", "snappyHexMesh", "decomposePar", "topoSet", "checkMesh", "reconstructPar", "foamToVTK")):
-            self.run_announcement.setText(f"SIMULACIÓN CFD DETALLADA EN PROCESO · {line.strip()[:140]}")
+            self.run_announcement.setText(f"SIMULATION CFD DETALLADA EN PROCESO · {line.strip()[:140]}")
 
     def _download_results(self) -> None:
         result = self._last_cfd_result
         if result is None:
-            self.status.setText("No hay un resultado CFD/OpenFOAM terminado para descargar.")
+            self.status.setText("There is no completed CFD/OpenFOAM result to download.")
             return
-        default = result.case_dir.parent / f"{result.case_dir.name}-resultados-completos.zip"
-        destination, _ = QFileDialog.getSaveFileName(self, "Descargar resultados CFD completos", str(default), "Paquete CFD (*.zip)")
+        default = result.case_dir.parent / f"{result.case_dir.name}-results -complete."
+        destination, _ = QFileDialog.getSaveFileName(self, "Download Results CFD completos", str(default), "Paquete CFD (*.zip)")
         if not destination:
             return
         try:
-            self.status.setText("Empaquetando VTK, malla, caso, fuerzas y guía de análisis…")
+            self.status.setText("Empaquetando VTK, mesh, case, forces and analysis guide...")
             bundle = export_result_bundle(result, Path(destination))
         except (OSError, ValueError) as exc:
-            self.status.setText(f"No se pudo crear la descarga: {exc}")
+            self.status.setText(f"Could not create the download: {exc}")
             return
-        self.status.setText(f"Resultados CFD completos guardados: {bundle}")
+        self.status.setText(f"Results CFD completos guardados: {bundle}")
 
     def _load_latest_result(self) -> None:
         """Display an already-completed OpenFOAM run without rerunning the solver."""
@@ -953,7 +953,7 @@ class CfdTab(QWidget):
             reverse=True,
         )
         if not candidates:
-            self.status.setText("Aún no hay casos CFD guardados en out/cfd.")
+            self.status.setText("There are no saved CFD cases in out/cfd yet.")
             return
         for case_dir in candidates:
             try:
@@ -985,7 +985,7 @@ class CfdTab(QWidget):
                 self.status.setText(f"Cargando resultado OpenFOAM existente: {case_dir.name}…")
                 self.set_run_finished(result, f"Resultado CFD/OpenFOAM cargado: {case_dir.name}")
                 return
-        self.status.setText("No se encontró un VTK OpenFOAM terminado en out/cfd.")
+        self.status.setText("No completed OpenFOAM VTK result was found in out/cfd.")
 
     def _toggle_cfd_play(self, checked: bool) -> None:
         if checked and not self._cfd_frame_count:
@@ -993,14 +993,14 @@ class CfdTab(QWidget):
             return
         if checked:
             blocker = QSignalBlocker(self.play_canards); self.play_canards.setChecked(False); del blocker
-            self.play_canards.setText("Reproducir canards")
+            self.play_canards.setText("Play canards")
             self._playback_mode = "cfd"
             self.timeline.blockSignals(True); self.timeline.setRange(0, self._cfd_frame_count - 1); self.timeline.setValue(0); self.timeline.blockSignals(False)
             self.play_cfd.setText("Pausar CFD")
             self._timer.setInterval(450); self._timer.start()
             self._animate_sample(0)
         else:
-            self.play_cfd.setText("Reproducir CFD")
+            self.play_cfd.setText("Play CFD")
             if not self.play_canards.isChecked():
                 self._timer.stop()
 
@@ -1010,14 +1010,14 @@ class CfdTab(QWidget):
             return
         if checked:
             blocker = QSignalBlocker(self.play_cfd); self.play_cfd.setChecked(False); del blocker
-            self.play_cfd.setText("Reproducir CFD")
+            self.play_cfd.setText("Play CFD")
             self._playback_mode = "canards"
             self.timeline.blockSignals(True); self.timeline.setRange(0, 600); self.timeline.setValue(0); self.timeline.blockSignals(False)
             self.play_canards.setText("Pausar canards")
             self._timer.setInterval(1000 // 60); self._timer.start()
             self._animate_sample(0)
         else:
-            self.play_canards.setText("Reproducir canards")
+            self.play_canards.setText("Play canards")
             if not self.play_cfd.isChecked():
                 self._timer.stop()
 
@@ -1064,7 +1064,7 @@ class CfdTab(QWidget):
                 self.history_detail.setText(
                     f"t = {detail['time_s']:.2f} s · {detail['action']} · "
                     f"q = {detail['dynamic_pressure_pa']:.1f} Pa · "
-                    f"sustentación canards = {detail['lift_n']:.3f} N · "
+                    f"canard support = {detail['lift_n']:.3f} N · "
                     f"arrastre = {detail['drag_n']:.3f} N Â· aire {detail['temperature_k'] - 273.15:.1f} Â°C, "
                     f"{detail['pressure_pa']:.0f} Pa, HR {detail['humidity_ratio'] * 100:.0f}%"
                 )

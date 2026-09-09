@@ -38,7 +38,7 @@ def main() -> int:
 
     pixmap = QPixmap(str(splash_image_path()))
     if pixmap.isNull():
-        raise RuntimeError(f"No se pudo cargar la imagen de inicio: {splash_image_path()}")
+        raise RuntimeError(f"The splash image could not be loaded: {splash_image_path()}")
 
     splash = QSplashScreen(
         pixmap,
@@ -94,7 +94,7 @@ def main() -> int:
             splash_fade.start()
         except Exception as exc:
             splash.close()
-            QMessageBox.critical(None, "Error de inicio", f"No se pudo iniciar Sultana del Norte:\n\n{exc}")
+            QMessageBox.critical(None, "Start error", f"Sultana del Norte could not start:\n\n{exc}")
             app.quit()
 
     QTimer.singleShot(SPLASH_MINIMUM_DURATION_MS, launch_application)

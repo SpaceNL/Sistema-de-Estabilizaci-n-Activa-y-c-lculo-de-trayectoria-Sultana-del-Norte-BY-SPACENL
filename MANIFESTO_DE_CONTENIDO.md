@@ -1,78 +1,72 @@
-# Manifiesto de contenido
+<p align="right"><a href="MANIFESTO_DE_CONTENIDO.es.md"><img alt="Ver en español" src="https://img.shields.io/badge/Ver_en-Espa%C3%B1ol-f57c00?style=for-the-badge"></a></p>
 
-Este documento registra cómo se transforma la entrega original en la publicación curada de Sultana del Norte.
+# Content manifest
 
-## Reglas de selección
+This document records how the original delivery was transformed into the curated Sultana del Norte publication.
 
-- Se conserva una sola copia de cada archivo idéntico.
-- Se priorizan modelos editables, archivos de fabricación y evidencias técnicas legibles.
-- Los videos, fotografías completas y paquetes pesados se entregan mediante GitHub Releases.
-- Se excluye material ajeno al sistema de estabilización y corrección activa de vuelo.
-- La documentación vigente se distingue de borradores y revisiones históricas.
-- No se publican entornos virtuales, cachés, resultados temporales ni binarios antiguos.
+## Selection rules
 
-## Estado por área
+- Keep one copy of each identical file.
+- Prioritize editable models, manufacturing files, and readable technical evidence.
+- Distribute full videos, photographs, and large packages through GitHub Releases.
+- Exclude material unrelated to the active flight-stabilization and correction system.
+- Clearly separate current documentation from drafts and historical revisions.
+- Do not publish virtual environments, caches, temporary results, or superseded binaries.
 
-| Área | Fuente | Destino | Estado |
-| --- | --- | --- | --- |
-| Diseño mecánico y CFD | Entrega técnica | `01-diseno-cad/` | Curado: 97 archivos en Git y 12 activos únicos reservados para Release |
-| Electrónica | Entrega técnica | `02-electronica/` | Curado: 15 de 15 archivos incluidos |
-| Firmware ESP32 | Área de trabajo local | `03-firmware-esp32/` | Completo: 3 sketches limpios y compilados |
-| Aplicación | Área de trabajo local | `04-app-sultana/` | Completo: fuentes Python, C++, Go, configuraciones y datos |
-| Documentación | Entrega técnica | `05-documentacion/` | Curada: 3 documentos en DOCX/PDF, arquitectura y manuales enlazados al código |
-| Multimedia pesado | Entrega técnica | GitHub Release | Listo: 162 fotos/videos, 12 recursos CAD dinámicos y 1 BOM interactiva |
+## Status by area
 
-## Decisiones verificadas
+| Area | Source | Destination | Status |
+|---|---|---|---|
+| Mechanical design and CFD | Technical delivery | `01-diseno-cad/` | Curated: 97 files in Git and 12 unique large assets reserved for Releases |
+| Electronics | Technical delivery | `02-electronica/` | Curated: all 15 delivered files included |
+| ESP32 firmware | Local workspace | `03-firmware-esp32/` | Complete: three clean, buildable sketches |
+| Application | Local workspace | `04-app-sultana/` | Complete: Python, C++, and Go sources, configurations, and data |
+| Documentation | Technical delivery | `05-documentacion/` | Curated: bilingual technical report, architecture, and code-linked guides |
+| Large multimedia | Technical delivery | GitHub Releases | Ready: 162 photos/videos, 12 dynamic CAD assets, and one interactive BOM |
 
-### Diseño CAD y CFD
+## Verified decisions
 
-- La entrega contiene 126 archivos y 109 contenidos únicos por SHA-256.
-- Se incluyeron en Git 97 contenidos únicos: modelo STL, plano complementario, renders y 72 resultados CFD.
-- Doce contenidos dinámicos únicos —HTML, MP4 y ZIP— se reservaron para la Release.
-- Se descartaron 17 copias exactas; entre ellas, los dos STL con nombres de revisión distintos resultaron idénticos.
-- El detalle archivo por archivo se encuentra en [`01-diseno-cad/INVENTARIO.csv`](01-diseno-cad/INVENTARIO.csv).
+### CAD and CFD
 
-### Electrónica
+- The delivery contained 126 files and 109 unique SHA-256 contents.
+- Git includes 97 unique items: the STL model, a complementary drawing, renders, and 72 CFD results.
+- Twelve unique dynamic HTML, MP4, and ZIP assets were reserved for Releases.
+- Seventeen exact duplicates were discarded; the two differently named review STL files had the same hash.
+- File-level details are listed in [`01-diseno-cad/INVENTARIO.csv`](01-diseno-cad/INVENTARIO.csv).
 
-- Los 15 archivos entregados son distintos por SHA-256 y se conservaron.
-- STEP, OBJ, MTL y BOM mantienen su formato original; las rutas públicas se normalizaron.
-- El detalle se encuentra en [`02-electronica/INVENTARIO.csv`](02-electronica/INVENTARIO.csv).
+### Electronics
+
+- All 15 delivered files had distinct SHA-256 hashes and were retained.
+- STEP, OBJ, MTL, and BOM files remain in their original formats; public paths were normalized.
+- Details are listed in [`02-electronica/INVENTARIO.csv`](02-electronica/INVENTARIO.csv).
 
 ### Software
 
-- Se excluyeron entornos virtuales, cachés, resultados, compilaciones y ejecutables anteriores.
-- La aplicación v1.1.0 conserva 70 archivos Python, 9 fuentes/cabeceras C++, el módulo Kutta, configuraciones reproducibles y dos modelos OpenRocket de referencia.
-- La identidad anterior fue eliminada de rutas, interfaz, protocolo propio y textos públicos.
-- Los binarios siguen fuera del historial Git y se publican como activos versionados de GitHub Releases.
+- Virtual environments, caches, results, builds, and older executables were excluded.
+- Application v1.1.0 contains the Python, C++, and Go source, reproducible configuration, and reference OpenRocket models.
+- Previous public-facing identity was removed from routes, UI, project protocol, and documentation.
+- Versioned binaries remain outside Git history and are published as GitHub Release assets.
 
-## Actualización `v1.1.0`
+### Documentation
 
-- Se integró la comparación física con y sin canards, la importación OpenRocket/RASP y el Monte Carlo emparejado.
-- Se añadieron pruebas de configuración, importación, visualización, exportación y regresión física.
-- Firmware y núcleo nativo comparten el contrato de recorrido mecánico de ±20°.
-- El ejecutable único de Windows y su SHA-256 se publican en la Release `v1.1.0`.
-- Los paquetes multimedia y la distribución portable histórica permanecen en `v1.0.0`.
+- The current technical report is published in English and Spanish as verified DOCX and PDF files.
+- The CAD report remains complementary material in both formats.
+- The May 2026 protocol remains a historical revision and does not define current hardware or firmware.
+- Superseded manuals were omitted; useful instructions were consolidated into the current firmware, electronics, CAD, and application guides.
+- File hashes are listed in [`05-documentacion/INVENTARIO.csv`](05-documentacion/INVENTARIO.csv).
 
-### Documentación
+### Licenses
 
-- El reporte técnico final de 84 páginas se conserva como referencia integral vigente en DOCX y PDF verificado.
-- El informe CAD se conserva como material complementario en ambos formatos.
-- El protocolo de mayo de 2026 se conserva como revisión histórica y se advierte que no define el hardware ni el firmware vigentes.
-- Cinco manuales anteriores con identidad heredada no se publican; sus instrucciones útiles se consolidaron en los README de firmware, electrónica y aplicación.
-- El detalle y los hashes se encuentran en [`05-documentacion/INVENTARIO.csv`](05-documentacion/INVENTARIO.csv).
+- Kutta's original MIT text is preserved in [`LICENSES/Kutta-MIT.txt`](LICENSES/Kutta-MIT.txt).
+- Attribution and the original-code licensing status are explained in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-### Licencias
+## Closed v1.0.0 packages
 
-- Se conserva el texto MIT original del componente Kutta en [`LICENSES/Kutta-MIT.txt`](LICENSES/Kutta-MIT.txt).
-- Las atribuciones y el estado de licencia del código propio se explican en [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-
-## Paquetes cerrados para `v1.0.0`
-
-| Activo | Tamaño aproximado | Estado |
+| Asset | Approximate size | Status |
 |---|---:|---|
-| Aplicación Windows portable | 413.15 MiB | ZIP verificado íntegramente |
-| Aplicación Windows en un archivo | 410.27 MiB | Ejecutable abierto y revisado visualmente |
-| Video principal ExpoCiencias 2026 | 686.29 MiB | Copia íntegra de la entrega seleccionada |
-| Material técnico y multimedia | 876.62 MiB | ZIP verificado íntegramente; 175 archivos de material y 2 documentos guía |
+| Portable Windows application | 413.15 MiB | ZIP fully verified |
+| Single-file Windows application | 410.27 MiB | Executable opened and visually reviewed |
+| Main ExpoCiencias 2026 video | 686.29 MiB | Complete selected-delivery copy |
+| Technical and multimedia material | 876.62 MiB | ZIP fully verified; 175 assets and two guide documents |
 
-Los cuatro activos están por debajo del límite de 2 GiB por archivo de GitHub Releases. Sus hashes finales se publican en `SHA256SUMS.txt` junto con la Release `v1.0.0`.
+All four assets are below GitHub Releases' 2 GiB per-file limit. Their hashes are published in the v1.0.0 `SHA256SUMS.txt`.

@@ -1,13 +1,13 @@
 /*
-  ESTACION TERRESTRE SULTANA DEL NORTE - ESP32-S3 + nRF24L01 PA/LNA
-  Archivo unico para Arduino IDE, organizado con POO.
+  SULTANA DEL NORTE GROUND STATION - ESP32-S3 + nRF24L01 PA/LNA
+  Single Arduino IDE file organized with object-oriented programming.
 
-  Recibe dos paquetes alternados:
-  - CONTROL: cuaternion, giroscopio, velocidad vertical y canards.
-  - NAVEGACION: coordenadas GPS, altura GPS, BMP390, presion y temperatura.
+  Receives two alternating packets:
+  - CONTROL: quaternion, gyroscope, vertical speed, and canards.
+  - NAVIGATION: GPS coordinates, GPS altitude, BMP390 pressure, and temperature.
 
-  Placa: ESP32S3 Dev Module
-  Monitor serie: 115200 baud
+  Board: ESP32S3 Dev Module
+  Serial monitor: 115200 baud
 */
 
 #include <SPI.h>
@@ -69,7 +69,7 @@ public:
     if (!radio.begin(&SPI)) return false;
     radio.setChannel(CANAL_RADIO);
     radio.setDataRate(RF24_250KBPS);
-    radio.setPALevel(RF24_PA_LOW);  // Pruebas a corta distancia
+    radio.setPALevel(RF24_PA_LOW);  // Short-range testing
     radio.setCRCLength(RF24_CRC_16);
     radio.setAutoAck(true);
     radio.setPayloadSize(32);
@@ -127,7 +127,7 @@ private:
   }
 
   void imprimirControl(const PaqueteControl &p) {
-    Serial.printf("CONTROL seq=%u estado=%s Q=%.5f %.5f %.5f %.5f G=%.3f %.3f %.3f rad/s Vz=%.2f m/s CANARDS=%.1f %.1f %.1f %.1f REC=%lu PERD=%lu\n",
+    Serial.printf("CONTROL seq=%u status =%s Q=%.5f %.5f %.5f %.5f G=%.3f %.3f %.3f rad/s Vz=%.2f m/s CANARDS=%.1f %.1f %.1f %.1f REC=%lu PERD=%lu\\n",
       p.cabecera.secuencia, nombreEstado(p.cabecera.estado),
       p.cuaternion[0]/16384.0f, p.cuaternion[1]/16384.0f,
       p.cuaternion[2]/16384.0f, p.cuaternion[3]/16384.0f,
@@ -140,7 +140,7 @@ private:
   void imprimirNavegacion(const PaqueteNavegacion &p) {
     bool gpsValido = p.cabecera.banderas & (1 << 4);
     bool alertaParacaidas = p.cabecera.banderas & (1 << 7);
-    Serial.printf("NAVEGACION seq=%u estado=%s GPS=%s LAT=%.7f LON=%.7f ALT_GPS=%.2f m | BMP390 P=%lu Pa ALT=%.2f m T=%.2f C | Vz=%.2f m/s | PARACAIDAS=%s\n",
+    Serial.printf("NAVEGACION seq=%u status =%s GPS=%s LAT=%.7f LON=%.7f ALT_GPS=%.2f m | BMP390 P=%lu Pa ALT=%.2f m T=%.2f C | Vz=%.2f m/s | PARACAIDAS=%s\\n",
       p.cabecera.secuencia, nombreEstado(p.cabecera.estado),
       gpsValido ? "FIX" : "SIN_FIX",
       p.latitudE7/10000000.0, p.longitudE7/10000000.0,

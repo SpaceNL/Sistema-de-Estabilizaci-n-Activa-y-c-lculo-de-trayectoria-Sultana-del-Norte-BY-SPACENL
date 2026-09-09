@@ -1,9 +1,4 @@
-"""Instala dependencias, compila el núcleo, ejecuta todas las pruebas y opcionalmente abre la UI.
-
-Uso:
-    python run_all.py            # prepara y verifica todo
-    python run_all.py --launch   # además abre la aplicación al terminar
-    python run_all.py --no-install  # reutiliza el entorno existente
+"""Install dependencies, compile the core, run all tests and optionally open the IU. Use: python run _ all.py # prepares and verifies all python run _ all.py --launch # also opens the application when you finish python run _ all.py --no-install # reuse the existing environment
 """
 from __future__ import annotations
 

@@ -63,7 +63,7 @@ def test_selected_cad_stl_is_copied_into_the_audited_case_and_missing_input_is_r
     case_dir = prepare_case(tmp_path, request)
     assert (case_dir / "constant/triSurface/rocket.stl").read_bytes() == source.read_bytes()
     missing = CfdCaseRequest("sin-cad", "steady", 25, 0, 0, 0, (0, 0, 0, 0), False, rocket_stl_path=str(tmp_path / "ausente.stl"))
-    with pytest.raises(ValueError, match="archivo STL existente"):
+    with pytest.raises(ValueError, match="existing STL file"):
         prepare_case(tmp_path, missing)
     assert not (tmp_path / "out/cfd/sin-cad").exists()
 
@@ -86,7 +86,7 @@ def test_exit_134_reports_the_openfoam_phase_log_and_recovers(tmp_path: Path, mo
     import app.services.cfd as cfd_module
     monkeypatch.setattr(cfd_module, "docker_status", lambda: DockerStatus(True, "Docker listo", True))
     monkeypatch.setattr(cfd_module.subprocess, "Popen", lambda *_args, **_kwargs: FailedProcess())
-    with pytest.raises(CfdRunFailure, match="validación de malla.*código 134.*run.log"):
+    with pytest.raises(CfdRunFailure, match="mesh validation.*code 134.*run.log"):
         run_case(tmp_path, _request(), lambda _line: None, __import__("threading").Event())
     assert "FOAM aborting" in (tmp_path / "run.log").read_text(encoding="utf-8")
 
@@ -108,16 +108,16 @@ def test_exit_134_reenables_cfd_controls_and_shows_the_actionable_failure() -> N
     tab = CfdTab.__new__(CfdTab)
     tab.run_button, tab.cancel_button, tab.status, tab.run_progress = Button(), Button(), Label(), Progress()
     tab.run_announcement = Label()
-    failure = CfdRunFailure("validación de malla", "OpenFOAM terminó con código 134; revisa checkMesh", Path("run.log"), "FOAM aborting")
-    tab.set_run_finished(None, f"CFD no ejecutado: {failure}")
+    failure = CfdRunFailure("mesh validation", "OpenFOAM exited with code 134; review checkMesh", Path("run.log"), "FOAM aborting")
+    tab.set_run_finished(None, f"CFD not executed: {failure}")
     assert tab.run_button.enabled and not tab.cancel_button.enabled
-    assert "validación de malla" in tab.status.text and "run.log" in tab.status.text
+    assert "mesh validation" in tab.status.text and "run.log" in tab.status.text
 
 
 def test_gpu_backend_is_never_claimed_without_a_cuda_solver_and_runtime() -> None:
     cpu = select_execution_backend(cuda_solver_available=False, gpu_runtime_available=True, mpi_cores=6)
     gpu = select_execution_backend(cuda_solver_available=True, gpu_runtime_available=True, mpi_cores=6)
-    assert cpu.label == "CPU paralelo" and not cpu.uses_gpu
+    assert cpu.label == "Parallel CPU" and not cpu.uses_gpu
     assert gpu.label == "GPU" and gpu.uses_gpu
 
 
@@ -139,8 +139,8 @@ def test_dynamic_canard_mapping_uses_the_same_transformed_axes_and_disjoint_zone
 
 
 def test_geometry_preflight_failure_explains_how_to_fix_the_stl() -> None:
-    detail = cfd_failure_detail(20, "validación de geometría STL", "CFD_PRECHECK_ERROR: STL no estanco")
-    assert "código 20" in detail and "sólido estanco" in detail and "solap" in detail
+    detail = cfd_failure_detail(20, "STL geometry validation", "CFD_PRECHECK_GEOMETRY_ERROR: non-watertight STL")
+    assert "code 20" in detail and "watertight solid" in detail and "overlap" in detail
 
 
 def test_cfd_case_uses_the_declared_solver_for_each_physics_mode(tmp_path: Path) -> None:
@@ -309,14 +309,14 @@ def test_phase_snapshots_make_five_static_requests() -> None:
     assert len(CfdTab._requests(tab)) == 5
     assert [entry["snapshot_time_s"] for entry in captured] == [0.0, 1.0, 3.0, 4.0, 6.0]
     assert [entry["snapshot_reason"] for entry in captured] == [
-        "despegue", "intermedio entre despegue y paracaídas", "despliegue de paracaídas",
-        "intermedio entre paracaídas y aterrizaje", "aterrizaje",
+        "liftoff", "between liftoff and parachute deployment", "parachute deployment",
+        "between parachute deployment and landing", "landing",
     ]
 
 
 def test_phase_snapshots_require_parachute_deployment() -> None:
     tab = SimpleNamespace(_flight_details=tuple({"time_s": float(index), "parachute_deployed": False} for index in range(6)))
-    with pytest.raises(ValueError, match="no desplegó paracaídas"):
+    with pytest.raises(ValueError, match="did not deploy the parachute"):
         CfdTab._requests(tab)
 
 
@@ -361,7 +361,7 @@ def test_no_canard_flight_is_sanitized_before_cfd_snapshots() -> None:
     assert tab._flight_schedule == ((0.0, 0.0, 0.0, 0.0, 0.0),)
     assert tab._flight_details[0]["canards"] == (0.0, 0.0, 0.0, 0.0)
     assert tab._flight_details[0]["lift_n"] == 0.0
-    assert tab._flight_details[0]["action"] == "sistema de canards ausente"
+    assert tab._flight_details[0]["action"] == "Canard system absent"
     assert enabled[-1] is False
 
 
@@ -372,8 +372,8 @@ def test_cfd_tab_exposes_only_the_fixed_five_phase_workflow() -> None:
         "transient_scope", "interval_list", "motion_intervals",
     ):
         assert obsolete_control not in source
-    assert "Snapshots automáticos" in source
-    assert "5 snapshots estáticos de fase" in source
+    assert "Automatic Snapshot" in source
+    assert "5 static phase snapshots" in source
 
 
 def test_flight_phase_snapshot_selection_uses_ordered_distinct_telemetry_states() -> None:
@@ -383,8 +383,8 @@ def test_flight_phase_snapshot_selection_uses_ordered_distinct_telemetry_states(
     assert [snapshot.index for snapshot in snapshots] == [0, 1, 3, 4, 6]
     assert [snapshot.source_time_s for snapshot in snapshots] == [0.0, 1.0, 3.0, 4.0, 6.0]
     assert [snapshot.reason for snapshot in snapshots] == [
-        "despegue", "intermedio entre despegue y paracaídas", "despliegue de paracaídas",
-        "intermedio entre paracaídas y aterrizaje", "aterrizaje",
+        "liftoff", "between liftoff and parachute deployment", "parachute deployment",
+        "between parachute deployment and landing", "landing",
     ]
 
 
@@ -493,15 +493,15 @@ def test_streamline_rake_is_placed_upstream_of_actual_openfoam_velocity() -> Non
 def test_detailed_cfd_views_use_ranked_pathlines_and_surface_pressure_without_vortex_mass() -> None:
     source = Path(cfd_tab_module.__file__).with_name("cfd_viewport.py").read_text(encoding="utf-8")
     assert 'integration_direction = "forward"' in source
-    assert 'cmap="coolwarm"' in source and "Presión manométrica" in source
-    assert "_ranked_streamline_cells" in source and "Sin envolventes ni volúmenes decorativos" in source
+    assert 'cmap="coolwarm"' in source and "Manometric pressure" in source
+    assert "_ranked_streamline_cells" in source and "No decorative envelopes or volumes" in source
     assert "_wake_seed_cloud" in source
     assert '("vorticity", "curlU")' in source
     assert 'vector_name = str(vortex_vectors)' in source
     vorticity_source = inspect.getsource(CfdViewport._add_real_vorticity_surface)
     assert 'scalars="Q"' not in vorticity_source
     assert "_add_vortex_rotation_rings" in vorticity_source
-    assert "Anillo y flecha = sentido local de curl(U)" in source
+    assert "Ring and arrow = local curl(U) direction" in source
 
 
 def test_detailed_cfd_viewer_uses_neutral_background_and_clears_preview_text() -> None:
@@ -522,10 +522,10 @@ def test_turbulence_view_is_derived_from_openfoam_k_and_velocity() -> None:
 
 def test_cfd_and_canard_playback_have_independent_controls() -> None:
     source = Path(cfd_tab_module.__file__).read_text(encoding="utf-8")
-    assert 'QPushButton("Reproducir CFD")' in source
-    assert 'QPushButton("Reproducir canards")' in source
+    assert 'QPushButton("Play CFD")' in source
+    assert 'QPushButton("Play canards")' in source
     assert "def _toggle_cfd_play" in source and "def _toggle_canards_play" in source
-    assert "Reproducir CFD + canards" not in source
+    assert "Play CFD + canards" not in source
 
 
 def test_color_layer_filters_hide_only_the_selected_actors() -> None:
@@ -539,7 +539,7 @@ def test_color_layer_filters_hide_only_the_selected_actors() -> None:
     class Plotter:
         def __init__(self) -> None:
             self.actors = {"streamline-0": Actor(), "force-0": Actor()}
-            self.scalar_bars = {"Velocidad (m/s)": Actor()}
+            self.scalar_bars = {"Speed (m / s)": Actor()}
 
         def add_text(self, *_args: object, **_kwargs: object) -> None:
             pass
@@ -556,7 +556,7 @@ def test_color_layer_filters_hide_only_the_selected_actors() -> None:
     viewport._force_metrics = {"drag_n": 1.0}
     viewport.set_layer_visible("flow", False)
     assert not viewport._plotter.actors["streamline-0"].visible
-    assert not viewport._plotter.scalar_bars["Velocidad (m/s)"].visible
+    assert not viewport._plotter.scalar_bars["Speed (m / s)"].visible
     assert viewport._plotter.actors["force-0"].visible
     viewport.set_layer_visible("drag", False)
     assert not viewport._plotter.actors["force-0"].visible
@@ -641,8 +641,8 @@ def test_preview_changes_are_marked_dirty_until_the_apply_button_is_used() -> No
     tab.readout = Readout()
     tab._mark_preview_dirty(-12.35)
     assert tab._preview_dirty
-    assert "Aplicar" in tab.apply_preview_button.text
-    assert "sin aplicar" in tab.readout.text
+    assert "Apply" in tab.apply_preview_button.text
+    assert "not applied" in tab.readout.text
 
 
 def test_openfoam_and_preliminary_results_are_explicitly_classified(tmp_path: Path) -> None:
@@ -663,7 +663,7 @@ def test_complete_cfd_download_bundle_includes_case_fields_and_analysis_guide(tm
     assert bundle.suffix == ".zip"
     with zipfile.ZipFile(bundle) as archive:
         names = set(archive.namelist())
-        assert {"0/U", "VTK/case_50/internal.vtu", "result_summary.json", "GUIA_DE_ANALISIS.md"} <= names
+        assert {"0/U", "VTK/case_50/internal.vtu", "result_summary.json", "ANALYSIS_GUIDE.md"} <= names
 
 
 def test_documented_flow_axis_convention_matches_alpha_and_beta() -> None:
@@ -752,7 +752,7 @@ def test_snapshot_picker_loads_the_finished_phase_requested_by_the_user() -> Non
 
         @staticmethod
         def currentText() -> str:
-            return "2/5 · intermedio entre despegue y paracaídas · t=4.00 s"
+            return "2/5 · between liftoff and parachute deployment · t=4.00 s"
 
     first, second = object(), object()
     tab = CfdTab.__new__(CfdTab)
@@ -763,7 +763,7 @@ def test_snapshot_picker_loads_the_finished_phase_requested_by_the_user() -> Non
 
     CfdTab._show_selected_snapshot(tab)
 
-    assert captured == [(second, "Mostrando snapshot CFD seleccionado: 2/5 · intermedio entre despegue y paracaídas · t=4.00 s")]
+    assert captured == [(second, "Showing selected CFD snapshot: 2/5 · between liftoff and parachute deployment · t=4.00 s")]
 
 
 def test_packaged_cfd_tab_can_load_a_development_openfoam_case(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -880,11 +880,11 @@ def test_transient_vtk_states_are_manifested_with_pid_and_openfoam_loads(tmp_pat
 def test_local_preliminary_result_keeps_the_laboratory_usable_when_docker_is_unavailable(tmp_path: Path) -> None:
     progress: list[str] = []
     result = _preliminary_local_result(tmp_path, _request(), "registry EOF", progress.append)
-    assert result.backend == "modelo local preliminar"
-    assert result.execution_backend == "CPU de respaldo"
+    assert result.backend == "preliminary local model"
+    assert result.execution_backend == "Fallback CPU"
     assert result.force_n[0] < 0.0
     assert result.pressure_pa > 0.0
-    assert "CFD validado" in (tmp_path / "run.log").read_text(encoding="utf-8")
+    assert "validated CFD" in (tmp_path / "run.log").read_text(encoding="utf-8")
     assert progress
 
 
@@ -912,11 +912,11 @@ def test_naca_snapshot_is_normalized_and_audited(tmp_path: Path) -> None:
     model_dir = tmp_path / "data" / "models"; model_dir.mkdir(parents=True)
     shutil.copy2(ROOT / "data/models/ensamble_naca_661_212.stl", model_dir / "ensamble_naca_661_212.stl")
     case = prepare_case(tmp_path, CfdCaseRequest("naca-snapshot", "snapshot", 30, 0, 0, 0, (5, -5, 5, -5), False,
-                                                  snapshot_source_time_s=1.25, snapshot_reason="máxima presión dinámica"))
+                                                  snapshot_source_time_s=1.25, snapshot_reason="maximum dynamic pressure"))
     audit = __import__("json").loads((case / "constant/laboratory.json").read_text(encoding="utf-8"))
     assert audit["geometry"]["body_length_m"] == pytest.approx(0.902)
     assert audit["geometry"]["components_closed"] == 8 and audit["geometry"]["canards"] == 4
-    assert audit["snapshot_reason"] == "máxima presión dinámica"
+    assert audit["snapshot_reason"] == "maximum dynamic pressure"
     assert (case / "constant/triSurface/rocket.stl").is_file()
 
 

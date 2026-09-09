@@ -40,7 +40,7 @@ def test_rasp_parser_rejects_negative_thrust(tmp_path: Path) -> None:
     path = tmp_path / "bad.eng"
     path.write_text("H1 29 100 0 0.01 0.02 AT\n0 -1\n1 0\n", encoding="utf-8")
 
-    with pytest.raises(RaspMotorError, match="empuje no puede ser negativo"):
+    with pytest.raises(RaspMotorError, match="Thrust cannot be negative"):
         load_rasp_motor(path)
 
 

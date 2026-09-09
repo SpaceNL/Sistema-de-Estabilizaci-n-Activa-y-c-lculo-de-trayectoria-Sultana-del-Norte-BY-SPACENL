@@ -56,8 +56,8 @@ def select_execution_backend(*, cuda_solver_available: bool, gpu_runtime_availab
     if cuda_solver_available and gpu_runtime_available:
         return ExecutionBackend("GPU", True, "Solver CFD CUDA compatible verificado y GPU accesible en el contenedor.")
     if mpi_cores > 1:
-        return ExecutionBackend("CPU paralelo", False, "OpenFOAM v2512 usa MPI; esta imagen no incluye un solver CUDA compatible con pimpleFoam y malla dinámica.")
-    return ExecutionBackend("CPU de respaldo", False, "OpenFOAM se ejecutará en un único proceso CPU.")
+        return ExecutionBackend("Parallel CPU", False, "OpenFOAM v2512 uses MPI; this image does not include a CUDA solver compatible with pimpleFoam and dynamic meshes.")
+    return ExecutionBackend("Fallback CPU", False, "OpenFOAM will run in a single CPU process.")
 
 
 class CfdRunFailure(RuntimeError):
@@ -69,7 +69,7 @@ class CfdRunFailure(RuntimeError):
         self.last_line = last_line
         lowered = detail.lower()
         self.status = "cancelled" if "cancel" in lowered else "timeout" if "timeout" in lowered else "failed"
-        tail = f" Última línea: {last_line[:240]}." if last_line else ""
+        tail = f" Last line: {last_line[:240]}." if last_line else ""
         super().__init__(f"Fase {phase}: {detail}.{tail} Log: {log_path}")
 
 
@@ -165,15 +165,15 @@ def _validate_request(request: CfdCaseRequest) -> None:
     if request.mode not in {"snapshot", "steady", "transient"}:
         raise ValueError("El modo CFD debe ser snapshot, estacionario o transitorio")
     if int(request.cores) < 1:
-        raise ValueError("El número de subdominios MPI debe ser al menos 1")
+        raise ValueError("The number of MPI subdomains must be at least 1")
     if int(request.memory_gb) < 1:
         raise ValueError("La memoria asignada a OpenFOAM debe ser al menos 1 GB")
     if request.mode == "transient" and float(request.transient_end_time_s) <= 0.0:
-        raise ValueError("La duración del caso transitorio debe ser positiva")
+        raise ValueError("The transient-case duration must be positive")
     if request.mode == "transient":
         validate_canard_zone_boxes()
     if not 1 <= int(request.wall_time_limit_s) <= 1800:
-        raise ValueError("Cada caso CFD debe tener un límite de pared entre 1 y 1800 s")
+        raise ValueError("Each CFD case must have a wall-clock limit between 1 and 1800 s")
 
 
 @dataclass(frozen=True)
@@ -211,9 +211,9 @@ def select_representative_snapshots(samples: tuple[dict[str, object], ...]) -> t
             continue
         usable.append((index, sample, q, q * sum(abs(value) for value in canards), q * lateral * lateral))
     if len(usable) < 3:
-        raise ValueError("Se requieren al menos tres muestras 6-DoF completas para seleccionar snapshots")
-    criteria = (("máxima presión dinámica", 2), ("máximo esfuerzo combinado de canards × presión dinámica", 3),
-                ("máxima presión dinámica lateral", 4))
+        raise ValueError("At least three complete 6-DoF samples are required to select snapshots")
+    criteria = (("maximum dynamic pressure", 2), ("maximum combined canard effort × dynamic pressure", 3),
+                ("maximum lateral dynamic pressure", 4))
     chosen: list[SnapshotSelection] = []; used: set[int] = set()
     for reason, score_index in criteria:
         for row in sorted(usable, key=lambda item: item[score_index], reverse=True):
@@ -230,24 +230,24 @@ def select_flight_phase_snapshots(samples: tuple[dict[str, object], ...]) -> tup
     their respective flight phases, never interpolated states.
     """
     if len(samples) < 5:
-        raise ValueError("La trayectoria 6-DoF debe contener al menos cinco muestras")
+        raise ValueError("The 6-DoF trajectory must contain at least five samples")
     times: list[float] = []
     for sample in samples:
         try:
             time_s = float(sample["time_s"])
         except (KeyError, TypeError, ValueError) as exc:
-            raise ValueError("La trayectoria 6-DoF no contiene tiempos de telemetría válidos") from exc
+            raise ValueError("The 6-DoF trajectory does not contain valid telemetry timestamps") from exc
         if not math.isfinite(time_s):
-            raise ValueError("La trayectoria 6-DoF contiene un tiempo no finito")
+            raise ValueError("The 6-DoF trajectory contains a non-finite timestamp")
         times.append(time_s)
     if any(right <= left for left, right in zip(times, times[1:])):
-        raise ValueError("Los tiempos de la trayectoria 6-DoF deben ser estrictamente crecientes")
+        raise ValueError("The 6-DoF trajectory timestamps must be strictly increasing")
     parachute_index = next((index for index, sample in enumerate(samples) if bool(sample.get("parachute_deployed", False))), None)
     if parachute_index is None:
-        raise ValueError("La trayectoria no desplegó paracaídas; ejecuta una simulación 6-DoF con recuperación activa")
+        raise ValueError("The trajectory did not deploy the parachute; run a 6-DoF simulation with active recovery")
     landing_index = len(samples) - 1
     if parachute_index < 2 or parachute_index > landing_index - 2:
-        raise ValueError("No hay muestras suficientes antes y después del despliegue de paracaídas para formar cinco snapshots")
+        raise ValueError("There are not enough samples before and after parachute deployment to form five snapshots")
 
     def closest_index(target_time: float, candidates: range) -> int:
         return min(candidates, key=lambda index: abs(times[index] - target_time))
@@ -256,10 +256,10 @@ def select_flight_phase_snapshots(samples: tuple[dict[str, object], ...]) -> tup
     descent_index = closest_index(0.5 * (times[parachute_index] + times[landing_index]), range(parachute_index + 1, landing_index))
     indices = (0, ascent_index, parachute_index, descent_index, landing_index)
     if len(set(indices)) != 5:
-        raise ValueError("No se pudieron obtener cinco momentos de vuelo distintos")
+        raise ValueError("Five distinct flight instants could not be obtained")
     reasons = (
-        "despegue", "intermedio entre despegue y paracaídas", "despliegue de paracaídas",
-        "intermedio entre paracaídas y aterrizaje", "aterrizaje",
+        "liftoff", "between liftoff and parachute deployment", "parachute deployment",
+        "between parachute deployment and landing", "landing",
     )
     return tuple(SnapshotSelection(times[index], reason, index) for index, reason in zip(indices, reasons))
 
@@ -332,13 +332,13 @@ class CfdResult:
 def docker_status() -> DockerStatus:
     executable = shutil.which("docker")
     if not executable:
-        return DockerStatus(False, "Docker Desktop no está instalado.")
+        return DockerStatus(False, "Docker Desktop is not installed.")
     try:
         info = subprocess.run([executable, "info", "--format", "{{.ServerVersion}}"], capture_output=True, text=True, timeout=8, creationflags=SUBPROCESS_CREATION_FLAGS)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return DockerStatus(False, f"No se pudo comprobar Docker: {exc}")
     if info.returncode:
-        return DockerStatus(False, "Docker Desktop está instalado, pero su motor no está iniciado.")
+        return DockerStatus(False, "Docker Desktop is installed, but its engine is not running.")
     images = subprocess.run([executable, "image", "inspect", OPENFOAM_IMAGE], capture_output=True, text=True, timeout=8, creationflags=SUBPROCESS_CREATION_FLAGS)
     backend = select_execution_backend(cuda_solver_available=False, gpu_runtime_available=False, mpi_cores=CfdCaseRequest.__dataclass_fields__["cores"].default)
     return DockerStatus(True, f"Docker listo (motor {info.stdout.strip()}).", images.returncode == 0, backend.label)
@@ -652,27 +652,27 @@ def _foam_case_files(request: CfdCaseRequest) -> dict[str, str]:
     parallel_allrun = (
         "#!/usr/bin/env bash\nset -euo pipefail\n"
         "nprocs=\"${FOAM_NPROCS:-1}\"\n"
-        "if ! [[ \"$nprocs\" =~ ^[1-9][0-9]*$ ]]; then echo \"FOAM_NPROCS inválido: $nprocs\" >&2; exit 2; fi\n"
-        "echo 'CFD_PHASE: prevalidación de herramientas MPI'\n"
+        "if ! [[ \"$nprocs\" =~ ^[1-9][0-9]*$ ]]; then echo \"Invalid FOAM_NPROCS: $nprocs\" >&2; exit 2; fi\n"
+        "echo 'CFD_PHASE: MPI tool prevalidation'\n"
         "command -v blockMesh >/dev/null; command -v snappyHexMesh >/dev/null; command -v checkMesh >/dev/null; command -v surfaceCheck >/dev/null; command -v mpirun >/dev/null; command -v decomposePar >/dev/null; command -v reconstructPar >/dev/null; command -v reconstructParMesh >/dev/null\n"
         "test -s constant/triSurface/rocket.stl || { echo 'CFD_PRECHECK_GEOMETRY_ERROR: falta constant/triSurface/rocket.stl' >&2; exit 20; }\n"
-        "echo 'CFD_PHASE: validación de geometría STL'\n"
+        "echo 'CFD_PHASE: STL geometry validation'\n"
         "surfaceCheck constant/triSurface/rocket.stl | tee geometry-preflight.log\n"
         # ``surfaceCheck`` reports a healthy surface as "Surface has *no*
         # illegal triangles".  Match a non-zero count explicitly so that the
         # valid success message cannot abort a CFD run as a false positive.
         "if grep -Eqi 'surface has [1-9][0-9]* illegal triangles|surface is not closed|connected to >2 faces|not all edges.*connected to two|non[- ]manifold' geometry-preflight.log; then\n"
-        "  echo 'CFD_PRECHECK_GEOMETRY_ERROR: STL no estanco o con caras ilegales; exporta un sólido cerrado sin solapes antes de mallar.' >&2; exit 20\n"
+        "  echo 'CFD_PRECHECK_GEOMETRY_ERROR: non-watertight STL or illegal faces; export a closed, non-overlapping solid before meshing.' >&2; exit 20\n"
         "fi\n"
-        "echo 'CFD_PHASE: generación de malla'\n"
+        "echo 'CFD_PHASE: mesh generation'\n"
         "blockMesh\n"
         "snappyHexMesh -overwrite\n"
         "checkMesh -meshQuality | tee mesh-preflight.log\n"
         # A global skewness failure is still a failed mesh check even when the
-        # per-face error table uses a looser threshold.  Quantitative loads are
+        # perface error table uses a looser threshold. Quantitative loads are
         # not published from that mesh.
         "if grep -Eqi 'Failed [1-9][0-9]* mesh checks' mesh-preflight.log; then\n"
-        "  echo 'CFD_PRECHECK_MESH_ERROR: checkMesh reportó errores de calidad; el solver no se ejecutará.' >&2; exit 21\n"
+        "  echo 'CFD_PRECHECK_MESH_ERROR: checkMesh reported quality errors; the solver will not run.' >&2; exit 21\n"
         "fi\n"
         + (
             # A dynamic mesh requires these named zones even at time zero.
@@ -682,7 +682,7 @@ def _foam_case_files(request: CfdCaseRequest) -> dict[str, str]:
             "topoSet\n"
             "checkMesh -meshQuality | tee mesh-preflight-dynamic.log\n"
             "if grep -Eqi 'Failed [1-9][0-9]* mesh checks' mesh-preflight-dynamic.log; then\n"
-            "  echo 'CFD_PRECHECK_MESH_ERROR: checkMesh reportó errores de calidad; el solver no se ejecutará.' >&2; exit 21\n"
+            "  echo 'CFD_PRECHECK_MESH_ERROR: checkMesh reported quality errors; the solver will not run.' >&2; exit 21\n"
             "fi\n"
             # RANS initialisation is deliberately static; advancing the PID
             # table during its pseudo-iterations is not an initial condition.
@@ -703,18 +703,18 @@ def _foam_case_files(request: CfdCaseRequest) -> dict[str, str]:
             if request.mode == "transient" else ""
         )
         + "if [ \"$nprocs\" -gt 1 ]; then\n"
-        "  echo 'CFD_PHASE: descomposición MPI'\n"
+        "  echo 'CFD_PHASE: MPI decomposition'\n"
         "  decomposePar -force\n"
         "  mpirun --allow-run-as-root --bind-to none -np \"$nprocs\" checkMesh -parallel -meshQuality\n"
         f"  echo 'CFD_PHASE: solver {solver} paralelo'\n"
         f"  mpirun --allow-run-as-root --bind-to none -np \"$nprocs\" {solver} -parallel\n"
-        "  echo 'CFD_PHASE: reconstrucción de resultados'\n"
+        "  echo 'CFD_PHASE: result reconstruction'\n"
         "  reconstructParMesh -constant\n"
         "  reconstructPar -latestTime\n"
         "else\n"
         + f"  echo 'CFD_PHASE: solver {solver}'\n  {solver}\n"
         "fi\n"
-        + "echo 'CFD_PHASE: exportación VTK'\n"
+        + "echo 'CFD_PHASE: VTK export'\n"
         + "postProcess -func forces -time '0:" + end_time + "' || true\n"
         + "postProcess -func wallShearStress -time '0:" + end_time + "' || true\n"
         + "postProcess -func vorticity -time '0:" + end_time + "' || true\n"
@@ -762,7 +762,7 @@ def _foam_case_files(request: CfdCaseRequest) -> dict[str, str]:
             "SIMPLE { nNonOrthogonalCorrectors 1; consistent yes; } relaxationFactors { fields { p 0.3; } equations { U 0.7; k 0.7; omega 0.7; } }\n"
         ),
         "constant/laboratory.json": json.dumps({**asdict(request), "solver": solver, "note": rain_note, "air_density_kg_m3": air_density, "raw_inlet_turbulence_intensity": raw_inlet_turbulence, "inlet_turbulence_intensity": inlet_turbulence}, indent=2),
-        "README.md": "# Caso CFD detallado\n\nConvención: +X apunta hacia la nariz del cohete; +Y a la derecha y +Z arriba. `U` es la velocidad real del aire respecto al cohete (opuesta a velocidad_cohete - viento) y las seis caras exteriores usan contorno freestream, por lo que el flujo puede llegar desde cualquier dirección del estado 6-DoF. Los campos `U`, `p`, `vorticity` y `Q` exportados por `foamToVTK` son la única fuente de contornos, líneas de corriente y vórtices de la interfaz.\n\nEl caso usa malla `snappyHexMesh` con capas de pared, RANS k-ω SST y `simpleFoam` para estacionario. Las fuerzas OpenFOAM corresponden exclusivamente al STL del cohete. La carga de recuperación q*CdS se conserva aparte porque no existe una geometría de campana y líneas validada para resolverla como CFD.\n",
+        "README.md": "# Detailed CFD case\n\nConvention: +X points toward the rocket nose, +Y to the right, and +Z upward. `U` is the true air velocity relative to the rocket (opposite to rocket_velocity - wind), and all six outer faces use a freestream boundary, so flow may arrive from any direction in the 6-DoF state. The `U`, `p`, `vorticity`, and `Q` fields exported by `foamToVTK` are the interface's only source for contours, streamlines, and vortices.\n\nThe case uses a `snappyHexMesh` mesh with wall layers, RANS k-ω SST, and `simpleFoam` for steady-state analysis. OpenFOAM forces apply exclusively to the rocket STL. The q*CdS recovery load is kept separately because no validated canopy-and-line geometry exists for CFD resolution.\n",
         # Do not restrict foamToVTK to the requested endTime: adaptive CFL time
         # stepping may write the final, physically solved state a little past it.
         # Exporting all written directories keeps the player tied to real states.
@@ -770,7 +770,7 @@ def _foam_case_files(request: CfdCaseRequest) -> dict[str, str]:
     }
     if request.mode == "transient":
         # Four cell zones follow the four independently articulated canards.
-        # Their motion functions read the actual 6-DoF/PID history rather than
+        # Their motion functions read the current 6-DoF /PID history rather than
         # a display-only CSV.  The zones are created after snappyHexMesh.
         # Same hinges as CfdViewport._canard_hinge_pivot after centring,
         # 1.2 m scaling and its source +Z -> tunnel +X transform.
@@ -815,7 +815,7 @@ def prepare_case(root: Path, request: CfdCaseRequest, rocket_stl: Path | None = 
     if selected_stl is None and request.rocket_stl_path.strip():
         selected_stl = Path(request.rocket_stl_path).expanduser()
     if selected_stl is not None and (selected_stl.suffix.lower() != ".stl" or not selected_stl.is_file()):
-        raise ValueError(f"La superficie CFD debe ser un archivo STL existente: {selected_stl}")
+        raise ValueError(f"The CFD surface must be an existing STL file: {selected_stl}")
     safe_name = "".join(ch if ch.isalnum() or ch in "-_" else "-" for ch in request.case_name).strip("-") or "case"
     case_root = root / "out" / "cfd"
     case_dir = case_root / safe_name
@@ -836,7 +836,7 @@ def prepare_case(root: Path, request: CfdCaseRequest, rocket_stl: Path | None = 
         historical = root / "data" / "models" / "ensamble_todo_v2_cfd.stl"
         source = historical if historical.is_file() else bundled
     if not source.is_file():
-        raise FileNotFoundError(f"No existe la geometría CFD NACA: {source}")
+        raise FileNotFoundError(f"The NACA CFD geometry does not exist: {source}")
     target = case_dir / "constant" / "triSurface" / "rocket.stl"
     if source.name == NACA_MODEL_STL:
         geometry = prepare_snapshot_surface(source, target, request.canard_deg)
@@ -894,50 +894,50 @@ def _stop_solver_process(process: subprocess.Popen[str], container_name: str | N
         process.wait(timeout=5)
 
 
-def cfd_phase_from_log_line(line: str, current: str = "preparación") -> str:
+def cfd_phase_from_log_line(line: str, current: str = "preparation") -> str:
     """Map OpenFOAM output to a short phase name for the desktop UI."""
     text = line.lower()
     if "cfd_phase:" in text:
         return text.split("cfd_phase:", 1)[1].strip()
     if "checkmesh" in text or "cfd_precheck_mesh_error" in text:
-        return "validación de malla"
+        return "mesh validation"
     if "surfacecheck" in text or "cfd_precheck_geometry_error" in text:
-        return "validación de geometría STL"
+        return "STL geometry validation"
     if "snappyhexmesh" in text:
-        return "malla snappyHexMesh"
+        return "snappyHexMesh mesh"
     if "blockmesh" in text:
-        return "malla base blockMesh"
+        return "blockMesh base mesh"
     if "decomposepar" in text:
-        return "descomposición MPI"
+        return "MPI decomposition"
     if "toposet" in text:
-        return "zonas de canards"
+        return "canard zones"
     if "pimplefoam" in text or "simplefoam" in text or "overinterdymfoam" in text or "time =" in text:
         return "solver OpenFOAM"
     if "reconstructpar" in text:
-        return "reconstrucción de resultados"
+        return "result reconstruction"
     if "foamtovtk" in text:
-        return "exportación VTK"
+        return "VTK export"
     return current
 
 
 def cfd_failure_detail(returncode: int, phase: str, last_line: str) -> str:
     """Turn a shell/OpenFOAM failure into one useful next action for the UI."""
     normalized = last_line.lower()
-    prefix = f"OpenFOAM terminó con código {returncode}; "
-    if returncode == 21 or "cfd_precheck_mesh_error" in normalized or phase == "validación de malla":
-        return prefix + "la malla no pasó checkMesh; revisa calidad, capas y zonas de canards antes de reintentar"
-    if "cfd_precheck_geometry_error" in normalized or phase == "validación de geometría STL":
+    prefix = f"OpenFOAM exited with code {returncode}; "
+    if returncode == 21 or "cfd_precheck_mesh_error" in normalized or phase == "mesh validation":
+        return prefix + "the mesh failed checkMesh; review quality, layers, and canard zones before retrying"
+    if "cfd_precheck_geometry_error" in normalized or phase == "STL geometry validation":
         return prefix + (
-            "la validación previa rechazó la geometría STL; exporta un sólido estanco, sin caras ilegales "
-            "ni piezas solapadas, y vuelve a ejecutar"
+            "prevalidation rejected the STL geometry; export a watertight solid without illegal faces "
+            "or overlapping parts, then run again"
         )
-    if phase == "descomposición MPI":
-        return prefix + "falló la descomposición MPI; reduce núcleos o revisa decomposePar y las herramientas MPI"
-    if phase == "zonas de canards":
-        return prefix + "falló la creación de zonas dinámicas; revisa que las cuatro zonas sean disjuntas y cubran los canards"
+    if phase == "MPI decomposition":
+        return prefix + "MPI decomposition failed; reduce the core count or review decomposePar and the MPI tools"
+    if phase == "canard zones":
+        return prefix + "dynamic-zone creation failed; verify that the four zones are disjoint and cover the canards"
     if "solver" in phase:
-        return prefix + "el solver no pudo avanzar; revisa estabilidad, malla y amplitud/velocidad de los canards"
-    return prefix + "el caso se conservó para diagnóstico"
+        return prefix + "the solver could not advance; review stability, mesh, and canard amplitude/speed"
+    return prefix + "the case was preserved for diagnostics"
 
 
 def _time_from_vtk_path(path: Path) -> float | None:
@@ -1283,11 +1283,11 @@ def parse_result(case_dir: Path, *, execution_backend: str | None = None) -> Cfd
     residual_quality = _residual_ratio(case_dir / "run.log")
     convergence_failures: list[str] = []
     if not mesh_ok:
-        convergence_failures.append("checkMesh no pasó todas las comprobaciones")
+        convergence_failures.append("checkMesh did not pass every check")
     if force_stability is None:
-        convergence_failures.append("faltan al menos cinco escrituras de fuerza para verificar estabilidad")
+        convergence_failures.append("at least five force samples are required to verify stability")
     elif force_stability > 0.02:
-        convergence_failures.append(f"las fuerzas aún cambian {100.0 * force_stability:.1f}% (límite 2%)")
+        convergence_failures.append(f"forces are still changing by {100.0 * force_stability:.1f}% (2% limit)")
     if residual_quality is None:
         convergence_failures.append("no se pudieron verificar los residuales finales")
     elif residual_quality > 1.0:
@@ -1314,7 +1314,7 @@ def parse_result(case_dir: Path, *, execution_backend: str | None = None) -> Cfd
 
 
 def export_result_bundle(result: CfdResult, destination: Path) -> Path:
-    """Create a portable, auditable ZIP of an actual CFD result and its inputs."""
+    """Create a portable, auditable ZIP of an current CFD result and its inputs."""
     if not result.is_openfoam:
         raise ValueError("Solo se pueden descargar paquetes de resultados CFD/OpenFOAM reales")
     case_dir = result.case_dir.resolve()
@@ -1357,22 +1357,22 @@ def export_result_bundle(result: CfdResult, destination: Path) -> Path:
         "residual_ratio": result.residual_ratio,
         "case_settings": laboratory,
     }
-    guide = """# Resultados CFD detallados / OpenFOAM
+    guide = """# Detailed CFD / OpenFOAM results
 
-Este paquete contiene el caso ejecutado, la malla, los archivos de configuración,
-el registro, fuerzas, y los campos VTK reales. `result_summary.json` identifica
-el caso usado y resume la fuerza y el momento finales.
+This package contains the executed case, mesh, configuration files, log,
+forces, and real VTK fields. `result_summary.json` identifies the case and
+summarizes the final force and moment.
 
-## Cómo analizarlo
+## How to analyze it
 
-- Abra `VTK/case_*/internal.vtu` en ParaView o PyVista.
-- `U` es velocidad en m/s. `p` es presión cinemática de simpleFoam; multiplíquela
-  por `air_density_kg_m3` del resumen para obtener Pa.
-- `vorticity` está en 1/s y `Q` identifica regiones de rotación.
-- `postProcessing/forces/*/force.dat` y `moment.dat` contienen, por fila, las
-  contribuciones de presión, viscosa y porosa en N y N·m.
-- Revise `run.log`, `checkMesh` y el historial de fuerzas antes de usar los
-  valores para decisiones de diseño. Este caso es RANS k-omega SST estacionario.
+- Open `VTK/case_*/internal.vtu` in ParaView or PyVista.
+- `U` is velocity in m/s. `p` is simpleFoam kinematic pressure; multiply it by
+  `air_density_kg_m3` from the summary to obtain Pa.
+- `vorticity` is in 1/s and `Q` identifies rotational regions.
+- `postProcessing/forces/*/force.dat` and `moment.dat` contain pressure,
+  viscous, and porous contributions in N and N·m for each row.
+- Review `run.log`, `checkMesh`, and force history before using the values for
+  design decisions. This is a steady-state RANS k-omega SST case.
 """
     included_roots = ("0", "constant", "system", "postProcessing", "VTK", "run.log", "cfd_frames.json")
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
@@ -1385,7 +1385,7 @@ el caso usado y resume la fuerza y el momento finales.
                     if file_path.is_file():
                         archive.write(file_path, file_path.relative_to(case_dir))
         archive.writestr("result_summary.json", json.dumps(summary, indent=2, ensure_ascii=False))
-        archive.writestr("GUIA_DE_ANALISIS.md", guide)
+        archive.writestr("ANALYSIS_GUIDE.md", guide)
     return destination
 
 
@@ -1413,50 +1413,50 @@ def _preliminary_local_result(case_dir: Path, request: CfdCaseRequest, reason: s
     (case_dir / "forces.csv").write_text(" ".join(f"{value:.9g}" for value in (*force, *moment)) + "\n", encoding="utf-8")
     (case_dir / "pressure.csv").write_text(f"pressure_pa,{q:.9g}\n", encoding="utf-8")
     message = (
-        "OpenFOAM no pudo descargarse; se generó una estimación aerodinámica local "
-        "preliminar. No usar este resultado como CFD validado.\n"
-        f"Motivo Docker: {reason}\n"
+        "OpenFOAM could not be downloaded; a preliminary local aerodynamic estimate was generated. "
+        "Do not use this result as validated CFD.\n"
+        f"Docker reason: {reason}\n"
     )
     log_path = case_dir / "run.log"
     log_path.write_text(message, encoding="utf-8")
-    progress("Docker Hub no disponible: usando modelo local preliminar (no CFD validado).")
+    progress("Docker Hub unavailable: using a preliminary local model (not validated CFD).")
     return CfdResult(
-        case_dir, force, moment, q, log_path, backend="modelo local preliminar",
-        execution_backend="CPU de respaldo", note=reason,
+        case_dir, force, moment, q, log_path, backend="preliminary local model",
+        execution_backend="Fallback CPU", note=reason,
     )
 
 
 def _pull_openfoam(case_dir: Path, request: CfdCaseRequest, progress: Callable[[str], None]) -> str | None:
     """Retry transient Docker Hub EOF failures before allowing the local fallback."""
-    last_error = "No se pudo descargar OpenFOAM"
+    last_error = "OpenFOAM could not be downloaded"
     for attempt in range(1, 4):
-        progress(f"Descargando {OPENFOAM_IMAGE} (intento {attempt}/3)…")
+        progress(f"Downloading {OPENFOAM_IMAGE} (attempt {attempt}/3)…")
         try:
             pull = subprocess.run(docker_command(case_dir, request, pull=True), capture_output=True, text=True, timeout=300, creationflags=SUBPROCESS_CREATION_FLAGS)
         except subprocess.TimeoutExpired:
-            last_error = "La descarga de OpenFOAM superó el tiempo límite"
+            last_error = "The OpenFOAM download timed out"
         else:
             if pull.returncode == 0:
                 return None
             last_error = pull.stderr.strip() or pull.stdout.strip() or last_error
         if "EOF" not in last_error and attempt < 3:
             break
-    progress("Docker Hub no respondió; probando el proxy de registro verificado…")
+    progress("Docker Hub did not respond; trying the verified registry proxy…")
     docker = shutil.which("docker") or "docker"
     try:
         proxy_pull = subprocess.run([docker, "pull", OPENFOAM_PROXY_IMAGE], capture_output=True, text=True, timeout=600, creationflags=SUBPROCESS_CREATION_FLAGS)
         inspected = subprocess.run([docker, "image", "inspect", OPENFOAM_PROXY_IMAGE, "--format", "{{join .RepoDigests \",\"}}"], capture_output=True, text=True, timeout=30, creationflags=SUBPROCESS_CREATION_FLAGS)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        return f"{last_error}; el proxy de registro no respondió: {exc}"
+        return f"{last_error}; the registry proxy did not respond: {exc}"
     digests = inspected.stdout.strip()
     if proxy_pull.returncode == 0 and inspected.returncode == 0 and OPENFOAM_2512_DIGEST in digests:
         tagged = subprocess.run([docker, "tag", OPENFOAM_PROXY_IMAGE, OPENFOAM_IMAGE], capture_output=True, text=True, timeout=30, creationflags=SUBPROCESS_CREATION_FLAGS)
         if tagged.returncode == 0:
-            progress("OpenFOAM v2512 descargado por proxy y verificado por digest oficial.")
+            progress("OpenFOAM v2512 was downloaded through the proxy and verified against the official digest.")
             return None
-        return f"El proxy se verificó, pero no se pudo etiquetar la imagen: {tagged.stderr.strip()}"
-    proxy_error = proxy_pull.stderr.strip() or proxy_pull.stdout.strip() or "el digest no coincidió con OpenFOAM v2512"
-    return f"{last_error}; proxy rechazado: {proxy_error}"
+        return f"The proxy was verified, but the image could not be tagged: {tagged.stderr.strip()}"
+    proxy_error = proxy_pull.stderr.strip() or proxy_pull.stdout.strip() or "the digest did not match OpenFOAM v2512"
+    return f"{last_error}; proxy rejected: {proxy_error}"
 
 
 def run_case(case_dir: Path, request: CfdCaseRequest, progress: Callable[[str], None], cancel: threading.Event) -> CfdResult:
@@ -1467,13 +1467,13 @@ def run_case(case_dir: Path, request: CfdCaseRequest, progress: Callable[[str], 
         pull_error = _pull_openfoam(case_dir, request, progress)
         if pull_error:
             raise RuntimeError(
-                "No se instaló OpenFOAM; no se generó un resultado preliminar para no confundirlo con CFD detallado. "
+                "OpenFOAM was not installed; no preliminary result was generated to avoid confusing it with detailed CFD. "
                 + pull_error
             )
     container_name = "sultana-cfd-" + re.sub(r"[^a-z0-9-]", "-", case_dir.name.lower())[:35].strip("-") + "-" + uuid.uuid4().hex[:8]
     command = docker_command(case_dir, request, container_name=container_name)
     log_path = case_dir / "run.log"
-    phase = "inicio del contenedor"
+    phase = "container startup"
     last_lines: deque[str] = deque(maxlen=12)
     started = time.monotonic()
     latest_progress = 0.0
@@ -1492,10 +1492,10 @@ def run_case(case_dir: Path, request: CfdCaseRequest, progress: Callable[[str], 
         while not stream_closed or (getattr(process, "poll", lambda: getattr(process, "returncode", 0))() is None):
             if cancel.is_set():
                 _stop_solver_process(process, container_name)
-                raise CfdRunFailure(phase, "Caso CFD cancelado por el usuario", log_path, last_lines[-1] if last_lines else "")
+                raise CfdRunFailure(phase, "CFD case cancelled by the user", log_path, last_lines[-1] if last_lines else "")
             if time.monotonic() - started >= request.wall_time_limit_s:
                 _stop_solver_process(process, container_name)
-                raise CfdRunFailure(phase, f"timeout tras {request.wall_time_limit_s} s; el contenedor fue detenido", log_path, last_lines[-1] if last_lines else "")
+                raise CfdRunFailure(phase, f"timeout after {request.wall_time_limit_s} s; the container was stopped", log_path, last_lines[-1] if last_lines else "")
             try:
                 line = line_queue.get(timeout=0.25)
             except queue.Empty:
@@ -1516,13 +1516,13 @@ def run_case(case_dir: Path, request: CfdCaseRequest, progress: Callable[[str], 
             phase = cfd_phase_from_log_line(clean_line, phase)
             if cancel.is_set():
                 _stop_solver_process(process, container_name)
-                raise CfdRunFailure(phase, "Caso CFD cancelado por el usuario", log_path, clean_line)
+                raise CfdRunFailure(phase, "CFD case cancelled by the user", log_path, clean_line)
             collapsed = collapsed_timestep(line)
             if collapsed is not None:
                 _stop_solver_process(process, container_name)
                 raise CfdRunFailure(
-                    "solver OpenFOAM", f"el paso de tiempo cayó a {collapsed:.3g} s, señal de inestabilidad numérica; "
-                    "revisa la malla y el movimiento de canards antes de reintentar", log_path, clean_line,
+                    "OpenFOAM solver", f"the time step fell to {collapsed:.3g} s, indicating numerical instability; "
+                    "review the mesh and canard motion before retrying", log_path, clean_line,
                 )
         if process.wait() != 0:
             last_line = next((line for line in reversed(last_lines) if line), "")
@@ -1537,8 +1537,8 @@ def run_case(case_dir: Path, request: CfdCaseRequest, progress: Callable[[str], 
     )
     if result.is_openfoam and not result.converged:
         raise CfdRunFailure(
-            "validación de convergencia",
-            result.convergence_reason or "el caso terminó sin demostrar convergencia de residuales y fuerzas",
+            "convergence validation",
+            result.convergence_reason or "the case ended without demonstrating residual and force convergence",
             log_path,
             last_lines[-1] if last_lines else "",
         )

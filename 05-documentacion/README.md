@@ -1,36 +1,35 @@
-# Documentación de Sultana del Norte
+<p align="right"><a href="README.es.md"><img alt="Ver en español" src="https://img.shields.io/badge/Ver_en-Espa%C3%B1ol-f57c00?style=for-the-badge"></a></p>
 
-Esta sección reúne la documentación técnica curada del **sistema de estabilización y corrección activa de vuelo Sultana del Norte**. Los archivos se separan por vigencia para evitar que un documento anterior se interprete como la definición actual del hardware o del software.
+# Sultana del Norte documentation
 
-## Documento vigente
+This directory contains the curated technical documentation for the **Sultana del Norte active flight-stabilization and correction system**. Current and historical documents are separated so an earlier revision is not mistaken for the present hardware or software definition.
 
-| Documento | Estado | Formatos |
+## Current technical report
+
+| Language | Status | Formats |
 |---|---|---|
-| Reporte técnico Sultana del Norte 2026 | **Referencia integral vigente** | [PDF](informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.pdf) · [DOCX editable](informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.docx) |
+| English | **Current international reference** | [PDF](informe-tecnico/Sultana-del-Norte-Technical-Report-2026.pdf) · [Editable DOCX](informe-tecnico/Sultana-del-Norte-Technical-Report-2026.docx) |
+| Spanish | **Current original-language reference** | [PDF](informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.pdf) · [Editable DOCX](informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.docx) |
 
-El reporte técnico de 84 páginas integra planteamiento, arquitectura, electrónica, modelo físico, control, firmware, CAD, CFD, aplicación, validación declarada, limitaciones y anexos. La aplicación v1.1.0 es posterior al cierre editorial del reporte; para comparación con/sin canards, importación OpenRocket y límites vigentes prevalecen el código versionado y los README de cada área.
+The 26-page report covers the problem statement, architecture, electronics, physical model, control, firmware, CAD, CFD, desktop application, stated validation, limitations, and appendices. Application v1.1.0 was produced after the report's editorial cutoff; for the canard/no-canard comparison, OpenRocket import, and current limits, the versioned code and area guides take precedence.
 
-## Material complementario
+## Complementary material
 
-| Documento | Estado | Uso recomendado | Formatos |
+| Document | Status | Recommended use | Formats |
 |---|---|---|---|
-| Informe de diseño CAD | Complementario | Geometría, integración mecánica, configuración de cuatro superficies y CFD preliminar | [PDF](material-complementario/Informe-diseno-CAD-Sultana-del-Norte.pdf) · [DOCX](material-complementario/Informe-diseno-CAD-Sultana-del-Norte.docx) |
-| Protocolo ExpoCiencias NL, mayo de 2026 | **Histórico** | Trazabilidad del desarrollo y de la propuesta inicial | [PDF](material-complementario/Protocolo-ExpoCiencias-NL-mayo-2026.pdf) · [DOCX](material-complementario/Protocolo-ExpoCiencias-NL-mayo-2026.docx) |
+| CAD design report | Complementary | Geometry, mechanical integration, four-surface configuration, and preliminary CFD | [PDF](material-complementario/Informe-diseno-CAD-Sultana-del-Norte.pdf) · [DOCX](material-complementario/Informe-diseno-CAD-Sultana-del-Norte.docx) |
+| ExpoCiencias NL protocol, May 2026 | **Historical** | Development traceability and initial proposal | [PDF](material-complementario/Protocolo-ExpoCiencias-NL-mayo-2026.pdf) · [DOCX](material-complementario/Protocolo-ExpoCiencias-NL-mayo-2026.docx) |
 
 > [!CAUTION]
-> El protocolo de mayo describe una etapa anterior —incluidos BNO055, dos canards y frecuencias preliminares—. No debe usarse como mapa de conexiones, lista de componentes ni especificación de firmware vigente.
+> The May protocol describes an earlier stage—including a BNO055, two canards, and preliminary frequencies. Do not use it as a wiring map, component list, or current firmware specification.
 
-## Manuales operativos vigentes
+## Current operational guides
 
-- [Aplicación Sultana del Norte](../04-app-sultana/README.md): instalación, ejecución, telemetría, simulación, CFD y compilación.
-- [Firmware ESP32-S3](../03-firmware-esp32/README.md): sketches, bibliotecas, compilación, pines y bloqueos de seguridad.
-- [Electrónica y aviónica](../02-electronica/README.md): esquemáticos, PCB, BOM y discrepancias que requieren validación física.
-- [Diseño CAD y CFD](../01-diseno-cad/README.md): modelo 3D, renders, condiciones simuladas e inventario.
+- [Sultana desktop application](../04-app-sultana/README.md)
+- [ESP32-S3 firmware](../03-firmware-esp32/README.md)
+- [Electronics and avionics](../02-electronica/README.md)
+- [CAD design and CFD](../01-diseno-cad/README.md)
 
-## Arquitectura
+## Architecture and curation
 
-La vista compacta de componentes y flujo de datos está en [arquitectura-del-sistema.md](arquitectura/arquitectura-del-sistema.md). El contrato de la simulación comparativa está documentado en [comparacion-fisica-canards.md](arquitectura/comparacion-fisica-canards.md).
-
-## Curaduría
-
-Los manuales antiguos que todavía presentaban el proyecto bajo una identidad ajena no se publicaron: su contenido útil se consolidó en los README vigentes. Los documentos incluidos fueron revisados tanto en texto como visualmente; los PDF son exportaciones verificadas de sus fuentes DOCX. Los tamaños y hashes de estos archivos están en [INVENTARIO.csv](INVENTARIO.csv).
+See [system architecture](arquitectura/arquitectura-del-sistema.md) and the [physical canard comparison contract](arquitectura/comparacion-fisica-canards.md). Included documents were reviewed textually and visually; the PDFs are verified exports of their DOCX sources. File sizes and hashes are in [INVENTARIO.csv](INVENTARIO.csv).

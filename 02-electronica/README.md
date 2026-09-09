@@ -1,32 +1,30 @@
-# Electrónica
+<p align="right"><a href="README.es.md"><img alt="Ver en español" src="https://img.shields.io/badge/Ver_en-Espa%C3%B1ol-f57c00?style=for-the-badge"></a></p>
 
-Esquemáticos, PCB, lista de materiales y modelos tridimensionales de la aviónica de Sultana del Norte.
+# Electronics
 
-![PCB de Sultana del Norte](pcb/pcb-3d-vista-03.png)
+Schematics, PCB files, bill of materials, and 3D avionics models for Sultana del Norte.
 
-## Contenido
+![Sultana del Norte PCB](pcb/pcb-3d-vista-03.png)
 
-| Ruta | Descripción |
-| --- | --- |
-| [`esquematicos/`](esquematicos/) | Esquema completo en SVG y PNG |
-| [`pcb/`](pcb/) | Layout, vistas 2D/3D y captura del editor |
-| [`bom/interactive-bom.html`](bom/interactive-bom.html) | Lista de materiales interactiva |
-| [`modelos-3d/`](modelos-3d/) | PCB en STEP, OBJ y MTL |
-| [`recursos/`](recursos/) | Identidad visual usada en el diseño |
-| [`INVENTARIO.csv`](INVENTARIO.csv) | Origen, destino, tamaño y SHA-256 |
+## Contents
 
-## Revisión disponible
+| Path | Description |
+|---|---|
+| [`esquematicos/`](esquematicos/) | Complete schematic in SVG and PNG |
+| [`pcb/`](pcb/) | Layout, 2D/3D views, and editor capture |
+| [`bom/interactive-bom.html`](bom/interactive-bom.html) | Interactive bill of materials |
+| [`modelos-3d/`](modelos-3d/) | PCB in STEP, OBJ, and MTL formats |
+| [`recursos/`](recursos/) | Visual identity used in the design |
+| [`INVENTARIO.csv`](INVENTARIO.csv) | Source, destination, size, and SHA-256 |
 
-El esquemático se identifica como `Schematic1`, versión V1.0, actualizado el 10 de agosto de 2026. Incluye ESP32-S3, BNO085, BMP390, GPS MAX10S, microSD, nRF24L01, cuatro conectores de servo y regulación de alimentación.
+The schematic is identified as `Schematic1`, revision V1.0, updated August 10, 2026. It includes the ESP32-S3, BNO085, BMP390, MAX10S GPS, microSD, nRF24L01, four servo connectors, and power regulation.
 
-![Esquemático de la aviónica](esquematicos/esquematico-sultana.png)
+![Avionics schematic](esquematicos/esquematico-sultana.svg)
 
-## Diferencias pendientes frente al firmware
+## Known differences from current firmware
 
-La revisión visual del esquema y el mapa vigente del firmware no coinciden en estas señales:
-
-| Señal | Esquemático V1.0 | Firmware `v1.0.0` |
-| --- | ---: | ---: |
+| Signal | Schematic V1.0 | Firmware `v1.0.0` |
+|---|---:|---:|
 | I²C SDA | GPIO 8 | GPIO 18 |
 | Servo 1 | GPIO 1 | GPIO 41 |
 | Servo 2 | GPIO 2 | GPIO 2 |
@@ -34,18 +32,11 @@ La revisión visual del esquema y el mapa vigente del firmware no coinciden en e
 | Servo 4 | GPIO 48 | GPIO 47 |
 
 > [!CAUTION]
-> Esta tabla documenta una discrepancia; no decide cuál revisión corresponde a la PCB fabricada. Comprueba continuidad y arnés físico antes de alimentar el sistema. Los bloqueos de movimiento del firmware deben permanecer en `false` hasta completar esa validación.
+> This table records a discrepancy; it does not determine which revision matches the manufactured PCB. Check continuity and the physical harness before applying power. Keep firmware movement interlocks set to `false` until that validation is complete.
 
-## Archivos para fabricación e inspección
+## Electrical safety
 
-- [`pcb-sultana.step`](modelos-3d/pcb-sultana.step): modelo mecánico de intercambio.
-- [`pcb-sultana.obj`](modelos-3d/pcb-sultana.obj) y [`pcb-sultana.mtl`](modelos-3d/pcb-sultana.mtl): visualización de malla y materiales.
-- [`interactive-bom.html`](bom/interactive-bom.html): localización y revisión de componentes.
-- [`esquematico-sultana.svg`](esquematicos/esquematico-sultana.svg): versión vectorial del diagrama.
-
-## Seguridad eléctrica
-
-- No alimentes servos desde el regulador lógico de 3.3 V.
-- Verifica tierra común, polaridad y corriente disponible antes de conectar cargas.
-- No conectes directamente una carga de despliegue al GPIO de alerta.
-- Valida la PCB y el firmware como una pareja de revisiones antes de cualquier ensayo dinámico.
+- Do not power servos from the 3.3 V logic regulator.
+- Verify common ground, polarity, and available current before connecting loads.
+- Never connect a deployment load directly to the alert GPIO.
+- Validate the PCB and firmware as a matched revision pair before dynamic testing.

@@ -1,5 +1,7 @@
+<p align="right"><a href="README.es.md"><img alt="Ver en español" src="https://img.shields.io/badge/Ver_en-Espa%C3%B1ol-f57c00?style=for-the-badge"></a></p>
+
 <p align="center">
-  <img src="assets/readme/sultana-hero.svg" alt="Sultana del Norte — sistema de estabilización y corrección activa de vuelo" width="100%">
+  <img src="assets/readme/sultana-hero.svg" alt="Sultana del Norte — active flight stabilization and correction system" width="100%">
 </p>
 
 <p align="center">
@@ -12,147 +14,147 @@
 </p>
 
 <p align="center">
-  <strong>Aviónica · control PID · cuatro superficies activas · telemetría · simulación 6-DoF · CFD</strong>
+  <strong>Avionics · PID control · four active surfaces · telemetry · 6-DoF simulation · CFD</strong>
 </p>
 
 <p align="center">
-  <a href="#descargar-la-aplicación">Descargar app</a> ·
-  <a href="#explorar-el-proyecto">Explorar el proyecto</a> ·
-  <a href="#arquitectura">Arquitectura</a> ·
-  <a href="#galería">Galería</a> ·
-  <a href="05-documentacion/informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.pdf">Reporte técnico</a>
+  <a href="#download-the-application">Download the app</a> ·
+  <a href="#explore-the-project">Explore the project</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#gallery">Gallery</a> ·
+  <a href="05-documentacion/informe-tecnico/Sultana-del-Norte-Technical-Report-2026.pdf">Technical report</a>
 </p>
 
 # Sultana del Norte
 
-**Sultana del Norte** es un sistema integral de estabilización y corrección activa para un vehículo experimental de pequeño calibre, desarrollado por **Space NL** para ExpoCiencias Nuevo León 2026. El proyecto estudia cómo mitigar la desviación provocada por viento cruzado mediante estimación de actitud, control PID y cuatro canards accionados independientemente.
+**Sultana del Norte** is an integrated active stabilization and flight-correction system for a small experimental vehicle, developed by **Space NL** for ExpoCiencias Nuevo León 2026. The project studies how to mitigate crosswind-induced deviation through attitude estimation, PID control, and four independently actuated canards.
 
-Este repositorio reúne el proyecto completo: diseño mecánico, evidencia CFD, esquemáticos y PCB, tres programas para ESP32-S3, código fuente de la aplicación Windows, simulación, telemetría, documentación técnica y descargas listas para usar.
+This repository contains the complete project: mechanical design, CFD evidence, schematics and PCB, three ESP32-S3 programs, Windows application source code, simulation, telemetry, technical documentation, and ready-to-use downloads.
 
 > [!IMPORTANT]
-> El firmware público calcula y registra las órdenes de control, pero mantiene la actuación física **bloqueada por defecto**. El sistema debe validarse en banco —cableado, sentidos, mezcla y límites— antes de habilitar cualquier movimiento.
+> The public firmware calculates and records control commands, but physical actuation is **locked by default**. Validate wiring, directions, mixing, and limits on a test bench before enabling movement.
 
-## Explorar el proyecto
+## Explore the project
 
-| Área | Qué contiene | Entrada principal |
+| Area | Contents | Main entry point |
 |---|---|---|
-| 🛰️ **Diseño CAD y aerodinámica** | STL del vehículo, integración del módulo, 21 renders y 72 capturas CFD organizadas por condición y ángulo | [`01-diseno-cad/`](01-diseno-cad/) |
-| ⚡ **Electrónica y aviónica** | Esquemático, PCB, BOM interactiva y modelos STEP/OBJ/MTL | [`02-electronica/`](02-electronica/) |
-| 🎛️ **Firmware ESP32-S3** | Diagnóstico, control de vuelo y estación terrestre, compilables con Arduino | [`03-firmware-esp32/`](03-firmware-esp32/) |
-| 🖥️ **Aplicación Sultana** | Python/PySide6, núcleo C++, módulo Go, configuraciones, modelos, pruebas y compilador Windows | [`04-app-sultana/`](04-app-sultana/) |
-| 📚 **Documentación** | Reporte final de 84 páginas, arquitectura, informe CAD y protocolo histórico claramente identificado | [`05-documentacion/`](05-documentacion/) |
+| 🛰️ **CAD design and aerodynamics** | Vehicle STL, module integration, 21 renders, and 72 CFD captures organized by condition and angle | [`01-diseno-cad/`](01-diseno-cad/) |
+| ⚡ **Electronics and avionics** | Schematic, PCB, interactive BOM, and STEP/OBJ/MTL models | [`02-electronica/`](02-electronica/) |
+| 🎛️ **ESP32-S3 firmware** | Diagnostics, flight control, and ground station, buildable with Arduino | [`03-firmware-esp32/`](03-firmware-esp32/) |
+| 🖥️ **Sultana application** | Python/PySide6, C++ core, Go module, configurations, models, tests, and Windows builder | [`04-app-sultana/`](04-app-sultana/) |
+| 📚 **Documentation** | English and Spanish technical reports, architecture, CAD report, and clearly identified historical protocol | [`05-documentacion/`](05-documentacion/) |
 
-## Qué hace el sistema
+## What the system does
 
-- Adquiere actitud, aceleración, presión barométrica y posición con BNO085, BMP390 y GPS.
-- Ejecuta estimación de actitud y control a **200 Hz** en el ESP32-S3.
-- Calcula órdenes limitadas para cuatro superficies activas en configuración cruciforme.
-- Registra datos en microSD y transmite telemetría por nRF24L01.
-- Recibe y rotula telemetría mediante una estación terrestre ESP32-S3.
-- Simula trayectoria y dinámica de seis grados de libertad en la aplicación de escritorio.
-- Compara con las mismas entradas el vehículo con canards activos y una variante física sin canards.
-- Importa modelos OpenRocket y curvas RASP con trazabilidad de cada valor utilizado.
-- Visualiza mapas, telemetría, canards, fuerzas, Monte Carlo y dispersión de aterrizaje.
-- Prepara casos CFD externos con OpenFOAM y ofrece un túnel de viento 2D cualitativo.
-- Exporta resultados en CSV/Parquet y conserva escenarios configurables.
+- Acquires attitude, acceleration, barometric pressure, and position from BNO085, BMP390, and GPS sensors.
+- Runs attitude estimation and control at **200 Hz** on the ESP32-S3.
+- Calculates bounded commands for four active surfaces in a cruciform arrangement.
+- Logs data to microSD and transmits telemetry through nRF24L01.
+- Receives and labels telemetry through an ESP32-S3 ground station.
+- Simulates trajectory and six-degree-of-freedom dynamics in the desktop application.
+- Compares the same scenario with active canards and with a physical canardless variant.
+- Imports OpenRocket models and RASP curves while preserving the source of every value used.
+- Displays maps, telemetry, canards, forces, Monte Carlo runs, and landing dispersion.
+- Prepares external OpenFOAM cases and includes a qualitative 2D wind tunnel.
+- Exports CSV/Parquet results and stores configurable scenarios.
 
-## Arquitectura
+## Architecture
 
 ```mermaid
 flowchart LR
-    Sensors["BNO085 · BMP390 · GPS"] --> Flight["ESP32-S3<br/>estimación + PID a 200 Hz"]
-    Flight --> Safety["interbloqueos<br/>límites ±20°"]
+    Sensors["BNO085 · BMP390 · GPS"] --> Flight["ESP32-S3<br/>estimation + PID at 200 Hz"]
+    Flight --> Safety["interlocks<br/>±20° limits"]
     Safety --> Actuators["4 canards"]
     Flight --> Storage["microSD"]
-    Flight <--> AirRadio["nRF24L01<br/>telemetría v2"]
-    AirRadio <--> Ground["estación terrestre<br/>ESP32-S3"]
-    Ground --> App["app Sultana del Norte"]
-    App --> Analysis["telemetría y análisis"]
-    App --> SixDoF["simulación 6-DoF<br/>trayectoria"]
-    App --> Aero["CFD / túnel 2D"]
+    Flight <--> AirRadio["nRF24L01<br/>telemetry v2"]
+    AirRadio <--> Ground["ground station<br/>ESP32-S3"]
+    Ground --> App["Sultana del Norte app"]
+    App --> Analysis["telemetry and analysis"]
+    App --> SixDoF["6-DoF simulation<br/>trajectory"]
+    App --> Aero["CFD / 2D tunnel"]
 ```
 
-La descripción de contratos, responsabilidades y límites entre componentes está en [arquitectura-del-sistema.md](05-documentacion/arquitectura/arquitectura-del-sistema.md).
+Component contracts, responsibilities, and boundaries are documented in [system architecture](05-documentacion/arquitectura/arquitectura-del-sistema.md).
 
-## Descargar la aplicación
+## Download the application
 
-La Release [`v1.1.0`](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.1.0) contiene la aplicación actualizada para Windows 10/11 x64:
+Release [`v1.1.0`](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.1.0) contains the current application for Windows 10/11 x64:
 
-| Descarga | Recomendación | Enlace |
+| Download | Recommendation | Link |
 |---|---|---|
-| Ejecutable único | Aplicación completa; el primer inicio puede tardar mientras prepara sus recursos | [`Sultana-del-Norte-v1.1.0-Windows-x64.exe`](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.1.0/Sultana-del-Norte-v1.1.0-Windows-x64.exe) |
-| Portable anterior | Distribución portable estable de la versión 1.0.0 | [`Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip`](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip) |
+| Single executable | Complete application; first launch may take longer while resources are prepared | [`Sultana-del-Norte-v1.1.0-Windows-x64.exe`](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.1.0/Sultana-del-Norte-v1.1.0-Windows-x64.exe) |
+| Previous portable build | Stable portable distribution of version 1.0.0 | [`Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip`](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip) |
 
-El programa puede abrir y usar simulación, mapas, telemetría y vistas previas sin Docker. **Docker Desktop solo es necesario para ejecutar casos externos de OpenFOAM.**
+Simulation, maps, telemetry, and previews work without Docker. **Docker Desktop is required only to run external OpenFOAM cases.**
 
 > [!NOTE]
-> Los binarios no tienen firma digital comercial. Windows SmartScreen puede mostrar una advertencia por editor desconocido. Compara el SHA-256 con `SHA256SUMS.txt` de la Release antes de ejecutar:
+> The binaries are not commercially code-signed. Windows SmartScreen may display an unknown-publisher warning. Compare the SHA-256 hash with the release's `SHA256SUMS.txt` before running the file:
 >
 > ```powershell
 > Get-FileHash .\Sultana-del-Norte-v1.1.0-Windows-x64.exe -Algorithm SHA256
 > ```
 
-## Galería
+## Gallery
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="01-diseno-cad/renders/ensamble-v1a.png" alt="Ensamble CAD de Sultana del Norte" width="100%"><br>
-      <strong>Integración mecánica</strong><br>
-      Vehículo y módulo de cuatro superficies activas.
+      <img src="01-diseno-cad/renders/ensamble-v1a.png" alt="Sultana del Norte CAD assembly" width="100%"><br>
+      <strong>Mechanical integration</strong><br>
+      Vehicle and four-surface active-control module.
     </td>
     <td width="50%" align="center">
-      <img src="02-electronica/pcb/pcb-3d-vista-03.png" alt="PCB y módulos de aviónica" width="100%"><br>
-      <strong>Aviónica integrada</strong><br>
-      ESP32-S3, sensores, radio, almacenamiento y salidas.
+      <img src="02-electronica/pcb/pcb-3d-vista-03.png" alt="Avionics PCB and modules" width="100%"><br>
+      <strong>Integrated avionics</strong><br>
+      ESP32-S3, sensors, radio, storage, and outputs.
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/readme/app-simulador-3d-v1.1.jpg" alt="Simulador 3D y mapa de trayectoria" width="100%"><br>
-      <strong>Simulación y trayectoria</strong><br>
-      Escenario, entorno, mapa y reproducción tridimensional.
+      <img src="assets/readme/app-simulador-3d-v1.1.jpg" alt="3D simulator and trajectory map" width="100%"><br>
+      <strong>Simulation and trajectory</strong><br>
+      Scenario, environment, map, and 3D playback.
     </td>
     <td width="50%" align="center">
-      <img src="assets/readme/app-laboratorio-cfd-v1.1.jpg" alt="Laboratorio CFD de la aplicación" width="100%"><br>
-      <strong>Laboratorio aerodinámico</strong><br>
-      Vista previa, canards, magnitudes y casos OpenFOAM.
+      <img src="assets/readme/app-laboratorio-cfd-v1.1.jpg" alt="Application CFD laboratory" width="100%"><br>
+      <strong>Aerodynamics laboratory</strong><br>
+      Preview, canards, quantities, and OpenFOAM cases.
     </td>
   </tr>
 </table>
 
 <details>
-<summary><strong>Ver telemetría y evidencia de diseño adicionales</strong></summary>
+<summary><strong>View additional telemetry and design evidence</strong></summary>
 
 <br>
 
-![Panel de telemetría y análisis](assets/readme/app-telemetria-v1.1.jpg)
+![Telemetry and analysis panel](assets/readme/app-telemetria-v1.1.jpg)
 
-![Comparativa aerodinámica de cinco iteraciones](01-diseno-cad/renders/comparativa-aletas-20-grados.png)
+![Aerodynamic comparison of five iterations](01-diseno-cad/renders/comparativa-aletas-20-grados.png)
 
-![Evidencia CFD con viento adverso](01-diseno-cad/renders/comparativa-viento-adverso.png)
+![CFD evidence under adverse wind](01-diseno-cad/renders/comparativa-viento-adverso.png)
 
 </details>
 
-## Estado técnico de `v1.1.0`
+## `v1.1.0` technical status
 
-| Componente | Verificación de referencia |
+| Component | Reference verification |
 |---|---|
-| Diagnóstico ESP32-S3 | Compila con ESP32 core 3.3.2; 455 483 bytes de flash |
-| Control de vuelo ESP32-S3 | Compila con ESP32 core 3.3.2; 429 243 bytes de flash |
-| Estación terrestre ESP32-S3 | Compila con ESP32 core 3.3.2; 321 739 bytes de flash |
-| Aplicación Python | 181 pruebas superadas |
-| Núcleo físico C++ | Compilación Release y 1/1 prueba CTest superada |
-| Módulo Kutta/Go | Pruebas superadas en sus paquetes |
-| Higiene del repositorio | 16 pruebas de estructura, identidad, secretos y contratos |
+| ESP32-S3 diagnostics | Builds with ESP32 core 3.3.2; 455,483 bytes of flash |
+| ESP32-S3 flight control | Builds with ESP32 core 3.3.2; 429,243 bytes of flash |
+| ESP32-S3 ground station | Builds with ESP32 core 3.3.2; 321,739 bytes of flash |
+| Python application | 181 tests passed |
+| C++ physics core | Release build and 1/1 CTest passed |
+| Kutta/Go module | Package tests passed |
+| Repository hygiene | 16 structure, identity, secret, and contract tests |
 
-Los comandos exactos y las dependencias verificadas están en los README de [firmware](03-firmware-esp32/README.md) y [aplicación](04-app-sultana/README.md).
+Exact commands and verified dependencies are listed in the [firmware](03-firmware-esp32/README.md) and [application](04-app-sultana/README.md) guides.
 
-## Compilar desde el código
+## Build from source
 
 ### Firmware
 
-Con Arduino CLI, el núcleo ESP32 3.3.2 y las bibliotecas indicadas en [`03-firmware-esp32/README.md`](03-firmware-esp32/README.md):
+With Arduino CLI, ESP32 core 3.3.2, and the libraries listed in [`03-firmware-esp32/README.md`](03-firmware-esp32/README.md):
 
 ```powershell
 arduino-cli compile --fqbn esp32:esp32:esp32s3 03-firmware-esp32/diagnostico/Diagnostico_Sultana
@@ -160,9 +162,9 @@ arduino-cli compile --fqbn esp32:esp32:esp32s3 03-firmware-esp32/control-de-vuel
 arduino-cli compile --fqbn esp32:esp32:esp32s3 03-firmware-esp32/estacion-terrena/Estacion_Terrena_Sultana
 ```
 
-### Aplicación
+### Application
 
-La aplicación requiere Python 3.11+, Visual Studio Build Tools con C++, CMake y las dependencias declaradas:
+The application requires Python 3.11+, Visual Studio Build Tools with C++, CMake, and the declared dependencies:
 
 ```powershell
 cd 04-app-sultana
@@ -172,66 +174,68 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m app.bootstrap
 ```
 
-Consulta la [guía completa de la aplicación](04-app-sultana/README.md) para compilar el núcleo, Kutta y el ejecutable Windows.
+See the [complete application guide](04-app-sultana/README.md) to build the physics core, Kutta, and the Windows application.
 
-## Estructura
+## Repository layout
 
 ```text
 .
-├── 01-diseno-cad/          # STL, renders y evidencia CFD
-├── 02-electronica/         # esquemáticos, PCB, BOM y modelos 3D
-├── 03-firmware-esp32/      # diagnóstico, vuelo y estación terrestre
-├── 04-app-sultana/         # Python, C++, Go, datos y pruebas
-├── 05-documentacion/       # informe final, arquitectura y material curado
-├── assets/readme/          # portada y capturas optimizadas para GitHub
-├── LICENSES/               # licencias de terceros
+├── 01-diseno-cad/          # STL, renders, and CFD evidence
+├── 02-electronica/         # schematics, PCB, BOM, and 3D models
+├── 03-firmware-esp32/      # diagnostics, flight, and ground station
+├── 04-app-sultana/         # Python, C++, Go, data, and tests
+├── 05-documentacion/       # final report, architecture, and curated material
+├── assets/readme/          # cover and GitHub-optimized screenshots
+├── LICENSES/               # third-party licenses
 ├── MANIFESTO_DE_CONTENIDO.md
 └── THIRD_PARTY_NOTICES.md
 ```
 
-Los inventarios CSV de CAD, electrónica y documentación registran origen, tamaño y SHA-256. El [manifiesto](MANIFESTO_DE_CONTENIDO.md) explica duplicados, exclusiones y material reservado para Releases.
+The CAD, electronics, and documentation CSV inventories record origin, size, and SHA-256. The [content manifest](MANIFESTO_DE_CONTENIDO.md) explains duplicates, exclusions, and material reserved for Releases.
 
-## Validación, límites y seguridad
+## Validation, limitations, and safety
 
 > [!CAUTION]
-> Este repositorio documenta un sistema experimental. No constituye certificación de aeronavegabilidad ni autorización de lanzamiento.
+> This repository documents an experimental system. It is not an airworthiness certification or launch authorization.
 
-- La reducción de desviación indicada en el informe corresponde al criterio declarado en escenarios HIL/modelados de hasta 25 km/h; el paquete no contiene series crudas activo/pasivo para reproducir esa cifra.
-- Las 72 capturas CFD son evidencia visual de iteración. No sustituyen malla, caso de solver, convergencia ni ensayo físico.
-- Al cierre documental del 17 de agosto de 2026, la campaña de vuelo final seguía pendiente.
-- El esquema electrónico V1.0 y el pinout vigente del firmware difieren en SDA y tres canales de servo. Revisa la [tabla de discrepancias](02-electronica/README.md#diferencias-pendientes-frente-al-firmware) y confirma continuidad sobre el hardware real.
-- Los seguros `PERMITIR_MOVIMIENTO_CANARDS`, `MEZCLA_Y_SENTIDOS_VALIDADOS` y `HABILITAR_SALIDA_PARACAIDAS` se distribuyen en `false`.
-- Nunca conectes una carga de despliegue directamente a un GPIO. Inmoviliza el vehículo y trabaja sin propulsión durante pruebas de banco.
+- The deviation reduction reported in the technical document applies to the stated criterion in modeled/HIL scenarios up to 25 km/h; this package does not include the raw active/passive series required to reproduce that figure.
+- The 72 CFD captures are visual iteration evidence. They do not replace a mesh, solver case, convergence record, or physical test.
+- At the August 17, 2026 documentation cutoff, the final flight campaign was still pending.
+- Electronics schematic V1.0 and the current firmware pinout differ on SDA and three servo channels. Review the [discrepancy table](02-electronica/README.md#known-differences-from-current-firmware) and confirm continuity on the actual hardware.
+- The `PERMITIR_MOVIMIENTO_CANARDS`, `MEZCLA_Y_SENTIDOS_VALIDADOS`, and `HABILITAR_SALIDA_PARACAIDAS` safety switches ship as `false`.
+- Never connect a deployment load directly to a GPIO. Restrain the vehicle and work without propulsion during bench testing.
 
-## Documentación y material pesado
+## Documentation and large assets
 
-- [Reporte técnico final — PDF](05-documentacion/informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.pdf)
-- [Reporte técnico final — DOCX editable](05-documentacion/informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.docx)
-- [Documentación curada y estados de revisión](05-documentacion/README.md)
-- [Notas de la versión v1.1.0](docs/releases/v1.1.0.md)
-- [Notas de la versión v1.0.0](docs/releases/v1.0.0.md)
-- [Video principal del proyecto](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-ExpoCiencias-2026.mp4)
-- [Material técnico y multimedia](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-v1.0.0-material-tecnico-y-multimedia.zip)
-- [Sumas SHA-256](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/SHA256SUMS.txt)
+- [Technical report — English PDF](05-documentacion/informe-tecnico/Sultana-del-Norte-Technical-Report-2026.pdf)
+- [Technical report — English editable DOCX](05-documentacion/informe-tecnico/Sultana-del-Norte-Technical-Report-2026.docx)
+- [Technical report — Spanish PDF](05-documentacion/informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.pdf)
+- [Technical report — Spanish editable DOCX](05-documentacion/informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.docx)
+- [Curated documentation and review status](05-documentacion/README.md)
+- [Release notes v1.1.0](docs/releases/v1.1.0.md)
+- [Release notes v1.0.0](docs/releases/v1.0.0.md)
+- [Main project video](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-ExpoCiencias-2026.mp4)
+- [Technical and multimedia package](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-v1.0.0-material-tecnico-y-multimedia.zip)
+- [SHA-256 checksums](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/SHA256SUMS.txt)
 
-Los videos, fotografías completas, visualizadores interactivos y paquetes pesados viven en GitHub Releases para mantener el historial Git ligero.
+Full videos, photographs, interactive viewers, and large packages are distributed through GitHub Releases to keep Git history lightweight.
 
-## Equipo
+## Team
 
-Proyecto desarrollado por la comunidad **Space NL**:
+Project developed by the **Space NL** community:
 
 - Aurelio Salas González
 - Gael Sebastián García Azpeytia
-- [Sergio Axell Flores Obando](https://github.com/Hir0qwq) · coautor y colaborador
-- Asesor: Fernando Alonso Villalobos
+- [Sergio Axell Flores Obando](https://github.com/Hir0qwq) · co-author and contributor
+- Advisor: Fernando Alonso Villalobos
 
 <p align="center">
   <img src="assets/readme/space-nl-logo-negro.jpeg" alt="Space NL" width="150"><br>
   <sub>Monterrey, Nuevo León · 2026</sub>
 </p>
 
-## Licencias y atribuciones
+## Licenses and attribution
 
-El componente [Kutta](04-app-sultana/kutta/) fue desarrollado por Cesar Gimenes y se conserva bajo licencia MIT. Consulta [`LICENSES/Kutta-MIT.txt`](LICENSES/Kutta-MIT.txt) y [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+The [Kutta](04-app-sultana/kutta/) component was developed by Cesar Gimenes and remains under the MIT License. See [`LICENSES/Kutta-MIT.txt`](LICENSES/Kutta-MIT.txt) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-El trabajo propio del repositorio no incluye por ahora una licencia abierta en la raíz; por ello no se concede automáticamente permiso para copiar, modificar o redistribuir ese contenido. Las licencias de terceros conservan todos sus efectos.
+The repository's original work does not currently include an open-source license at the root, so no permission to copy, modify, or redistribute that material is granted automatically. All third-party licenses remain in effect.

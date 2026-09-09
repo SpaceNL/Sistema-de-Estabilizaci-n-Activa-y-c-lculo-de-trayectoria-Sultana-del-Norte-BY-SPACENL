@@ -1,41 +1,42 @@
-# Arquitectura del sistema
+<p align="right"><a href="arquitectura-del-sistema.es.md"><img alt="Ver en español" src="https://img.shields.io/badge/Ver_en-Espa%C3%B1ol-f57c00?style=for-the-badge"></a></p>
 
-Sultana del Norte distribuye la adquisición, el control, la telemetría y el análisis entre la aviónica embarcada y una estación terrestre.
+# System architecture
+
+Sultana del Norte distributes acquisition, control, telemetry, and analysis between onboard avionics and a ground station.
 
 ```mermaid
 flowchart LR
-    subgraph Vehiculo["Vehículo experimental"]
-        Sensores["BNO085 · BMP390 · GPS"] --> ESP32["ESP32-S3<br/>estimación y control"]
-        ESP32 --> Seguridad["Interbloqueos y límites"]
-        Seguridad --> Canards["4 actuadores / canards"]
-        ESP32 --> Registro["Registro microSD"]
-        ESP32 <--> RadioV["Radio nRF24L01"]
+    subgraph Vehicle["Experimental vehicle"]
+        Sensors["BNO085 · BMP390 · GPS"] --> ESP32["ESP32-S3<br/>estimation and control"]
+        ESP32 --> Safety["Interlocks and limits"]
+        Safety --> Canards["4 actuators / canards"]
+        ESP32 --> Log["microSD logging"]
+        ESP32 <--> AirRadio["nRF24L01 radio"]
     end
-
-    RadioV <--> RadioT["Estación terrestre ESP32-S3"]
-    RadioT --> App["Aplicación Sultana del Norte"]
-    App --> Telemetria["Telemetría y análisis"]
-    App --> Simulacion["Simulación 6-DoF<br/>y comparación física"]
-    App --> CFD["Laboratorio CFD y túnel 2D"]
+    AirRadio <--> Ground["ESP32-S3 ground station"]
+    Ground --> App["Sultana del Norte application"]
+    App --> Telemetry["Telemetry and analysis"]
+    App --> Simulation["6-DoF simulation<br/>and physical comparison"]
+    App --> CFD["CFD laboratory and 2D tunnel"]
 ```
 
-## Responsabilidades
+## Responsibilities
 
-| Componente | Responsabilidad principal | Fuente vigente |
+| Component | Primary responsibility | Current source |
 |---|---|---|
-| Firmware de vuelo | Leer sensores, estimar actitud, calcular órdenes, registrar y transmitir | [`03-firmware-esp32/control-de-vuelo/`](../../03-firmware-esp32/control-de-vuelo/) |
-| Firmware de diagnóstico | Validar módulos y recorridos de actuadores en banco | [`03-firmware-esp32/diagnostico/`](../../03-firmware-esp32/diagnostico/) |
-| Estación terrestre | Recibir radio y exponer telemetría rotulada | [`03-firmware-esp32/estacion-terrena/`](../../03-firmware-esp32/estacion-terrena/) |
-| Aplicación Windows | Configurar escenarios, simular, visualizar y analizar | [`04-app-sultana/`](../../04-app-sultana/) |
-| Electrónica | Interconexión física, alimentación, adquisición y actuación | [`02-electronica/`](../../02-electronica/) |
-| Mecánica | Integración del módulo y geometría aerodinámica | [`01-diseno-cad/`](../../01-diseno-cad/) |
+| Flight firmware | Read sensors, estimate attitude, calculate commands, log, and transmit | [`03-firmware-esp32/control-de-vuelo/`](../../03-firmware-esp32/control-de-vuelo/) |
+| Diagnostic firmware | Bench-test modules and actuator travel | [`03-firmware-esp32/diagnostico/`](../../03-firmware-esp32/diagnostico/) |
+| Ground station | Receive radio packets and expose labeled telemetry | [`03-firmware-esp32/estacion-terrena/`](../../03-firmware-esp32/estacion-terrena/) |
+| Windows application | Configure scenarios, simulate, visualize, and analyze | [`04-app-sultana/`](../../04-app-sultana/) |
+| Electronics | Physical interconnection, power, acquisition, and actuation | [`02-electronica/`](../../02-electronica/) |
+| Mechanics | Module integration and aerodynamic geometry | [`01-diseno-cad/`](../../01-diseno-cad/) |
 
-## Contratos importantes
+## Important contracts
 
-- La dirección de radio propia del sistema es `SNL01` en ambos extremos.
-- Los paquetes binarios de vuelo y las líneas de estación terrestre deben mantenerse compatibles.
-- Los actuadores permanecen bloqueados por defecto hasta validar cableado, mezcla, sentidos y límites en banco.
-- El límite mecánico común es ±20° y se comparte entre firmware y pruebas nativas mediante `03-firmware-esp32/CanardLimits.h`.
-- La comparación con/sin canards mantiene entradas comunes y modelos físicos independientes; consulta [comparacion-fisica-canards.md](comparacion-fisica-canards.md).
-- El pinout definido en firmware es la referencia de software. El esquema electrónico conserva discrepancias documentadas que requieren confirmación física antes de energizar actuadores.
-- Los resultados CFD y HIL conservados son modelados o preliminares salvo que el documento indique explícitamente una medición experimental.
+- The project radio address is `SNL01` at both ends.
+- Binary flight packets and ground-station output lines must remain compatible.
+- Actuators are locked by default until bench validation confirms wiring, mixing, directions, and limits.
+- The common mechanical limit is ±20° and is shared through `03-firmware-esp32/CanardLimits.h`.
+- With/without-canard comparisons share inputs but retain independent physical models; see [the comparison contract](comparacion-fisica-canards.md).
+- Firmware pin definitions are the software reference. Documented schematic discrepancies require physical confirmation before actuator power is applied.
+- Preserved CFD and HIL results are modeled or preliminary unless a document explicitly identifies an experimental measurement.

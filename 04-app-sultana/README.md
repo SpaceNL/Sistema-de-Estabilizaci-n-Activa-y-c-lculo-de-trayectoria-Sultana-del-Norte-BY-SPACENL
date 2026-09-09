@@ -1,50 +1,46 @@
-# Aplicación Sultana del Norte
+<p align="right"><a href="README.es.md"><img alt="Ver en español" src="https://img.shields.io/badge/Ver_en-Espa%C3%B1ol-f57c00?style=for-the-badge"></a></p>
 
-Aplicación de escritorio para simulación 6-DoF, cálculo de trayectoria, comparación física con y sin canards, telemetría, análisis CFD y visualización tridimensional.
+# Sultana del Norte application
+
+Desktop application for 6-DoF simulation, trajectory calculation, physical comparison with and without canards, telemetry, CFD analysis, and 3D visualization.
 
 > [!IMPORTANT]
-> Es una herramienta experimental de análisis. No controla hardware ni pirotecnia. Una corrida solo se clasifica como `flight_prediction` cuando propulsión, masa/inercia y aerodinámica están marcadas como calibradas.
+> This is an experimental analysis tool. It does not control hardware or pyrotechnics. A run is classified as `flight_prediction` only when propulsion, mass/inertia, and aerodynamics are marked as calibrated.
 
-## Funciones principales
+## Main features
 
-- Simulación 6-DoF determinista con núcleo C++20 y enlace Python.
-- Comparación del vehículo con canards activos frente a una variante física sin canards.
-- Importación trazable de proyectos OpenRocket `.ork` y curvas de motor RASP `.eng`.
-- Monte Carlo emparejado, dos elipses de aterrizaje y exportación comparativa.
-- Mapa y escena 3D sincronizados con ambas trayectorias.
-- Telemetría serie, análisis de resultados y exportación CSV/Parquet.
-- Laboratorio CFD con vista previa y preparación de casos OpenFOAM.
-- Túnel de viento 2D Kutta integrado en la ventana de la aplicación.
+- Deterministic 6-DoF simulation using a C++20 core with Python bindings.
+- Physical comparison between the active-canard vehicle and an independent canardless variant.
+- Traceable import of OpenRocket `.ork` projects and RASP `.eng` motor curves.
+- Paired Monte Carlo analysis, two landing ellipses, and comparative export.
+- Synchronized map and 3D scene for both trajectories.
+- Serial telemetry, result analysis, and CSV/Parquet export.
+- CFD laboratory with previews and OpenFOAM case preparation.
+- Kutta 2D wind tunnel integrated into the application window.
 
-## Organización
+## Layout
 
-| Ruta | Contenido |
-| --- | --- |
-| [`python/`](python/) | Interfaz PySide6, servicios y 181 pruebas |
-| [`cpp/`](cpp/) | Dinámica, aerodinámica, controlador y enlace `sultana_core` |
-| [`kutta/`](kutta/) | Túnel de viento 2D en Go, bajo licencia MIT |
-| [`configs/`](configs/) | Vehículo, entorno y escenarios reproducibles |
-| [`data/`](data/) | Modelos 3D, calibración, tablas y pareja OpenRocket de referencia |
-| [`run_all.py`](run_all.py) | Preparación, compilación y verificación integral |
-| [`build_exe.py`](build_exe.py) | Construcción para Windows |
+| Path | Contents |
+|---|---|
+| [`python/`](python/) | PySide6 interface, services, and 181 tests |
+| [`cpp/`](cpp/) | Dynamics, aerodynamics, controller, and `sultana_core` binding |
+| [`kutta/`](kutta/) | Go-based 2D wind tunnel under the MIT License |
+| [`configs/`](configs/) | Vehicle, environment, and reproducible scenarios |
+| [`data/`](data/) | 3D models, calibration, tables, and a reference OpenRocket pair |
+| [`run_all.py`](run_all.py) | Integrated preparation, build, and verification |
+| [`build_exe.py`](build_exe.py) | Windows packaging |
 
-## Descargar la aplicación
+## Download
 
-La versión actual para Windows 10/11 x64 está en [GitHub Releases](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/latest):
+The current Windows 10/11 x64 build is available from [GitHub Releases](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/latest):
 
 - `Sultana-del-Norte-v1.1.0-Windows-x64.exe`
 
-El binario no cuenta con firma digital comercial. Windows SmartScreen puede mostrar una advertencia por editor desconocido; verifica su suma SHA-256 con el archivo publicado en la misma Release.
+The binary is not commercially code-signed. Windows SmartScreen may show an unknown-publisher warning; verify its SHA-256 checksum against the file in the same Release.
 
-## Ejecutar desde el código fuente
+## Run from source
 
-Requisitos recomendados:
-
-- Windows 10/11 x64;
-- Python 3.11 o posterior;
-- Visual Studio 2022 Build Tools con C++;
-- CMake 3.24 o posterior;
-- Docker Desktop solo para casos externos de OpenFOAM.
+Recommended requirements: Windows 10/11 x64, Python 3.11+, Visual Studio 2022 Build Tools with C++, CMake 3.24+, and Docker Desktop only for external OpenFOAM cases.
 
 ```powershell
 python -m venv .venv
@@ -55,43 +51,39 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m app.bootstrap
 ```
 
-La interfaz, los mapas, la telemetría, la simulación y las vistas previas funcionan sin Docker.
+The interface, maps, telemetry, simulation, and previews work without Docker.
 
-## OpenRocket y motores RASP
+## OpenRocket and RASP motors
 
-**Usar otro modelo de cohete…** acepta un proyecto `.ork`. Antes de activarlo, la aplicación muestra cada decisión como `importado`, `derivado`, `sustituido`, `ignorado` o `pendiente`.
+**Use another rocket model…** accepts an `.ork` project. Before activation, every decision is labeled `imported`, `derived`, `substituted`, `ignored`, or `pending`.
 
-El modo OpenRocket usa la geometría, masa, CG, inercias, recuperación y contribuciones aerodinámicas del archivo dentro del núcleo 6-DoF de Sultana. No ejecuta OpenRocket ni Java. Los valores `<flightdata>` se conservan solo como referencia documental y nunca se usan como objetivo de ajuste.
+The mode uses geometry, mass, CG, inertia, recovery, and aerodynamic contributions from the file inside Sultana's 6-DoF core. It does not launch OpenRocket or Java. Saved `<flightdata>` values remain documentary references and are never used as fitting targets.
 
-Cuando el proyecto declara un motor, debe cargarse la curva `.eng` correspondiente. La aplicación valida fabricante, designación, diámetro y longitud antes de incorporarla. También es posible combinar un fuselaje OpenRocket con uno de los motores KNSB locales; esa combinación queda identificada como configuración híbrida.
+When the project declares a motor, load its corresponding `.eng` curve. The application validates manufacturer, designation, diameter, and length. An OpenRocket airframe can also be paired with a local KNSB motor; the result is labeled as a hybrid configuration.
 
-## Comparación física con y sin canards
+## Physical comparison
 
-La pestaña principal permite ejecutar tres variantes:
+The main tab supports three variants:
 
-- Sultana con canards y corrección activa;
-- vehículo físico sin canards ni controlador;
-- comparación de ambos vuelos bajo las mismas condiciones.
+- Sultana with canards and active correction;
+- a physical vehicle without canards or controller;
+- a comparison of both flights under identical conditions.
 
-La pareja de modelos `.ork` conserva masas, centros de gravedad, inercias, centros de presión y aerodinámica independientes. En la variante sin canards, su masa y geometría desaparecen y las fuerzas, momentos, deflexiones y salida del controlador son cero.
+The paired `.ork` models retain independent masses, centers of gravity, inertia, centers of pressure, and aerodynamics. In the canardless model, canard mass and geometry are absent, and canard forces, moments, deflections, and controller output remain zero.
 
-En mapa y escena 3D, naranja identifica la variante con canards y azul la variante sin canards. La animación usa un reloj común. El selector **Mostrar en detalle** define qué resultado alimenta telemetría y CFD.
+Orange identifies the canard variant and blue the canardless variant. Animation uses a shared clock. **Show in detail** selects the result sent to telemetry and CFD. Comparative Monte Carlo reuses the same perturbation for each flight pair, while export writes telemetry per variant, a difference table, and an input manifest with `flightdata_policy: ignored`.
 
-El Monte Carlo comparativo reutiliza exactamente la misma perturbación para cada par de corridas. La exportación genera una telemetría por variante, una tabla de diferencias y un manifiesto con huellas de entrada y `flightdata_policy: ignored`.
+## Model, data, and calibration
 
-## Modelo, datos y calibración
+- `data/calibration/parameter_registry.yaml` records unit, source, date, uncertainty, and status for every critical parameter.
+- Mass, CG, and inertia are interpolated from `data/mass_profiles/`.
+- Thrust comes from dedicated curves and aerodynamics from Mach-indexed tables.
+- The environment supports ISA or altitude profiles for temperature, pressure, humidity, and wind.
+- The model includes the rail, servo delay and limits, apogee, parachutes, and simulated telemetry.
 
-- `data/calibration/parameter_registry.yaml` registra unidad, fuente, fecha, incertidumbre y estado de cada parámetro crítico.
-- Masa, CG e inercias se interpolan desde `data/mass_profiles/`.
-- El empuje se obtiene de curvas dedicadas y la aerodinámica de tablas por Mach.
-- El entorno admite ISA o perfiles de temperatura, presión, humedad y viento contra altitud.
-- El modelo incluye riel, límites y retardo de servos, apogeo, paracaídas y telemetría simulada.
+`pending` or `estimated` values keep the classification at `preliminary_analysis`. Replace preliminary data with bench measurements, CFD, or wind-tunnel evidence before predictive use.
 
-Los valores `pending` o `estimated` mantienen la clasificación `preliminary_analysis`. Sustituye los datos preliminares por mediciones de banco, CFD o túnel de viento antes de usar resultados con fines predictivos.
-
-## Pruebas
-
-Con el módulo nativo compilado y disponible en `PYTHONPATH`:
+## Tests
 
 ```powershell
 $env:PYTHONPATH = "$PWD\build\windows-current\Release;$PWD\python"
@@ -102,9 +94,9 @@ Push-Location kutta
 Pop-Location
 ```
 
-Línea base de `v1.1.0`: 181 pruebas Python, 1/1 ejecutable CTest y todos los paquetes Go superados.
+The v1.1.0 baseline is 181 Python tests, 1/1 CTest executable, and all Go packages passing.
 
-## Construir el ejecutable
+## Build the executable
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install pyinstaller
@@ -112,13 +104,8 @@ Línea base de `v1.1.0`: 181 pruebas Python, 1/1 ejecutable CTest y todos los pa
 .\.venv\Scripts\python.exe build_exe.py --mode both
 ```
 
-Resultados locales:
+Local outputs are `output/Sultana-del-Norte.exe` and the portable folder `output/Sultana-del-Norte/`. Versioned binaries and checksums are published through GitHub Releases, outside Git history.
 
-- `output/Sultana-del-Norte.exe`: ejecutable único;
-- `output/Sultana-del-Norte/Sultana-del-Norte.exe`: carpeta portable.
+## Third-party license
 
-Los binarios versionados y sus hashes se publican en GitHub Releases, fuera del historial Git.
-
-## Licencia de terceros
-
-Kutta fue desarrollado por Cesar Gimenes y se distribuye bajo licencia MIT. Consulta [`kutta/LICENSE`](kutta/LICENSE) y [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
+Kutta was developed by Cesar Gimenes and is distributed under the MIT License. See [`kutta/LICENSE`](kutta/LICENSE) and [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).

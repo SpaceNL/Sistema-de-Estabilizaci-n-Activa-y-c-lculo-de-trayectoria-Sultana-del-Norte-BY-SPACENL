@@ -1,20 +1,20 @@
 /*
-  CONTROL DE VUELO SULTANA DEL NORTE - ESP32-S3 - ARCHIVO UNICO PARA ARDUINO IDE
+  SULTANA DEL NORTE FLIGHT CONTROL - ESP32-S3 - SINGLE ARDUINO IDE FILE
 
-  Placa: ESP32S3 Dev Module
-  Monitor serie: 115200 baud
+  Board: ESP32S3 Dev Module
+  Serial monitor: 115200 baud
 
   CONTROL:
-  - Actitud mediante cuaterniones (sin singularidades de Euler).
-  - Lazo externo de actitud + PID interno de velocidad angular.
-  - Anti-windup, derivada filtrada, saturacion y limite de velocidad de servos.
-  - Kalman vertical de 3 estados: altura, velocidad y sesgo del acelerometro.
-  - Mezcla 4x3 para roll, pitch y yaw.
-  - microSD a 50 Hz y nRF24 a 20 Hz en el segundo nucleo.
+  - Quaternion attitude estimation (without Euler singularities).
+  - Outer attitude loop plus inner angular-rate PID.
+  - Anti-windup, filtered derivative, saturation, and servo rate limiting.
+  - Three-state vertical Kalman filter: altitude, velocity, and accelerometer bias.
+  - 4x3 mixing for roll, pitch, and yaw.
+  - microSD at 50 Hz and nRF24 at 20 Hz on the second core.
 
-  SEGURIDAD:
-  Los dos bloqueos siguientes vienen en false. NO ponerlos en true hasta
-  calibrar centros, sentidos y matriz de mezcla con el sketch Diagnostico.
+  SAFETY:
+  The following interlocks default to false. DO NOT set them to true until
+  centers, directions, and the mixing matrix are calibrated with the diagnostic sketch.
 */
 
 #include <Wire.h>
@@ -27,18 +27,18 @@
 #include <TinyGPS++.h>
 #include "../../CanardLimits.h"
 
-// Declaraciones adelantadas requeridas por el preprocesador de archivos .ino.
+// Forward declarations required by the Arduino .ino preprocessor.
 struct PaqueteControl;
 struct PaqueteNavegacion;
 struct DatosCompartidos;
 
-// ========================= BLOQUEOS DE SEGURIDAD =========================
+// =========================== SAFETY INTERLOCKS ===========================
 const bool PERMITIR_MOVIMIENTO_CANARDS = false;
 const bool MEZCLA_Y_SENTIDOS_VALIDADOS = false;
 const bool ARMADO_AUTOMATICO = false;
 const bool HABILITAR_SALIDA_PARACAIDAS = false;
 
-// ============================== PINES ====================================
+// ================================ PINS ===================================
 const int PIN_BNO_RST = 4;
 const int PIN_BNO_INT = 5;
 const int PIN_SD_CS = 6;
@@ -54,8 +54,8 @@ const int PIN_GPS_RX = 16;
 const int PIN_GPS_TX = 17;
 const int PIN_I2C_SDA = 18;
 const int PIN_SERVO[4] = {41, 2, 21, 47};
-// GPIO libre propuesto. Debe conectarse SOLO a la entrada logica de un
-// controlador externo de despliegue; nunca directamente a una carga.
+// Proposed spare GPIO. Connect it ONLY to the logic input of an external
+// deployment controller; never connect it directly to a load.
 const int PIN_ALERTA_PARACAIDAS = 40;
 
 // =========================== KST X08 PLUS ================================
@@ -67,8 +67,8 @@ int servoDireccion[4] = {+1, +1, +1, +1};  // CALIBRAR UNO POR UNO
 const float US_POR_GRADO = 1000.0f / 120.0f;
 const float VELOCIDAD_MAX_CANARD_GRADOS_S = 400.0f;
 
-// Filas: servo 1..4. Columnas: roll, pitch, yaw.
-// ES UNA HIPOTESIS INICIAL. Debe validarse con la geometria fisica real.
+// Rows: servos 1..4. Columns: roll, pitch, yaw.
+// THIS IS AN INITIAL ASSUMPTION. Validate it against the real physical geometry.
 float mezclaCanards[4][3] = {
   {+1.0f, +1.0f,  0.0f},
   {+1.0f, -1.0f,  0.0f},
@@ -76,7 +76,7 @@ float mezclaCanards[4][3] = {
   {-1.0f,  0.0f, -1.0f}
 };
 
-// =========================== CONFIGURACION ===============================
+// ============================ CONFIGURATION ==============================
 const uint32_t PERIODO_CONTROL_US = 5000;       // 200 Hz
 const uint32_t PERIODO_BNO_US = 5000;           // 200 Hz
 const uint32_t PERIODO_BAROMETRO_US = 20000;    // 50 Hz
@@ -84,7 +84,7 @@ const uint32_t PERIODO_LOG_MS = 20;              // 50 Hz
 const uint32_t PERIODO_RADIO_MS = 50;            // 20 Hz
 const uint32_t TIEMPO_CALIBRACION_MS = 5000;
 
-// Ganancias iniciales de banco: roll, pitch, yaw. NO son ganancias finales.
+// Initial bench gains for roll, pitch, and yaw. These are NOT final gains.
 float KpActitud[3] = {2.2f, 3.0f, 3.0f};
 float KpRate[3] = {1.2f, 2.0f, 2.0f};
 float KiRate[3] = {0.15f, 0.25f, 0.25f};
@@ -120,7 +120,7 @@ const uint32_t TIMEOUT_BARO_US = 250000;
 const byte DIRECCION_RADIO[6] = "SNL01";
 const byte CANAL_RADIO = 76;  // 2476 MHz
 
-// ========================== MATEMATICA 3D ================================
+// =========================== 3D MATHEMATICS ==============================
 struct Vector3 {
   float x, y, z;
   Vector3(float X = 0, float Y = 0, float Z = 0) : x(X), y(Y), z(Z) {}
@@ -176,10 +176,10 @@ Vector3 errorRotacionMinima(const Cuaternion &actual, const Cuaternion &objetivo
   return Vector3(error.x*escala, error.y*escala, error.z*escala);
 }
 
-// =========================== KALMAN VERTICAL =============================
+// =========================== VERTICAL KALMAN =============================
 class KalmanVertical {
 public:
-  float x[3] = {0, 0, 0};  // altura, velocidad, sesgo acelerometro
+  float x[3] = {0, 0, 0};  // height, speed, speed bias
   float P[3][3];
   bool iniciado = false;
 
@@ -230,7 +230,7 @@ public:
     float K[3] = {P[0][0]/S, P[1][0]/S, P[2][0]/S};
     for (int i=0; i<3; i++) x[i] += K[i]*innovacion;
 
-    // Forma Joseph: numericamente estable.
+    // Joseph form for numerical stability.
     float A[3][3] = {
       {1-K[0], 0, 0},
       {-K[1], 1, 0},
@@ -282,7 +282,7 @@ public:
   }
 };
 
-// ============================= TELEMETRIA ================================
+// ============================= TELEMETRY ================================
 enum EstadoVuelo : uint8_t {
   INICIO=0, CALIBRANDO, SEGURO, ARMADO, PROPULSADO,
   COAST, DESCENSO, ATERRIZADO, FALLA
@@ -303,7 +303,7 @@ const char* nombreEstado(uint8_t e) {
   return "DESCONOCIDO";
 }
 
-// Gestor POO independiente para confirmar la caida y producir una sola alerta.
+// Independent object-oriented manager that confirms descent and emits one alert.
 class GestorParacaidas {
 public:
   void iniciar() {
@@ -346,7 +346,7 @@ public:
     }
     if (candidatoDesdeMs != 0 && ahoraMs - candidatoDesdeMs >= CONFIRMAR_CAIDA_MS) {
       alerta = true;
-      Serial.printf("ALERTA PARACAIDAS: CAIDA CONFIRMADA, altura=%.2f m, Vz=%.2f m/s\n",
+      Serial.printf("ALERTA PARACAIDAS: CAIDA CONFIRMADA, height =%.2f m, Vz=%.2f m/s\\n",
                     alturaM, velocidadM_S);
       if (HABILITAR_SALIDA_PARACAIDAS) {
         digitalWrite(PIN_ALERTA_PARACAIDAS, HIGH);
@@ -418,13 +418,13 @@ struct DatosCompartidos {
   bool alertaParacaidas;
 };
 
-// Prototipo explicito para evitar que el preprocesador de Arduino coloque
-// esta declaracion antes de las estructuras personalizadas.
+// Explicit prototype prevents the Arduino preprocessor from placing this
+// declaration before the custom structures.
 void empacarControl(PaqueteControl &p, const DatosCompartidos &d, uint16_t secuencia);
 void empacarNavegacion(PaqueteNavegacion &p, const DatosCompartidos &d,
                        uint16_t secuencia);
 
-// =============================== OBJETOS =================================
+// =============================== OBJECTS =================================
 Adafruit_BNO08x bno(PIN_BNO_RST);
 Adafruit_BMP3XX bmp;
 sh2_SensorValue_t eventoBno;
@@ -485,7 +485,7 @@ bool activarReportesBNO() {
 void cambiarEstado(uint8_t nuevoValor) {
   EstadoVuelo nuevo = (EstadoVuelo)nuevoValor;
   if (estado==nuevo) return;
-  Serial.printf("ESTADO: %s -> %s, t=%lu ms\n", nombreEstado(estado),
+  Serial.printf("ESTADO: %s -> %s, t=%lu ms\\n", nombreEstado(estado),
                 nombreEstado(nuevo), (unsigned long)millis());
   estado=nuevo;
   entradaEstadoMs=millis();
@@ -735,7 +735,7 @@ bool abrirArchivoLog() {
       if (!archivoLog) return false;
       archivoLog.println("tiempo_ms,estado,flags,qw,qx,qy,qz,gx,gy,gz,ax,ay,az,presion_pa,temp_c,altura_m,velocidad_m_s,sesgo_acel,q_dinamica,error_roll,error_pitch,error_yaw,c1,c2,c3,c4,lat,lon,altura_gps,satelites,alerta_paracaidas");
       archivoLog.flush();
-      Serial.printf("Archivo SD: %s\n",nombre);
+      Serial.printf("SD file: %s\\n",nombre);
       return true;
     }
   }
@@ -791,8 +791,8 @@ void tareaTelemetria(void *parametro) {
 
 void procesarComando(const char *comando) {
   if (strcmp(comando,"ARMAR SULTANA")==0) {
-    if (estado!=SEGURO) { Serial.println("ARMADO RECHAZADO: estado no SEGURO"); return; }
-    if (!sensoresRecientes(micros())) { Serial.println("ARMADO RECHAZADO: sensores"); return; }
+    if (estado!=SEGURO) { Serial.println("ARMADO RECHAZADO: state no SEGURO"); return; }
+    if (!sensoresRecientes(micros())) { Serial.println("ARMADO RECHAZADO: sensors"); return; }
     actitudObjetivo=actitud;
     reiniciarControladores();
     cambiarEstado(ARMADO);
@@ -801,7 +801,7 @@ void procesarComando(const char *comando) {
     aplicarCanards(Vector3(),0.05f,false);
     cambiarEstado(SEGURO);
   } else if (strcmp(comando,"ESTADO")==0) {
-    Serial.printf("Estado=%s BNO=%d BMP=%d SD=%d RADIO=%d PWM=%d P=%.1fPa AltBMP=%.2fm Vz=%.2fm/s GPS=%s LAT=%.7f LON=%.7f AltGPS=%.2fm PARACAIDAS=%s\n",
+    Serial.printf("State =%s BNO=%d BMP=%d SD=%d RADIO=%d PWM=%d P=%.1fPa AltBMP=%.2fm Vz=%.2fm/s GPS=%s LAT=%.7f LON=%.7f AltGPS=%.2fm PARACAIDAS=%s\\n",
       nombreEstado(estado),bnoOK,bmpOK,sdOK,radioOK,servos[0].attached(),
       presionPa,kalman.x[0],kalman.x[1],gps.location.isValid()?"FIX":"SIN_FIX",
       gps.location.isValid()?gps.location.lat():NAN,
@@ -827,9 +827,9 @@ void leerComandosSerie() {
 void setup() {
   Serial.begin(115200);
   delay(1000);
-  Serial.println("\nSULTANA DEL NORTE - CONTROL DE VUELO ESP32-S3");
-  Serial.println("Los canards vienen BLOQUEADOS en las primeras constantes del codigo");
-  Serial.println("La salida fisica de paracaidas tambien viene BLOQUEADA");
+  Serial.println("\\nSULTANA DEL NORTE - CONTROL DE VUELO ESP32-S3");
+  Serial.println("The canards are coming. BLOQUEADOS en las primeras constantes del codigo");
+  Serial.println("The physical parachute output also comes BLOQUEADA");
 
   for (int i=0;i<3;i++) pidRate[i].configurar(KpRate[i],KiRate[i],KdRate[i]);
   paracaidas.iniciar();

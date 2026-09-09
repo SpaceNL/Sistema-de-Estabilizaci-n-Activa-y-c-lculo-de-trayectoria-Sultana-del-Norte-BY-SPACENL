@@ -28,10 +28,10 @@ class PreparedGeometry:
 def _read_binary_stl(path: Path) -> tuple[bytes, list[list[tuple[float, float, float]]]]:
     data = path.read_bytes()
     if len(data) < 84:
-        raise ValueError(f"STL inválido o vacío: {path}")
+        raise ValueError(f"Invalid or empty STL: {path}")
     count = struct.unpack_from("<I", data, 80)[0]
     if len(data) != 84 + 50 * count:
-        raise ValueError("La superficie CFD debe ser STL binario; exporta el CAD como STL binario cerrado")
+        raise ValueError("The CFD surface must be a binary STL; export the CAD model as a closed binary STL")
     faces: list[list[tuple[float, float, float]]] = []
     for index in range(count):
         offset = 84 + 50 * index + 12
@@ -93,7 +93,7 @@ def _canard_components(faces: list[list[tuple[float, float, float]],], component
         radial.append((math.hypot(centre[1], centre[2]), index))
     candidates = [index for _, index in sorted(radial, reverse=True)[:4]]
     if len(candidates) != 4:
-        raise ValueError("La geometría CFD debe contener cuatro canards independientes")
+        raise ValueError("The CFD geometry must contain four independent canards")
     centres = {index: tuple((a + b) * 0.5 for a, b in zip(*_bounds(faces, components[index]))) for index in candidates}
     top = max(candidates, key=lambda index: centres[index][2]); bottom = min(candidates, key=lambda index: centres[index][2])
     remaining = [index for index in candidates if index not in (top, bottom)]

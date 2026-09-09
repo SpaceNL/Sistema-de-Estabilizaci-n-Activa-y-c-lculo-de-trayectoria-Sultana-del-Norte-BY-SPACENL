@@ -84,7 +84,7 @@ QScrollBar:vertical { background: #211d1a; width: 10px; } QScrollBar::handle:ver
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("Sultana del Norte · Simulación y telemetría")
+        self.setWindowTitle("Northern Sultana · Simulation and telemetry")
         screen = QApplication.primaryScreen()
         if screen is None:
             self.resize(1200, 760)
@@ -109,7 +109,7 @@ class MainWindow(QMainWindow):
         self._applying_environment = False
         self._pending_weather_request = None
         self._terrain_raster = None
-        self._location_name = "sitio seleccionado"
+        self._location_name = "selected site"
         self._selected_motor_id = ""
         self._openrocket_project = None
         self._openrocket_motor: RaspMotor | None = None
@@ -132,10 +132,10 @@ class MainWindow(QMainWindow):
         self.cfd = CfdTab(self)
         self.wind_tunnel = KuttaTab(self)
         self.tabs = QTabWidget()
-        self.tabs.addTab(self.simulator, "Simulador 3D y entorno")
+        self.tabs.addTab(self.simulator, "3D Simulator and environment")
         self.tabs.addTab(self.telemetry, "Telemetria y analisis")
-        self.tabs.addTab(self.cfd, "Laboratorio CFD del cohete")
-        self.tabs.addTab(self.wind_tunnel, "Túnel de viento 2D")
+        self.tabs.addTab(self.cfd, "Laboratorio CFD rocket")
+        self.tabs.addTab(self.wind_tunnel, "2D Wind Tunnel")
         self.tabs.currentChanged.connect(self._tab_changed)
         self.setCentralWidget(self.tabs)
         self.simulator.launch_requested.connect(self._launch)
@@ -176,7 +176,7 @@ class MainWindow(QMainWindow):
             self.simulator.comparison_panel.set_pair(self._variant_pair)
         except (OSError, OpenRocketImportError, VariantPairError) as exc:
             self.simulator.status.setText(
-                f"La pareja inicial con/sin canards no está disponible: {exc}"
+                f"The initial couple with / without canards is not available: {exc}"
             )
         try:
             initial_scenario = self._load_active_scenario()
@@ -191,7 +191,7 @@ class MainWindow(QMainWindow):
                 self.simulator.set_motor_performance(None, str(exc))
             self.cfd.set_scenario(initial_scenario)
         except ConfigValidationError as exc:
-            self.cfd.status.setText(f"No se pudo cargar el escenario inicial: {exc}")
+            self.cfd.status.setText(f"The initial scenario could not be loaded: {exc}")
         self.cfd.set_docker_status(docker_status())
         self._tab_changed(self.tabs.currentIndex())
 
@@ -226,13 +226,13 @@ class MainWindow(QMainWindow):
         super().closeEvent(event)
 
     def _select_motor(self, motor_id: str) -> None:
-        """Apply the selected catalogue motor to the next 6-DoF and CFD case."""
+        """Apply the selected catalogue engine to the next 6-DoF and CFD case."""
         previous_motor_id = self._selected_motor_id
         if motor_id.startswith("openrocket:") and (
             self._rocket_mode != "openrocket" or self._openrocket_motor is None
         ):
             self.simulator.select_motor(previous_motor_id)
-            self.simulator.status.setText("Carga y confirma una curva .eng compatible antes de seleccionar el motor OpenRocket.")
+            self.simulator.status.setText("Load and confirm a compatible .eng curve before selecting the OpenRocket engine.")
             return
         self._selected_motor_id = motor_id
         try:
@@ -242,12 +242,12 @@ class MainWindow(QMainWindow):
         except (ConfigValidationError, OpenRocketImportError) as exc:
             self._selected_motor_id = previous_motor_id
             self.simulator.select_motor(previous_motor_id)
-            self.simulator.status.setText(f"No se pudo seleccionar el motor: {exc}")
+            self.simulator.status.setText(f"The engine could not be selected: {exc}")
             return
         label = self.simulator.motor_selector.currentText()
         if motor_id.startswith("openrocket:") and self._openrocket_motor is not None:
             self.simulator.set_rasp_motor_performance(self._openrocket_motor)
-            cea_note = " Curva RASP enlazada; permanece como análisis preliminar."
+            cea_note = " Curva RASP linked; remains as a preliminary analysis."
         else:
             try:
                 report = rocketcea_motor_report(scenario, motor_id)
@@ -255,9 +255,9 @@ class MainWindow(QMainWindow):
                 cea_note = f" RocketCEA ideal: Isp {report.ideal_isp_s:.1f} s."
             except (RuntimeError, ValueError) as exc:
                 self.simulator.set_motor_performance(None, str(exc))
-                cea_note = " RocketCEA no disponible."
+                cea_note = " Rocket CEA not available."
         self._invalidate_vehicle_result()
-        self.simulator.status.setText(f"Motor seleccionado: {label}.{cea_note}")
+        self.simulator.status.setText(f"Selected engine: {label}.{cea_note}")
 
     def _load_active_scenario(self) -> object:
         scenario = load_scenario(self._active_vehicle_path, self._active_environment_path)
@@ -266,7 +266,7 @@ class MainWindow(QMainWindow):
             scenario.vehicle["propulsion"]["selected_motor_id"] = self._selected_motor_id
         if self._rocket_mode == "openrocket":
             if self._openrocket_project is None:
-                raise OpenRocketImportError("Selecciona y confirma primero un proyecto OpenRocket")
+                raise OpenRocketImportError("Select and confirm an OpenRocket project first")
             selected_motor_id = self._selected_motor_id or str(
                 scenario.vehicle["propulsion"].get("selected_motor_id", "")
             )
@@ -279,7 +279,7 @@ class MainWindow(QMainWindow):
             if self._environment_source == "openrocket":
                 profile = self._openrocket_project.simulation
                 if profile is None:
-                    raise OpenRocketImportError("El proyecto no contiene condiciones de simulación de referencia")
+                    raise OpenRocketImportError("The project does not contain reference simulation conditions")
                 wind = (
                     -profile.wind_speed_mps * math.sin(profile.wind_direction_rad),
                     -profile.wind_speed_mps * math.cos(profile.wind_direction_rad),
@@ -363,22 +363,22 @@ class MainWindow(QMainWindow):
         model_summary = project.model.summary()
         if motor is not None:
             model_summary = model_summary.replace(
-                "requiere curva .eng para utilizarse.",
+                "requires an .eng curve before it can be used.",
                 f"curva .eng validada y activa ({motor.designation}).",
             )
         self.simulator.set_rocket_model(model_summary)
         if motor is not None:
             self.simulator.set_rasp_motor_performance(motor)
         self.simulator.status.setText(
-            "Proyecto OpenRocket confirmado. Se usa el núcleo 6-DoF corregido; "
-            "el clima actual del mapa continúa como entorno predeterminado."
+            "OpenRocket Project confirmed. The 6-DoF core is used corrected; "
+            "the current climate of the map continues as a predetermined environment."
         )
 
     def _select_variant_openrocket(self, variant: VariantKey, path: str) -> None:
         """Replace one ORK in the pair only after the complete pair validates."""
         if self._variant_pair is None:
             self.simulator.status.setText(
-                "No existe todavía una pareja base válida para sustituir un archivo."
+                "There is not yet a valid base couple to replace a file."
             )
             return
         with_path = (
@@ -419,8 +419,8 @@ class MainWindow(QMainWindow):
         )
         self._invalidate_vehicle_result()
         self.simulator.status.setText(
-            "Pareja con/sin canards confirmada. El clima actual y el motor "
-            "seleccionado se aplicarán por igual a ambos vuelos."
+            "Couples with / without canards confirmed. Current climate and engine "
+            "selected will apply equally to both flights."
         )
 
     def _show_variant_report(self) -> None:
@@ -440,9 +440,9 @@ class MainWindow(QMainWindow):
             self._detail_variant = "without_canards"
         self._invalidate_vehicle_result()
         descriptions = {
-            "with_canards": "Se simulará únicamente el cohete con canards.",
-            "without_canards": "Se simulará el cohete físicamente sin canards ni corrección.",
-            "compare": "Se ejecutarán ambos vuelos con idéntico clima y motor.",
+            "with_canards": "The rocket shall be simulated only with canards.",
+            "without_canards": "The rocket will be physically simulated without canards or correction.",
+            "compare": "Both flights will be run with the same climate and engine.",
         }
         self.simulator.status.setText(descriptions[mode])
 
@@ -468,12 +468,12 @@ class MainWindow(QMainWindow):
         self.simulator.set_environment_source("current")
         self.simulator.select_motor(self._selected_motor_id)
         self.simulator.set_rocket_model(None)
-        self.simulator.status.setText("Modelo Sultana del Norte restaurado; se conservan el sitio, el clima y el motor KNSB seleccionado.")
+        self.simulator.status.setText("Northern Sultana model restored; site, climate and engine are preserved KNSB selected.")
 
     def _select_rocket_mode(self, mode: str) -> None:
         if mode == "openrocket" and self._openrocket_project is None:
             self.simulator.set_rocket_mode("normal")
-            self.simulator.status.setText("Importa y confirma primero un archivo .ork para activar el modo OpenRocket.")
+            self.simulator.status.setText("It first imports and confirms a .ork file to activate OpenRocket mode.")
             return
         if mode == "normal" and self._selected_motor_id.startswith("openrocket:"):
             self._selected_motor_id = "knsb_20cm"
@@ -490,7 +490,7 @@ class MainWindow(QMainWindow):
         self.cfd.set_scenario(scenario)
         self._invalidate_vehicle_result()
         self.simulator.status.setText(
-            "Modo OpenRocket activo con el clima actual del mapa."
+            "OpenRocket mode active with current climate of the map."
             if mode == "openrocket"
             else "Modo normal Sultana del Norte activo."
         )
@@ -500,13 +500,13 @@ class MainWindow(QMainWindow):
             self._openrocket_project is None or self._openrocket_project.simulation is None
         ):
             self.simulator.set_environment_source("current")
-            self.simulator.status.setText("El proyecto no contiene un entorno OpenRocket de referencia.")
+            self.simulator.status.setText("The project does not contain a reference OpenRocket environment.")
             return
         self._environment_source = source
         try:
             scenario = self._load_active_scenario()
         except (ConfigValidationError, OpenRocketImportError) as exc:
-            self.simulator.status.setText(f"No se pudo cambiar el entorno: {exc}")
+            self.simulator.status.setText(f"The environment could not be changed: {exc}")
             return
         self.cfd.set_scenario(scenario)
         self._invalidate_vehicle_result()
@@ -514,13 +514,13 @@ class MainWindow(QMainWindow):
             profile = self._openrocket_project.simulation
             self.simulator.weather_context.setText(
                 f"Condiciones OpenRocket: sitio ({profile.launch_latitude_deg:.5f}, {profile.launch_longitude_deg:.5f}), "
-                f"viento {profile.wind_speed_mps:.1f} m/s, riel {profile.rail_length_m:.2f} m."
+                f"wind {profile.wind_speed_mps:.1f} m/s, riel {profile.rail_length_m:.2f} m."
             )
             answer = QMessageBox.question(
                 self,
-                "Recentrar mapa",
-                "¿Deseas recentrar el mapa 3D en el sitio guardado por OpenRocket? "
-                "La selección de clima actual se conservará para cuando regreses a ese entorno.",
+                "Recentre map",
+                "Do you want to recenter the 3D map on the site saved by OpenRocket? "
+                "The current climate selection will be maintained for when you return to that environment.",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No,
             )
@@ -541,9 +541,9 @@ class MainWindow(QMainWindow):
             description = None
             if self._weather_context:
                 when = self._weather_context["requested_when"]
-                description = f"Clima aplicado: {self._weather_context['source']} · {self._location_name} · {when:%Y-%m-%d %H:%M}"
+                description = f"Climate applied: {self._weather_context['source']} · {self._location_name} · {when:%Y-%m-%d %H:%M}"
             self.simulator.set_weather_ready(self._weather_profile is not None, description)
-            self.simulator.status.setText("Entorno restaurado al clima actual del mapa.")
+            self.simulator.status.setText("Environment restored to the current climate of the map.")
 
     def _invalidate_vehicle_result(self) -> None:
         self._result = None
@@ -567,7 +567,7 @@ class MainWindow(QMainWindow):
 
     def _load_environment(self, name: str, latitude: float, longitude: float, when: object) -> None:
         self._pending_weather_request = (name, latitude, longitude, when)
-        self.simulator.set_busy(True, "Cargando relieve y clima horario para el punto seleccionado...")
+        self.simulator.set_busy(True, "Loading relief and weather time for the selected point...")
         self._environment_thread = QThread(self)
         self._environment_worker = EnvironmentWorker()
         self._environment_worker.moveToThread(self._environment_thread)
@@ -603,11 +603,11 @@ class MainWindow(QMainWindow):
             "longitude_deg": longitude,
             "requested_when": selected_when,
         }
-        self.simulator.set_weather_ready(True, f"Clima aplicado: {weather.source} · {location.name} · {when:%Y-%m-%d %H:%M}")
+        self.simulator.set_weather_ready(True, f"Climate applied: {weather.source} · {location.name} · {when:%Y-%m-%d %H:%M}")
         try:
             self.cfd.apply_weather_profile(weather)
         except Exception as exc:  # The optional CFD preview must never block the 6-DoF launch.
-            self.cfd.status.setText(f"No se pudo sincronizar el clima con la vista CFD: {exc}")
+            self.cfd.status.setText(f"The weather could not be synchronized with the view CFD: {exc}")
 
     def _environment_failed(self, message: str) -> None:
         if not self._pending_weather_request or not self._selection_matches(*self._pending_weather_request[1:]):
@@ -635,12 +635,12 @@ class MainWindow(QMainWindow):
             "longitude_deg": current_longitude,
             "requested_when": selected_when,
         }
-        self.simulator.set_weather_ready(True, f"Clima aplicado: perfil local · {name} · {when:%Y-%m-%d %H:%M}")
+        self.simulator.set_weather_ready(True, f"Climate applied: local profile · {name} · {when:%Y-%m-%d %H:%M}")
         try:
             self.cfd.apply_weather_profile(fallback)
         except Exception as exc:  # The optional CFD preview must never block the 6-DoF launch.
-            self.cfd.status.setText(f"No se pudo sincronizar el clima con la vista CFD: {exc}")
-        self.simulator.status.setText(f"Open-Meteo falló: {message}. Monte Carlo usa perfil local; carga mapa y clima para usar Open-Meteo.")
+            self.cfd.status.setText(f"The weather could not be synchronized with the view CFD: {exc}")
+        self.simulator.status.setText(f"Open-Meteo failed: {message}Monte Carlo uses local profile; load map and climate to use Open-Meteo.")
 
     def _selection_matches(self, latitude: float, longitude: float, when: object) -> bool:
         current_lat, current_lon, current_when = self.simulator.current_selection()
@@ -689,7 +689,7 @@ class MainWindow(QMainWindow):
         # Moving the map is only a camera/terrain action.  It must not silently
         # overwrite the selected launch site or invalidate its loaded weather.
         # A deliberate map click still goes through location_selected.
-        self.simulator.status.setText("Mapa 3D actualizado. El sitio de lanzamiento y el clima cargado se conservan.")
+        self.simulator.status.setText("Updated 3D map. The launch site and the loaded climate are preserved.")
         if self._run_bundle:
             self.simulator.viewport.show_bundle(
                 self._run_bundle, self._detail_variant
@@ -701,7 +701,7 @@ class MainWindow(QMainWindow):
 
     def _map_reference_failed(self, message: str) -> None:
         self._map_refreshing = False
-        self.simulator.status.setText(f"No se pudo actualizar la textura/elevacion del mapa: {message}")
+        self.simulator.status.setText(f"The texture / elevation of the map could not be updated: {message}")
         if self._map_pending is not None:
             self._map_timer.start()
 
@@ -712,7 +712,7 @@ class MainWindow(QMainWindow):
             )
         ):
             self.simulator.mark_weather_stale()
-            self.simulator.status.setText("Carga mapa y clima para el punto, fecha y hora seleccionados antes de lanzar.")
+            self.simulator.status.setText("Load map and climate for the selected point, date and time before launching.")
             return
         try:
             selection = self.simulator.variant_selection()
@@ -746,7 +746,7 @@ class MainWindow(QMainWindow):
             else:
                 if self._variant_pair is None:
                     raise VariantPairError(
-                        "Carga y confirma la pareja OpenRocket con y sin canards"
+                        "Load and confirm the OpenRocket couple with and without canards"
                     )
                 base = load_scenario(
                     self._active_vehicle_path, self._active_environment_path
@@ -864,7 +864,7 @@ class MainWindow(QMainWindow):
         self.simulator.set_nominal_result_available(False)
         self.simulator.clear_monte_carlo_summary()
         self.simulator.map.clear_dispersion()
-        self.simulator.set_busy(True, "Calculando trayectoria nominal con las condiciones seleccionadas...")
+        self.simulator.set_busy(True, "Calculating nominal trajectory with the selected conditions...")
         self._thread = QThread(self)
         self._worker = VariantSimulationWorker()
         self._worker.moveToThread(self._thread)
@@ -881,22 +881,22 @@ class MainWindow(QMainWindow):
 
     def _run_monte_carlo(self, runs: int) -> None:
         if not self._result or not hasattr(self, "_scenario"):
-            QMessageBox.information(self, "Sin trayectoria nominal", "Lanza primero la trayectoria nominal para recalcular su dispersión.")
+            QMessageBox.information(self, "No nominal trajectory", "First, it launches the nominal path to recalculate its dispersion.")
             return
         try:
             scenario = self._scenario
             launch_site = self._launch_site
         except (ConfigValidationError, RuntimeError) as exc:
-            QMessageBox.critical(self, "Configuración inválida", str(exc))
+            QMessageBox.critical(self, "Invalid configuration", str(exc))
             return
         wind_sigma = self.simulator.wind_uncertainty_mps()
         weather_profile = self._active_run_weather_profile
         if weather_profile is None:
-            QMessageBox.information(self, "Entorno no disponible", "Lanza primero una trayectoria nominal con un entorno válido.")
+            QMessageBox.information(self, "Environment not available", "First, it launches a nominal path with a valid environment.")
             return
-        self.simulator.set_busy(True, f"Calculando dispersión: 0/{runs} corridas")
+        self.simulator.set_busy(True, f"Calculating dispersion: 0 /{runs} corridas")
         if weather_profile.source == "local_profile":
-            self.simulator.status.setText("Monte Carlo usa perfil local; carga mapa y clima para usar Open-Meteo.")
+            self.simulator.status.setText("Monte Carlo uses local profile; loading map and climate to use Open-Meteo.")
         self._monte_carlo_thread = QThread(self)
         paired = bool(
             self._run_bundle
@@ -910,7 +910,7 @@ class MainWindow(QMainWindow):
         self._monte_carlo_worker.moveToThread(self._monte_carlo_thread)
         if paired:
             self.simulator.status.setText(
-                f"Calculando dispersión pareada: 0/{runs} pares"
+                f"Calculating mixed dispersion: 0 /{runs} pares"
             )
             self._monte_carlo_thread.started.connect(
                 lambda: self._monte_carlo_worker.run(
@@ -946,13 +946,13 @@ class MainWindow(QMainWindow):
             else "corridas"
         )
         self.simulator.status.setText(
-            f"Calculando dispersión: {completed}/{total} {unit}"
+            f"Calculating dispersion: {completed}/{total} {unit}"
         )
 
     def _monte_carlo_completed(self, summary: object) -> None:
         self._monte_carlo_summary = summary
         self.simulator.set_monte_carlo_summary(summary)
-        label_status = "análisis preliminar" if not self._scenario.calibration_complete else "modelo calibrado"
+        label_status = "preliminary analysis" if not self._scenario.calibration_complete else "calibrated model"
         low, high = summary.apogee_p95_m
         major, minor, heading = summary.landing_semi_axes_95_m
         wind = self._active_run_weather_profile.mean_wind_enu_mps
@@ -960,15 +960,15 @@ class MainWindow(QMainWindow):
         descent_low, descent_high = summary.descent_time_p95_s
         warning = ""
         if max(major, minor) > self.simulator.wide_dispersion_limit_m():
-            warning = " Zona de caída amplia: no usar como predicción operativa sin medir mejor el viento y validar el modelo."
+            warning = " Wide fall zone: do not use as an operational prediction without better measuring the wind and validating the model."
         self.simulator.map.set_dispersion(
             self._launch_site[0], self._launch_site[1], summary.landing_center_enu_m, summary.landing_semi_axes_95_m,
-            f"Dispersión 95% · {label_status}\n{summary.runs} corridas · apogeo {low:.0f}–{high:.0f} m\n"
-            f"Semiejes {major:.0f} × {minor:.0f} m; extensión total {2 * major:.0f} × {2 * minor:.0f} m · {heading:.0f}°\n"
-            f"Viento base ENU ({wind[0]:.1f}, {wind[1]:.1f}, {wind[2]:.1f}) m/s · σ={wind_sigma:.2f} m/s · descenso {descent_low:.0f}–{descent_high:.0f} s\n"
-            f"Causa principal: {summary.primary_dispersion_cause}. El área sombreada contiene aproximadamente 95% de las corridas simuladas.{warning}",
+            f"95% Dispersion · {label_status}\n{summary.runs} corridas · apogeo {low:.0f}–{high:.0f} m\n"
+            f"Semiejes {major:.0f} × {minor:.0f} m; total extension {2 * major:.0f} × {2 * minor:.0f} m · {heading:.0f}°\n"
+            f"Base wind ENU ({wind[0]:.1f}, {wind[1]:.1f}, {wind[2]:.1f}) m/s · σ={wind_sigma:.2f} m / s · decrease {descent_low:.0f}–{descent_high:.0f} s\n"
+            f"Causa principal: {summary.primary_dispersion_cause}The shaded area contains approximately 95% of the simulated creams.{warning}",
         )
-        self.simulator.set_busy(False, f"Dispersión terminada: trayectoria nominal y zona probable actualizadas.{warning}")
+        self.simulator.set_busy(False, f"Dispersion completed: nominal path and probable area updated.{warning}")
 
     def _paired_monte_carlo_completed(self, summary: object) -> None:
         self._paired_monte_carlo = summary
@@ -977,8 +977,8 @@ class MainWindow(QMainWindow):
         wind = self._active_run_weather_profile.mean_wind_enu_mps
         warnings: list[str] = []
         for key, label in (
-            ("with_canards", "Con canards"),
-            ("without_canards", "Sin canards"),
+            ("with_canards", "With canards"),
+            ("without_canards", "Without canards"),
         ):
             item = getattr(summary, key)
             low, high = item.apogee_p95_m
@@ -992,28 +992,28 @@ class MainWindow(QMainWindow):
                 self._launch_site[1],
                 item.landing_center_enu_m,
                 item.landing_semi_axes_95_m,
-                f"{label} · dispersión 95% pareada\n"
-                f"{summary.valid_pairs}/{summary.requested_pairs} pares válidos · "
+                f"{label} · 95% unmixed dispersion\n"
+                f"{summary.valid_pairs}/{summary.requested_pairs} valid pairs · "
                 f"apogeo {low:.0f}–{high:.0f} m\n"
                 f"Semiejes {major:.0f} × {minor:.0f} m · {heading:.0f}° · "
-                f"descenso {descent_low:.0f}–{descent_high:.0f} s\n"
-                f"Viento base ENU ({wind[0]:.1f}, {wind[1]:.1f}, {wind[2]:.1f}) m/s · "
-                "cada par recibió exactamente la misma perturbación.",
+                f"decrease {descent_low:.0f}–{descent_high:.0f} s\n"
+                f"Base wind ENU ({wind[0]:.1f}, {wind[1]:.1f}, {wind[2]:.1f}) m/s · "
+                "each pair received exactly the same disturbance.",
             )
         warning = (
-            " Zona de caída amplia en: " + ", ".join(warnings) + "."
+            " Wide fall zone in: " + ", ".join(warnings) + "."
             if warnings
             else ""
         )
         self.simulator.set_busy(
             False,
-            "Dispersión pareada terminada; ambas zonas se muestran sobre el mapa."
+            "Parched dispersion completed; both areas are shown on the map."
             + warning,
         )
 
     def _monte_carlo_failed(self, message: str) -> None:
-        self.simulator.set_busy(False, f"La trayectoria nominal se conserva. No se pudo calcular dispersión: {message}")
-        QMessageBox.warning(self, "Error de dispersión", f"La trayectoria nominal sigue disponible.\n\n{message}")
+        self.simulator.set_busy(False, f"The nominal path is retained. Dispersion could not be calculated: {message}")
+        QMessageBox.warning(self, "Dispersion error", f"The nominal path remains available.\n\n{message}")
 
     @staticmethod
     def _map_path_for_result(result: object) -> tuple[list[list[float]], list[float] | None]:
@@ -1037,7 +1037,7 @@ class MainWindow(QMainWindow):
             if bundle.result_for(key) is not None
         ]
         if not available:
-            self._failed("La simulación terminó sin resultados")
+            self._failed("The simulation ended without results")
             return
         detail = (
             getattr(self, "_detail_variant", "with_canards")
@@ -1053,8 +1053,8 @@ class MainWindow(QMainWindow):
         )
         if hasattr(self.simulator.map, "set_variant_flight"):
             labels = {
-                "with_canards": "Con canards",
-                "without_canards": "Sin canards",
+                "with_canards": "With canards",
+                "without_canards": "Without canards",
             }
             for key in available:
                 result = bundle.result_for(key)
@@ -1075,9 +1075,9 @@ class MainWindow(QMainWindow):
         else:
             self.simulator.set_busy(
                 False,
-                "Predicción habilitada"
+                "Proof enabled"
                 if detail_result.flight_prediction_allowed
-                else "Trayectoria nominal lista: análisis preliminar por calibraciones pendientes.",
+                else "Nominal track list: preliminary analysis by outstanding calibration.",
             )
 
     def _select_detail_variant(self, key: str) -> None:
@@ -1180,7 +1180,7 @@ class MainWindow(QMainWindow):
             # threading.Event is safe to set from the GUI thread; it is checked
             # between OpenFOAM log lines by the worker.
             self._cfd_worker.cancel()
-            self.cfd.status.setText("Solicitando cancelación del caso CFD…")
+            self.cfd.status.setText("Requesting case cancellation CFD…")
 
     def _cfd_progress(self, line: str) -> None:
         if line:
@@ -1205,11 +1205,11 @@ class MainWindow(QMainWindow):
         backend = getattr(result, "backend", "OpenFOAM")
         note = getattr(result, "note", "")
         if "EOF" in note or "cloudfront" in note.lower():
-            note = "Docker Hub interrumpió la descarga de OpenFOAM; se usó el modelo local preliminar."
+            note = "Docker Hub interrupted the download of OpenFOAM; the preliminary local model was used."
         suffix = "" if not note else f" · {note[:180]}"
         failures = f" · {len(self._cfd_failures)} fallido(s)" if self._cfd_failures else ""
         self.cfd.set_completed_snapshot_results(tuple(self._cfd_results))
-        self.cfd.set_run_finished(result, f"Cola CFD terminada: {len(self._cfd_results)} válido(s){failures}. Último caso ({backend}): {result.case_dir}{suffix}")
+        self.cfd.set_run_finished(result, f"Cola CFD terminada: {len(self._cfd_results)} valid (s){failures}. Last case ({backend}): {result.case_dir}{suffix}")
 
     def _cfd_failed(self, message: str) -> None:
         if getattr(self, "_cfd_cancelled", False):
@@ -1217,17 +1217,17 @@ class MainWindow(QMainWindow):
             return
         self._cfd_failures.append(message)
         if self._cfd_queue:
-            self.cfd.status.setText(f"Caso CFD falló; continúa el siguiente ({len(self._cfd_results) + len(self._cfd_failures) + 1}/{self._cfd_queue_total}).")
+            self.cfd.status.setText(f"Caso CFD failed; the next one continues ({len(self._cfd_results) + len(self._cfd_failures) + 1}/{self._cfd_queue_total}).")
             self._start_next_cfd()
             return
         if self._cfd_results:
             result = self._cfd_results[-1]
             self.cfd.set_completed_snapshot_results(tuple(self._cfd_results))
-            self.cfd.set_run_finished(result, f"Cola CFD finalizada: {len(self._cfd_results)} válido(s), {len(self._cfd_failures)} fallido(s).")
+            self.cfd.set_run_finished(result, f"Cola CFD finalizada: {len(self._cfd_results)} valid, {len(self._cfd_failures)} fallido(s).")
         else:
             self.cfd.set_run_finished(
                 None,
-                f"Cola CFD finalizada: 0 válido(s), {len(self._cfd_failures)} fallido(s). Último error: {message}",
+                f"Cola CFD finished: 0 valid (s), {len(self._cfd_failures)} Failed. {message}",
             )
 
     def _save_cfd_scenario(self, name: str, vehicle: object, environment: object, tables: object) -> None:
@@ -1236,7 +1236,7 @@ class MainWindow(QMainWindow):
                 self._root, name, vehicle, environment, tables["thrust"], tables["mass"], tables["aero"],
             )
         except (OSError, ValueError, ConfigValidationError) as exc:
-            self.cfd.status.setText(f"No se pudo guardar el escenario: {exc}")
+            self.cfd.status.setText(f"The stage could not be saved: {exc}")
             return
         self._active_vehicle_path, self._active_environment_path = scenario.vehicle_path, scenario.environment_path
         self._scenario = scenario
@@ -1245,7 +1245,7 @@ class MainWindow(QMainWindow):
 
     def _failed(self, message: str) -> None:
         self.simulator.set_busy(False)
-        QMessageBox.critical(self, "Error de simulacion", message)
+        QMessageBox.critical(self, "Simulation error", message)
 
     def _select_sample(self, index: int) -> None:
         if self._result and 0 <= index < len(self._result.samples):
@@ -1400,7 +1400,7 @@ class MainWindow(QMainWindow):
         try:
             self.telemetry.set_comparison(compare_result_to_telemetry(self._result, telemetry_path))
         except (OSError, ValueError, KeyError) as exc:
-            QMessageBox.warning(self, "No se pudo comparar la telemetría", str(exc))
+            QMessageBox.warning(self, "Telemetry could not be compared", str(exc))
 
 
 def main() -> int:

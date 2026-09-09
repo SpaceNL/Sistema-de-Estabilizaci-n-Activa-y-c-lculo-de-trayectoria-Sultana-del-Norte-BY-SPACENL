@@ -1,22 +1,23 @@
-# Avisos de componentes de terceros
+<p align="right"><a href="THIRD_PARTY_NOTICES.es.md"><img alt="Ver en español" src="https://img.shields.io/badge/Ver_en-Espa%C3%B1ol-f57c00?style=for-the-badge"></a></p>
 
-Sultana del Norte incorpora o distribuye junto con su código componentes desarrollados por terceros. Sus licencias se conservan y prevalecen sobre cualquier indicación general del repositorio para esos componentes.
+# Third-party notices
 
-## Kutta — túnel de viento 2D
+Sultana del Norte incorporates or distributes components developed by third parties. Their licenses are preserved and take precedence over any general repository statement for those components.
 
-- Autor: Cesar Gimenes
-- Proyecto original: [github.com/crgimenes/kutta](https://github.com/crgimenes/kutta)
-- Licencia: MIT
-- Ubicación en este repositorio: `04-app-sultana/kutta/`
-- Texto de licencia: `LICENSES/Kutta-MIT.txt`
+## Kutta — 2D wind tunnel
 
-El módulo se integra para visualización cualitativa de flujo. No sustituye un análisis CFD validado ni resultados de túnel de viento físico.
+- Author: Cesar Gimenes
+- Original project: [github.com/crgimenes/kutta](https://github.com/crgimenes/kutta)
+- License: MIT
+- Location in this repository: `04-app-sultana/kutta/`
+- License text: `LICENSES/Kutta-MIT.txt`
 
-## Dependencias administradas por gestores de paquetes
+This module is integrated for qualitative flow visualization. It does not replace validated CFD analysis or physical wind-tunnel results.
 
-Las dependencias Python, Go, C++ y Arduino se declaran en sus respectivos archivos de proyecto. Cada paquete conserva la licencia otorgada por su autor. El hecho de aparecer como dependencia no implica autoría de Space NL.
+## Package-managed dependencies
 
-## Código propio
+Python, Go, C++, and Arduino dependencies are declared in their corresponding project files. Each package retains the license granted by its author. Being listed as a dependency does not imply authorship by Space NL.
 
-Mientras no exista un archivo `LICENSE` en la raíz, no se concede automáticamente permiso para copiar, modificar o redistribuir el código propio de Sultana del Norte. Esto no limita los derechos concedidos por las licencias de terceros anteriores.
+## Original code
 
+Until a `LICENSE` file exists at the repository root, no permission is automatically granted to copy, modify, or redistribute Sultana del Norte's original code. This does not limit rights granted by the third-party licenses listed above.

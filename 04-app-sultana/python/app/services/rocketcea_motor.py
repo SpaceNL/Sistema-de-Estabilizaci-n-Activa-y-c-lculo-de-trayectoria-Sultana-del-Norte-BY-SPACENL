@@ -1,8 +1,4 @@
-"""Traceable preliminary RocketCEA reporting for the declared KNSB motor.
-
-This module is deliberately limited to equilibrium chamber/nozzle performance.
-It does not create a flight thrust curve: grain port, throat diameter, nozzle
-geometry and a static firing are still required for that calibration.
+"""Traceable preliminary RocketCEA reporting for the declared KNSB This model is deliberately limited to balance chamber / nozzle performance. It does not create a flight thrust curve: grain port, throw diameter, nozzle geometry and a static signing are still required for that calibration.
 """
 from __future__ import annotations
 
@@ -62,7 +58,7 @@ h,cal=-197000 t(k)=298.15 rho=5.24
 
 
 def rocketcea_motor_report(scenario: object, motor_id: str | None = None) -> RocketCeaReport:
-    """Evaluate one catalogue motor using the declared preliminary CEA inputs."""
+    """Evaluate one catalogue engine using the declared preliminary CEA inputs."""
     motor = _catalogue_motor(scenario, motor_id)
     model = scenario.vehicle["propulsion"].get("rocketcea", {})
     chamber_pressure_pa = float(model.get("chamber_pressure_pa", 500.0 * PSI_TO_PA))
@@ -72,10 +68,10 @@ def rocketcea_motor_report(scenario: object, motor_id: str | None = None) -> Roc
     try:
         from rocketcea.cea_obj import CEA_Obj, add_new_propellant
     except (ImportError, OSError) as exc:  # Frozen installs may omit propulsion data files.
-        raise RuntimeError("RocketCEA no está instalado; instala el extra de propulsión.") from exc
+        raise RuntimeError("RocketCEA is not installed; install the propulsion extra.") from exc
 
     # A unique card name prevents a selector change from reusing another
-    # motor's catalyst fraction in RocketCEA's process-global card registry.
+    # engine's catalytic fraction in Rocket's process-global card registration.
     name = f"SULTANA_{motor['id']}_{int(round(catalyst_mass_g * 1_000))}mg"
     add_new_propellant(name, card)
     cea = CEA_Obj(propName=name)
@@ -89,5 +85,5 @@ def rocketcea_motor_report(scenario: object, motor_id: str | None = None) -> Roc
         sorbitol_mass_fraction=fractions[0], kno3_mass_fraction=fractions[1], fe2o3_mass_fraction=fractions[2],
         ideal_isp_s=ideal_isp, cstar_m_s=cstar_m_s, chamber_temperature_k=temperature_k,
         sea_level_cf=float(sea_level_cf),
-        status="CEA de equilibrio preliminar; no sustituye curva de empuje medida ni diseño estructural.",
+        status="Preliminary equilibrium CEA; it does not replace a measured thrust curve or structural design.",
     )

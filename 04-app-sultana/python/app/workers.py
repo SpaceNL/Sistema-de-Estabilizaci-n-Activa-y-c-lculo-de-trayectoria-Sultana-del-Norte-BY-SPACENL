@@ -84,7 +84,7 @@ class CfdWorker(QObject):
     def run(self) -> None:
         try:
             if self._root is None or self._request is None:
-                raise RuntimeError("No se configuró el caso CFD")
+                raise RuntimeError("No case set up CFD")
             case_dir = prepare_case(self._root, self._request)
             self.completed.emit(run_case(case_dir, self._request, self.progress.emit, self._cancel))
         except Exception as exc:
@@ -122,7 +122,7 @@ class EnvironmentWorker(QObject):
         if isinstance(weather, Exception):
             raise weather
         location = GeocodedLocation(
-            name=name.strip() or f"Punto seleccionado: {latitude:.5f}, {longitude:.5f}",
+            name=name.strip() or f"Selected point: {latitude:.5f}, {longitude:.5f}",
             latitude_deg=latitude,
             longitude_deg=longitude,
             elevation_m=float(elevation),

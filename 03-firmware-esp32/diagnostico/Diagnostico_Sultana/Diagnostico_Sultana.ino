@@ -1,11 +1,11 @@
 /*
-  DIAGNOSTICO COMPLETO SULTANA DEL NORTE - ESP32-S3
-  Abrir directamente con Arduino IDE.
+  SULTANA DEL NORTE COMPLETE DIAGNOSTICS - ESP32-S3
+  Open directly with Arduino IDE.
 
-  Placa: ESP32S3 Dev Module
-  Monitor serie: 115200 baud, "Nueva linea"
+  Board: ESP32S3 Dev Module
+  Serial monitor: 115200 baud, "Newline"
 
-  IMPORTANTE: la primera prueba de servos se realiza SIN varillajes/canards.
+  IMPORTANT: perform the first servo test WITHOUT linkages or canards.
 */
 
 #include <Wire.h>
@@ -18,7 +18,7 @@
 #include <TinyGPS++.h>
 #include "../../CanardLimits.h"
 
-// ----------------------- PINES DEL ESQUEMA -----------------------
+// ----------------------- SCHEMATIC PINS --------------------------
 const int PIN_BNO_RST = 4;
 const int PIN_BNO_INT = 5;
 const int PIN_SD_CS = 6;
@@ -42,7 +42,7 @@ const int SERVO_MAX_US = 2100;
 int servoCentroUs[4] = {1500, 1500, 1500, 1500};
 int servoDireccion[4] = {+1, +1, +1, +1};
 const float US_POR_GRADO = 1000.0f / 120.0f;
-const float PRESION_NIVEL_MAR_HPA = 1013.25f;  // Ajustar con estacion local.
+const float PRESION_NIVEL_MAR_HPA = 1013.25f;  // Adjust using the local station.
 
 const byte RADIO_DIRECCION[6] = "SNL01";
 const byte RADIO_CANAL = 76;  // 2476 MHz
@@ -155,7 +155,7 @@ void desarmarServos() {
     }
   }
   servosArmados = false;
-  Serial.println("SERVOS DESARMADOS: sin señal PWM");
+  Serial.println("SERVOS DESARMADOS: no sign PWM");
 }
 
 void moverServo(int numero, float grados) {
@@ -177,11 +177,11 @@ void moverServo(int numero, float grados) {
 
 void centrarServos() {
   if (!servosArmados) {
-    Serial.println("Los servos no estan armados");
+    Serial.println("The servos are not armed.");
     return;
   }
   for (int i = 0; i < 4; i++) servos[i].writeMicroseconds(servoCentroUs[i]);
-  Serial.println("Cuatro servos centrados");
+  Serial.println("Four servos focused");
 }
 
 void probarSD() {
@@ -192,7 +192,7 @@ void probarSD() {
   digitalWrite(PIN_NRF_CSN, HIGH);
   File archivo = SD.open("/diagnostico.txt", FILE_APPEND);
   if (!archivo) {
-    Serial.println("SD: ERROR al abrir /diagnostico.txt");
+    Serial.println("SD: ERROR when opening / diagnostic.txt");
     return;
   }
   archivo.printf("tiempo=%lu presion=%.1f temperatura=%.2f\n",
@@ -278,7 +278,7 @@ void procesarComando(char *comando) {
   if (strcmp(comando, "I2C") == 0) {
     escanearI2C();
   } else if (strcmp(comando, "ESTADO") == 0) {
-    Serial.printf("BNO085=%s BMP390=%s SD=%s RADIO=%s GPS_DATOS=%lu GPS_FIX=%s LAT=%.7f LON=%.7f ALT_GPS=%.2fm P=%.1fPa ALT_BMP=%.2fm PPS=%lu SERVOS=%s\n",
+    Serial.printf("BNO085=%s BMP390=%s SD=%s RADIO=%s GPS_DATOS=%lu GPS_FIX=%s LAT=%.7f LON=%.7f ALT_GPS=%.2fm P=%.1fPa ALT_BMP=%.2fm PPS=%lu SERVOS=%s\\n",
                   bnoOK ? "OK" : "ERROR", bmpOK ? "OK" : "ERROR",
                   sdOK ? "OK" : "ERROR", radioOK ? "OK" : "ERROR",
                   (unsigned long)gps.charsProcessed(),
@@ -346,7 +346,7 @@ void imprimirDatos() {
       (1.0f - powf(presionPa / (PRESION_NIVEL_MAR_HPA * 100.0f), 0.19029495f));
   }
 
-  Serial.printf("DATOS t=%lu | Q=%.5f %.5f %.5f %.5f | G=%.3f %.3f %.3f rad/s | A=%.2f %.2f %.2f m/s2 | BMP: P=%.1f Pa ALT=%.2f m T=%.2f C | GPS=%s LAT=%.7f LON=%.7f ALT=%.2f m VEL=%.2f km/h SAT=%lu PPS=%lu\n",
+  Serial.printf("DATOS t=%lu | Q=%.5f %.5f %.5f %.5f | G=%.3f %.3f %.3f rad/s | A=%.2f %.2f %.2f m/s2 | BMP: P=%.1f Pa ALT=%.2f m T=%.2f C | GPS=%s LAT=%.7f LON=%.7f ALT=%.2f m VEL=%.2f km/h SAT=%lu PPS=%lu\\n",
                 (unsigned long)millis(), qw, qx, qy, qz, gx, gy, gz,
                 ax, ay, az, presionPa, altitudBmpM, temperaturaC,
                 gps.location.isValid() ? "FIX" : "SIN_FIX",
@@ -393,7 +393,7 @@ void setup() {
   if (radioOK) {
     radio.setChannel(RADIO_CANAL);
     radio.setDataRate(RF24_250KBPS);
-    radio.setPALevel(RF24_PA_LOW);  // Baja potencia para prueba de mesa
+    radio.setPALevel(RF24_PA_LOW);  // Low power for table testing
     radio.setCRCLength(RF24_CRC_16);
     radio.setRetries(3, 5);
     radio.setPayloadSize(sizeof(PaqueteNavegacion));

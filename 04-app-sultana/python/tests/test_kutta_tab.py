@@ -211,7 +211,7 @@ def test_finished_memory_recovery_schedules_restart() -> None:
     KuttaTab._process_finished(fake, 0, object())
     assert fake._restart_timer.started is True
     assert fake._memory_recovery_count == 1
-    assert "Reiniciando automáticamente" in fake.status.text
+    assert "Kutta released memory cleanly" in fake.status.text
 
 
 def test_repeated_memory_recoveries_do_not_become_one_shot() -> None:

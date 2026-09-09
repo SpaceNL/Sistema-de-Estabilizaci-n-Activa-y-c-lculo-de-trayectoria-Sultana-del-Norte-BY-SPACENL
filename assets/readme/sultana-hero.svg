@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="560" viewBox="0 0 1600 560" role="img" aria-labelledby="title description">
   <title id="title">Sultana del Norte</title>
-  <desc id="description">Sistema de estabilización y corrección activa de vuelo desarrollado por Space NL.</desc>
+  <desc id="description">Active flight stabilization and correction system developed by Space NL.</desc>
   <defs>
     <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#07090d"/>
@@ -60,17 +60,17 @@
     <rect x="0" y="34" width="98" height="7" rx="3.5" fill="#f57c00"/>
     <text x="0" y="139" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="92" font-weight="800" letter-spacing="3">SULTANA</text>
     <text x="4" y="210" fill="#c9ced5" font-family="Segoe UI, Arial, sans-serif" font-size="54" font-weight="300" letter-spacing="11">DEL NORTE</text>
-    <text x="4" y="265" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="400">Sistema de estabilización y corrección activa de vuelo</text>
-    <text x="4" y="303" fill="#aeb5bd" font-family="Segoe UI, Arial, sans-serif" font-size="20">Aviónica, control, telemetría, simulación y análisis en una sola plataforma.</text>
+    <text x="4" y="265" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="400">Active flight stabilization and correction system</text>
+    <text x="4" y="303" fill="#aeb5bd" font-family="Segoe UI, Arial, sans-serif" font-size="20">Avionics, control, telemetry, simulation, and analysis on one platform.</text>
 
     <g transform="translate(4 344)" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">
       <g><rect width="148" height="44" rx="22" fill="#f57c00"/><text x="74" y="28" text-anchor="middle" fill="#101318">ESP32-S3</text></g>
       <g transform="translate(164)"><rect width="160" height="44" rx="22" fill="#252b33" stroke="#555d67"/><text x="80" y="28" text-anchor="middle" fill="#ffffff">4 CANARDS</text></g>
-      <g transform="translate(340)"><rect width="176" height="44" rx="22" fill="#252b33" stroke="#555d67"/><text x="88" y="28" text-anchor="middle" fill="#ffffff">TELEMETRÍA</text></g>
-      <g transform="translate(532)"><rect width="205" height="44" rx="22" fill="#252b33" stroke="#555d67"/><text x="102.5" y="28" text-anchor="middle" fill="#ffffff">SIMULACIÓN 6-DOF</text></g>
+      <g transform="translate(340)"><rect width="176" height="44" rx="22" fill="#252b33" stroke="#555d67"/><text x="88" y="28" text-anchor="middle" fill="#ffffff">TELEMETRY</text></g>
+      <g transform="translate(532)"><rect width="205" height="44" rx="22" fill="#252b33" stroke="#555d67"/><text x="102.5" y="28" text-anchor="middle" fill="#ffffff">6-DOF SIMULATION</text></g>
     </g>
   </g>
 
   <path d="M 630 504 H 1512" stroke="#ffffff" stroke-opacity="0.14"/>
-  <text x="632" y="531" fill="#727b85" font-family="Segoe UI, Arial, sans-serif" font-size="17" letter-spacing="1">DISEÑO ABIERTO A AUDITORÍA · ACTUACIÓN BLOQUEADA POR DEFECTO</text>
+  <text x="632" y="531" fill="#727b85" font-family="Segoe UI, Arial, sans-serif" font-size="17" letter-spacing="1">OPEN TO AUDIT · ACTUATION LOCKED BY DEFAULT</text>
 </svg>

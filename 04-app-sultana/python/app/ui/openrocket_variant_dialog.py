@@ -29,19 +29,19 @@ class OpenRocketVariantDialog(QDialog):
         parent=None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Confirmar comparación con y sin canards")
+        self.setWindowTitle("Confirm comparison with and without canards")
         self.resize(1120, 600)
         layout = QVBoxLayout(self)
         intro = QLabel(
-            "Ambos vuelos usarán el mismo clima, sitio, riel y motor. Cada archivo "
-            "conserva su propia masa, CG, inercias y aerodinámica."
+            "Both flights will use the same climate, site, rail and engine. "
+            "it retains its own mass, CG, inertia and aerodynamic."
         )
         intro.setWordWrap(True)
         layout.addWidget(intro)
         self.file_summary = QLabel(
-            f"Con canards: {pair.with_canards.model.source_path} · "
+            f"With canards: {pair.with_canards.model.source_path} · "
             f"SHA-256 {pair.with_sha256[:12]}…\n"
-            f"Sin canards: {pair.without_canards.model.source_path} · "
+            f"No canards: {pair.without_canards.model.source_path} · "
             f"SHA-256 {pair.without_sha256[:12]}…"
         )
         self.file_summary.setTextInteractionFlags(
@@ -53,9 +53,9 @@ class OpenRocketVariantDialog(QDialog):
         self.table.setHorizontalHeaderLabels(
             [
                 "Elemento",
-                "Con canards",
-                "Sin canards",
-                "Estado",
+                "With canards",
+                "Without canards",
+                "State",
                 "Uso en Sultana",
             ]
         )
@@ -72,8 +72,8 @@ class OpenRocketVariantDialog(QDialog):
         layout.addWidget(self.table, 1)
         self.set_report_rows(rows)
         note = QLabel(
-            "Los resultados guardados en <flightdata> se muestran por transparencia, "
-            "pero nunca se usan como referencia numérica."
+            "The results saved in <flightdata> se muestran por transparencia, "
+            "but they are never used as a numerical reference."
         )
         note.setWordWrap(True)
         layout.addWidget(note)
@@ -83,7 +83,7 @@ class OpenRocketVariantDialog(QDialog):
             parent=self,
         )
         buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Confirmar pareja")
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancelar")
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancel")
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
