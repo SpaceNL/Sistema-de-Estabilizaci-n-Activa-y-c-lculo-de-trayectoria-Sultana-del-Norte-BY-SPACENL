@@ -49,11 +49,11 @@ const int PIN_SPI_MOSI = 11;
 const int PIN_SPI_MISO = 12;
 const int PIN_SPI_SCK = 13;
 const int PIN_NRF_CE = 14;
-const int PIN_GPS_PPS = 15;
-const int PIN_GPS_RX = 16;
+const int PIN_GPS_PPS = 16;
+const int PIN_GPS_RX = 18;
 const int PIN_GPS_TX = 17;
-const int PIN_I2C_SDA = 18;
-const int PIN_SERVO[4] = {41, 2, 21, 47};
+const int PIN_I2C_SDA = 8;
+const int PIN_SERVO[4] = {1, 2, 21, 48};
 // Proposed spare GPIO. Connect it ONLY to the logic input of an external
 // deployment controller; never connect it directly to a load.
 const int PIN_ALERTA_PARACAIDAS = 40;

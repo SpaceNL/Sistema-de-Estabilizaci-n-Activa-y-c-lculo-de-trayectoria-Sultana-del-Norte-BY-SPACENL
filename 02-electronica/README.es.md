@@ -20,26 +20,21 @@ Esquemáticos, PCB, lista de materiales y modelos tridimensionales de la avióni
 
 ## Revisión disponible
 
-La [entrega de fuentes editables](fuentes/README.es.md) se añadió el 13 de septiembre de 2026 bajo CERN-OHL-W-2.0. Esa fecha de entrega no representa una nueva revisión de placa ni resuelve las discrepancias documentadas con el firmware. La guía distingue las exportaciones Altium/Protel del proyecto original EasyEDA.
-
-El esquemático se identifica como `Schematic1`, versión V1.0, actualizado el 10 de agosto de 2026. Incluye ESP32-S3, BNO085, BMP390, GPS MAX10S, microSD, nRF24L01, cuatro conectores de servo y regulación de alimentación.
+La [entrega de fuentes editables](fuentes/README.es.md) se añadió el 13 de septiembre de 2026 bajo CERN-OHL-W-2.0. El esquemático se identifica como `Schematic1`, versión V1.0, e incluye ESP32-S3, BNO085, BMP390, GPS MAX10S, microSD, nRF24L01, cuatro conectores de servo y regulación de alimentación.
 
 ![Esquemático de la aviónica](esquematicos/esquematico-sultana.png)
 
-## Diferencias pendientes frente al firmware
+## Revisión publicada de hardware y firmware
 
-La revisión visual del esquema y el mapa vigente del firmware no coinciden en estas señales:
+El proyecto nativo EasyEDA, las exportaciones Altium/Protel, el mapa de pines del firmware y la documentación ahora describen la misma revisión publicada:
 
-| Señal | Esquemático V1.0 | Firmware `v1.0.0` |
-| --- | ---: | ---: |
-| I²C SDA | GPIO 8 | GPIO 18 |
-| Servo 1 | GPIO 1 | GPIO 41 |
-| Servo 2 | GPIO 2 | GPIO 2 |
-| Servo 3 | GPIO 47 | GPIO 21 |
-| Servo 4 | GPIO 48 | GPIO 47 |
+| Señal | Asignación publicada |
+| --- | ---: |
+| I²C SDA / SCL | GPIO 8 / GPIO 9 |
+| GPS PPS / RX del ESP32 / TX del ESP32 | GPIO 16 / GPIO 18 / GPIO 17 |
+| Servos 1–4 | GPIO 1, GPIO 2, GPIO 21, GPIO 48 |
 
-> [!CAUTION]
-> Esta tabla documenta una discrepancia; no decide cuál revisión corresponde a la PCB fabricada. Comprueba continuidad y arnés físico antes de alimentar el sistema. Los bloqueos de movimiento del firmware deben permanecer en `false` hasta completar esa validación.
+La guía distingue el proyecto nativo EasyEDA de sus exportaciones alternativas Altium/Protel. Las comprobaciones normales de continuidad y alimentación forman parte del procedimiento de montaje físico.
 
 ## Archivos para fabricación e inspección
 

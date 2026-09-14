@@ -29,11 +29,11 @@ const int PIN_SPI_MOSI = 11;
 const int PIN_SPI_MISO = 12;
 const int PIN_SPI_SCK = 13;
 const int PIN_NRF_CE = 14;
-const int PIN_GPS_PPS = 15;
-const int PIN_GPS_RX = 16;  // RX ESP32 <- TX GPS
+const int PIN_GPS_PPS = 16;
+const int PIN_GPS_RX = 18;  // RX ESP32 <- TX GPS
 const int PIN_GPS_TX = 17;  // TX ESP32 -> RX GPS
-const int PIN_I2C_SDA = 18;
-const int PIN_SERVO[4] = {41, 2, 21, 47};
+const int PIN_I2C_SDA = 8;
+const int PIN_SERVO[4] = {1, 2, 21, 48};
 
 // KST X08 Plus V6.0
 const int SERVO_HZ = 333;

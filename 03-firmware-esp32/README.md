@@ -34,14 +34,13 @@ Verified libraries: Adafruit BNO08x 1.2.5, Adafruit BMP3XX 2.1.6, Adafruit BusIO
 | BNO085 reset / interrupt | 4 / 5 |
 | microSD CS | 6 |
 | nRF24 IRQ / CSN / CE | 7 / 10 / 14 |
-| I²C SCL / SDA | 9 / 18 |
+| I²C SCL / SDA | 9 / 8 |
 | SPI MOSI / MISO / SCK | 11 / 12 / 13 |
-| GPS PPS / RX / TX | 15 / 16 / 17 |
-| Servos 1–4 | 41, 2, 21, 47 |
+| GPS PPS / RX / TX | 16 / 18 / 17 |
+| Servos 1–4 | 1, 2, 21, 48 |
 | Parachute alert | 40 |
 
-> [!CAUTION]
-> Some electronics images represent a different wiring revision. Compare this map with the manufactured PCB and physical harness before powering actuators.
+This map is synchronized with the published EasyEDA/Altium schematic source. The control and diagnostic sketches share the same assignments.
 
 ## Safety interlocks
 
@@ -65,10 +64,10 @@ arduino-cli compile --fqbn esp32:esp32:esp32s3 03-firmware-esp32/estacion-terren
 
 The diagnostic sketch requires `ARMAR SERVOS X08` before generating PWM. Flight control accepts `ARMAR SULTANA`, `DESARMAR`, and `ESTADO`; commands remain in Spanish for backward compatibility with the existing serial protocol. Canards remain locked while either movement interlock is `false`.
 
-Reference results from August 17, 2026, with ESP32 core 3.3.2:
+Reference results from September 14, 2026, with ESP32 core 3.3.2:
 
 | Program | Flash | Global RAM |
 |---|---:|---:|
-| Diagnostics | 455,483 bytes | 27,320 bytes |
-| Flight control | 429,243 bytes | 27,808 bytes |
+| Diagnostics | 455,507 bytes | 27,320 bytes |
+| Flight control | 429,259 bytes | 27,808 bytes |
 | Ground station | 321,739 bytes | 20,800 bytes |

@@ -49,15 +49,14 @@ Bibliotecas verificadas:
 | SPI MISO | 12 |
 | SPI SCK | 13 |
 | nRF24 CE | 14 |
-| GPS PPS | 15 |
-| GPS RX | 16 |
+| GPS PPS | 16 |
+| GPS RX | 18 |
 | GPS TX | 17 |
-| I²C SDA | 18 |
-| Servos 1–4 | 41, 2, 21, 47 |
+| I²C SDA | 8 |
+| Servos 1–4 | 1, 2, 21, 48 |
 | Alerta de paracaídas | 40 |
 
-> [!CAUTION]
-> Algunos archivos visuales de electrónica corresponden a una revisión distinta del cableado. Antes de energizar actuadores, valida este mapa contra la PCB fabricada y el arnés físico.
+Este mapa está sincronizado con las fuentes publicadas del esquema EasyEDA/Altium. Los programas de control y diagnóstico comparten las mismas asignaciones.
 
 ## Bloqueos de seguridad
 
@@ -91,8 +90,8 @@ Diagnóstico y control de vuelo usan el mismo límite definido en `03-firmware-e
 
 | Programa | Flash | RAM global |
 | --- | ---: | ---: |
-| Diagnóstico | 455 483 bytes | 27 320 bytes |
-| Control de vuelo | 429 243 bytes | 27 808 bytes |
+| Diagnóstico | 455 507 bytes | 27 320 bytes |
+| Control de vuelo | 429 259 bytes | 27 808 bytes |
 | Estación terrena | 321 739 bytes | 20 800 bytes |
 
-Resultados obtenidos el 17 de agosto de 2026 con ESP32 core 3.3.2. El tamaño puede variar ligeramente entre versiones del compilador.
+Resultados obtenidos el 14 de septiembre de 2026 con ESP32 core 3.3.2. El tamaño puede variar ligeramente entre versiones del compilador.

@@ -38,5 +38,5 @@ flowchart LR
 - Actuators are locked by default until bench validation confirms wiring, mixing, directions, and limits.
 - The common mechanical limit is ±20° and is shared through `03-firmware-esp32/CanardLimits.h`.
 - With/without-canard comparisons share inputs but retain independent physical models; see [the comparison contract](comparacion-fisica-canards.md).
-- Firmware pin definitions are the software reference. Documented schematic discrepancies require physical confirmation before actuator power is applied.
+- Firmware pin definitions and the published EasyEDA/Altium schematic are synchronized under hardware revision SNL-HW-2026.09.
 - Preserved CFD and HIL results are modeled or preliminary unless a document explicitly identifies an experimental measurement.

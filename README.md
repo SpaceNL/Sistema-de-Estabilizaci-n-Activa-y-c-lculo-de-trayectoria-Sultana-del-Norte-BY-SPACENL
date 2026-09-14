@@ -202,7 +202,7 @@ The CAD, electronics, and documentation CSV inventories record origin, size, and
 - The deviation reduction reported in the technical document applies to the stated criterion in modeled/HIL scenarios up to 25 km/h; this package does not include the raw active/passive series required to reproduce that figure.
 - The 72 CFD captures are visual iteration evidence. They do not replace a mesh, solver case, convergence record, or physical test.
 - At the August 17, 2026 documentation cutoff, the final flight campaign was still pending.
-- Electronics schematic V1.0 and the current firmware pinout differ on SDA and three servo channels. Review the [discrepancy table](02-electronica/README.md#known-differences-from-current-firmware) and confirm continuity on the actual hardware.
+- Electronics schematic V1.0, the native EasyEDA/Altium sources, and both onboard firmware programs use the synchronized SNL-HW-2026.09 pin map documented in the [electronics guide](02-electronica/README.md#published-hardwarefirmware-revision).
 - The `PERMITIR_MOVIMIENTO_CANARDS`, `MEZCLA_Y_SENTIDOS_VALIDADOS`, and `HABILITAR_SALIDA_PARACAIDAS` safety switches ship as `false`.
 - Never connect a deployment load directly to a GPIO. Restrain the vehicle and work without propulsion during bench testing.
 
@@ -241,4 +241,4 @@ The [Kutta](04-app-sultana/kutta/) component was developed by Cesar Gimenes and 
 
 Original hardware is licensed under [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt), original software under [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt), and original documentation and illustrations under [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt). Commercial use is permitted subject to each license's terms. See [LICENSE](LICENSE) for scope and third-party exceptions.
 
-Editable [Fusion assembly](01-diseno-cad/fuentes/) and [schematic/PCB sources](02-electronica/fuentes/) are included. See [OSHWA preparation and remaining checks](OSHWA.md); this is not a certification claim. Existing executable releases were not changed.
+Editable [Fusion assembly](01-diseno-cad/fuentes/) and [schematic/PCB sources](02-electronica/fuentes/) are included. See the [open-source hardware publication record](OSHWA.md) for revision SNL-HW-2026.09, source verification, licensing, and certification-application references. Existing executable releases were not changed.

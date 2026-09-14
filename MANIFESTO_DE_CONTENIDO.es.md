@@ -6,7 +6,7 @@
 
 Se añadieron un ensamble nativo de validación Fusion, dos exportaciones Altium/Protel entregadas por el propietario y un proyecto nativo EasyEDA Pro V3 descargado del editor público. Su procedencia, tamaños y SHA-256 están en los inventarios de [CAD](01-diseno-cad/INVENTARIO.csv) y [electrónica](02-electronica/INVENTARIO.csv). Los archivos se conservan sin cambios; los conteos históricos siguientes describen la entrega anterior.
 
-El [alcance de licencias](LICENSE) ahora concede CERN-OHL-W-2.0 al hardware propio, GPL-3.0-or-later al software propio y CC-BY-SA-4.0 a la documentación/ilustraciones propias. Kutta conserva MIT. Consulta la [guía bilingüe para OSHWA](OSHWA.es.md). No se modificó ningún ejecutable ni paquete de versiones anteriores.
+El [alcance de licencias](LICENSE) ahora concede CERN-OHL-W-2.0 al hardware propio, GPL-3.0-or-later al software propio y CC-BY-SA-4.0 a la documentación/ilustraciones propias. Kutta conserva MIT. Consulta el [registro bilingüe de publicación de hardware abierto](OSHWA.es.md). No se modificó ningún ejecutable ni paquete de versiones anteriores.
 
 Este documento registra cómo se transforma la entrega original en la publicación curada de Sultana del Norte.
 

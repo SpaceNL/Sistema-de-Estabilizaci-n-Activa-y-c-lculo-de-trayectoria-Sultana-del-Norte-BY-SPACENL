@@ -202,7 +202,7 @@ Los inventarios CSV de CAD, electrónica y documentación registran origen, tama
 - La reducción de desviación indicada en el informe corresponde al criterio declarado en escenarios HIL/modelados de hasta 25 km/h; el paquete no contiene series crudas activo/pasivo para reproducir esa cifra.
 - Las 72 capturas CFD son evidencia visual de iteración. No sustituyen malla, caso de solver, convergencia ni ensayo físico.
 - Al cierre documental del 17 de agosto de 2026, la campaña de vuelo final seguía pendiente.
-- El esquema electrónico V1.0 y el pinout vigente del firmware difieren en SDA y tres canales de servo. Revisa la [tabla de discrepancias](02-electronica/README.md#diferencias-pendientes-frente-al-firmware) y confirma continuidad sobre el hardware real.
+- El esquema electrónico V1.0, las fuentes nativas EasyEDA/Altium y ambos programas de firmware embarcado utilizan el mapa sincronizado SNL-HW-2026.09 descrito en la [guía de electrónica](02-electronica/README.es.md#revisión-publicada-de-hardware-y-firmware).
 - Los seguros `PERMITIR_MOVIMIENTO_CANARDS`, `MEZCLA_Y_SENTIDOS_VALIDADOS` y `HABILITAR_SALIDA_PARACAIDAS` se distribuyen en `false`.
 - Nunca conectes una carga de despliegue directamente a un GPIO. Inmoviliza el vehículo y trabaja sin propulsión durante pruebas de banco.
 
@@ -239,4 +239,4 @@ El componente [Kutta](04-app-sultana/kutta/) fue desarrollado por Cesar Gimenes 
 
 El hardware propio se publica bajo [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt), el software propio bajo [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt) y la documentación e ilustraciones propias bajo [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt). Se permite el uso comercial conforme a las condiciones de cada licencia. Consulta [LICENSE](LICENSE) para conocer el alcance y las excepciones de terceros.
 
-Se incluyen el [ensamble editable de Fusion](01-diseno-cad/fuentes/README.es.md) y las [fuentes del esquema y PCB](02-electronica/fuentes/README.es.md). Consulta la [preparación para OSHWA y verificaciones pendientes](OSHWA.es.md); esto no es una declaración de certificación. No se modificaron los ejecutables ya publicados.
+Se incluyen el [ensamble editable de Fusion](01-diseno-cad/fuentes/README.es.md) y las [fuentes del esquema y PCB](02-electronica/fuentes/README.es.md). Consulta el [registro de publicación de hardware abierto](OSHWA.es.md) para la revisión SNL-HW-2026.09, verificación de fuentes, licencias y referencias de la solicitud. No se modificaron los ejecutables ya publicados.

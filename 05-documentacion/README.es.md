@@ -2,7 +2,7 @@
 
 # Documentación de Sultana del Norte
 
-El texto propio de los informes, documentos editables, traducciones e ilustraciones se publica bajo [CC-BY-SA-4.0](../LICENSES/CC-BY-SA-4.0.txt). Consulta [LICENSE](../LICENSE) para las excepciones de diseños técnicos/software y los [avisos de terceros](../THIRD_PARTY_NOTICES.es.md) para material externo citado. Este aviso cubre los informes existentes sin modificar sus archivos. Consulta el [índice de fuentes y licencias para OSHWA](../OSHWA.es.md).
+El texto propio de los informes, documentos editables, traducciones e ilustraciones se publica bajo [CC-BY-SA-4.0](../LICENSES/CC-BY-SA-4.0.txt). Consulta [LICENSE](../LICENSE) para las excepciones de diseños técnicos/software y los [avisos de terceros](../THIRD_PARTY_NOTICES.es.md) para material externo citado. Este aviso cubre los informes existentes sin modificar sus archivos. Consulta el [registro de publicación de hardware abierto](../OSHWA.es.md).
 
 Esta sección reúne la documentación técnica curada del **sistema de estabilización y corrección activa de vuelo Sultana del Norte**. Los archivos se separan por vigencia para evitar que un documento anterior se interprete como la definición actual del hardware o del software.
 
@@ -28,7 +28,7 @@ El reporte técnico de 84 páginas integra planteamiento, arquitectura, electró
 
 - [Aplicación Sultana del Norte](../04-app-sultana/README.md): instalación, ejecución, telemetría, simulación, CFD y compilación.
 - [Firmware ESP32-S3](../03-firmware-esp32/README.md): sketches, bibliotecas, compilación, pines y bloqueos de seguridad.
-- [Electrónica y aviónica](../02-electronica/README.md): esquemáticos, PCB, BOM y discrepancias que requieren validación física.
+- [Electrónica y aviónica](../02-electronica/README.es.md): esquemáticos, PCB, BOM y mapa sincronizado con el firmware.
 - [Diseño CAD y CFD](../01-diseno-cad/README.md): modelo 3D, renders, condiciones simuladas e inventario.
 
 ## Arquitectura

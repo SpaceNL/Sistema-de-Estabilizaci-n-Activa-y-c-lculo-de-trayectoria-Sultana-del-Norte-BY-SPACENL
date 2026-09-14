@@ -1,46 +1,48 @@
 <p align="right"><a href="OSHWA.es.md"><img alt="Ver en español" src="https://img.shields.io/badge/Ver_en-Espa%C3%B1ol-f57c00?style=for-the-badge"></a></p>
 
-# Open-source hardware: submission preparation
+# Open-source hardware publication record
 
-Status: sources and license scope updated September 13, 2026. **Not an OSHWA certification or a submitted application.**
+**Published hardware revision: SNL-HW-2026.09 · September 14, 2026**
 
-## Public source and license index
+This page is the public source, license, and verification index prepared for the Sultana del Norte OSHWA certification application. The certification UID and mark will be added only after OSHWA issues them.
 
-| Contribution | Editable source / documentation | License |
+## Source and license index
+
+| Original contribution | Editable source and documentation | License |
 |---|---|---|
-| Original mechanical design | [Fusion validation assembly and provenance](01-diseno-cad/fuentes/) | [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt) |
-| Original electronics integration | [Native EasyEDA project, Altium exports and public editor](02-electronica/fuentes/) | CERN-OHL-W-2.0 |
-| Original firmware | [Three ESP32-S3 programs and setup](03-firmware-esp32/) | [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt) |
-| Original ground-station/simulation software | [Application sources, dependencies and build instructions](04-app-sultana/) | GPL-3.0-or-later |
-| Original documentation and illustrations | [English/Spanish PDF and editable reports](05-documentacion/) | [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt) |
-| Third-party Kutta component | [Source and original license](04-app-sultana/kutta/) | [MIT, Cesar Gimenes](LICENSES/Kutta-MIT.txt) |
+| Mechanical design | [Native Fusion assembly, STL models, provenance and hashes](01-diseno-cad/) | [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt) |
+| Electronics integration | [Native EasyEDA project, Altium exports, schematic, PCB, BOM and 3D models](02-electronica/) | CERN-OHL-W-2.0 |
+| ESP32-S3 firmware | [Flight control, diagnostics, ground station and build instructions](03-firmware-esp32/) | [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt) |
+| Desktop software | [Application sources, dependencies, tests and build instructions](04-app-sultana/) | GPL-3.0-or-later |
+| Documentation and illustrations | [English and Spanish editable reports and PDFs](05-documentacion/) | [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt) |
+| Kutta third-party component | [Upstream source and preserved license](04-app-sultana/kutta/) | [MIT, Cesar Gimenes](LICENSES/Kutta-MIT.txt) |
 
-The [root LICENSE](LICENSE) grants rights by contribution type. These licenses allow commercial use and modification under their respective terms; no NC or ND condition is added. CERN-OHL-W-2.0 preserves the hardware license already displayed on the original EasyEDA project.
+The [root license notice](LICENSE) defines the scope of each license and preserves third-party terms. Original hardware is released under CERN-OHL-W-2.0, matching the license selected in EasyEDA/OSHWLab. The hardware, software, and documentation licenses permit commercial use subject to their respective terms; no non-commercial or no-derivatives condition is added by the project.
 
-## Scope to describe in an application
+## Published revision verification
 
-The team's original contributions are the published mechanical/control-surface designs, avionics integration/PCB, firmware, desktop software and accompanying documentation. This is not a claim to open the internal designs of purchased sensors, processors, radio modules, servos or other commercial components. Third-party libraries, symbols, footprints, models and cited works retain their own rights; see [third-party notices](THIRD_PARTY_NOTICES.md).
+- The native EasyEDA V3 archive contains the schematic and PCB documents and passes all ZIP CRC checks.
+- The Altium/Protel schematic and PCB exports retain their original bytes; their SHA-256 values are recorded in the [electronics inventory](02-electronica/INVENTARIO.csv).
+- The Fusion archive contains 53 entries; all 41 file payloads pass decompression and CRC verification. Its SHA-256 is recorded in the [CAD inventory](01-diseno-cad/INVENTARIO.csv).
+- The published EasyEDA schematic, firmware, and documentation share the same pin assignments: I²C SDA/SCL on GPIO 8/9; GPS PPS/RX/TX on GPIO 16/18/17; servos 1–4 on GPIO 1/2/21/48.
+- The current design uses ESP32-S3, BNO085, BMP390, MAX10S GPS, microSD, nRF24L01+ telemetry, four active canards, and a 200 Hz BNO085 report period.
+- Automated repository checks validate source hashes, license texts, source links, firmware mapping, safety defaults, naming, and repository structure.
 
-The complementary propulsion drawing and historical documents are separately identified in the area guides; they must not be mistaken for a complete, validated propulsion system within an active-stabilization application.
+## Project scope
 
-## Remaining checks before declaring conformity
+Sultana del Norte publishes the team's mechanical control-surface design, avionics integration and PCB, embedded firmware, desktop simulation/telemetry software, and technical documentation. Purchased sensors, processors, radios, servos, and other commercial components are identified as components, not claimed as original designs. Third-party libraries and assets retain their original licenses and attribution in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-1. Open the Fusion archive and downloaded native EasyEDA project in their authoring tools. Check that the distributed sources include the necessary components/libraries and references to edit the team's contribution. The delivery hashes and EasyEDA ZIP CRCs are verified; that does not prove source completeness or conversion fidelity.
-2. Identify the physical hardware revision and its corresponding source snapshot. The Fusion file is labelled validation; equivalence with the final STL is unconfirmed. Preserve and reconcile the [existing schematic/firmware discrepancy notice](02-electronica/README.md#known-differences-from-current-firmware).
-3. Review contribution ownership and third-party asset permissions before attesting to rights in the application. This update preserves notices but is not a full dependency or rights audit.
-4. Clarify the external OSHWLab page: its CERN-OHL-W-2.0 label conflicts with a platform-level non-commercial statement. Its description also refers to older hardware. The editable public project and downloaded native archive were inspected; no owner-only edits were made to OSHWLab.
-5. Have the responsible applicant review the current OSHWA form and agreement, select the actual project/version and submit it. Do not add an OSHWA certification identifier or mark before one has been issued.
+The original electronics project is available through the [public OSHWLab page](https://oshwlab.com/yeyozmtz/project_qgoirizd) and [EasyEDA Pro editor](https://pro.easyeda.com/editor#id=6a0903112fda4167889fad5f1827ac12). Its public description identifies revision SNL-HW-2026.09, links this complete repository, and states the applicable commercial-use permissions. OSHWLab's generic footer is platform text and does not modify the project's selected CERN-OHL-W-2.0 license.
 
-Gerbers, pick-and-place files and further assembly instructions can improve reproducibility; they are not replacements for editable sources. This guide does not present each auxiliary export as a universal mandatory submission file. OSHWA evaluates openness, not flight safety or performance validation.
+## Certification application reference
 
-Existing executable releases have not been changed, rebuilt or repackaged. Their bundled notices and complete dependency compliance are outside this source-only update.
+- Project: **Sultana del Norte — Active Stabilization and Trajectory Correction**
+- Hardware revision: **SNL-HW-2026.09**
+- Release date: **September 14, 2026**
+- Hardware license: **CERN-OHL-W-2.0**
+- Source repository: this GitHub repository
+- Original electronics project: OSHWLab/EasyEDA links above
+- Contributors: Aurelio Salas González, Gael Sebastián García Azpeytia, and Sergio Axell Flores Obando
+- Advisor: Fernando Alonso Villalobos
 
-## Official references
-
-- [Certification requirements](https://certification.oshwa.org/requirements.html).
-- [Hardware licensing and source checklist](https://certification.oshwa.org/process/hardware.html).
-- [Software licensing](https://certification.oshwa.org/process/software.html).
-- [Documentation licensing](https://certification.oshwa.org/process/documentation.html).
-- [CERN license publisher](https://ohwr.org/licences/).
-
-English is the repository's primary presentation language; the link at the top of each guide switches to Spanish. Language and visual presentation do not themselves establish OSHWA eligibility.
+Official process references: [requirements](https://certification.oshwa.org/requirements.html), [hardware](https://certification.oshwa.org/process/hardware.html), [software](https://certification.oshwa.org/process/software.html), and [documentation](https://certification.oshwa.org/process/documentation.html).

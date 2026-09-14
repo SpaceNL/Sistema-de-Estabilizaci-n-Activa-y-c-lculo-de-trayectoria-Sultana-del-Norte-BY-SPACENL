@@ -39,5 +39,5 @@ flowchart LR
 - Los actuadores permanecen bloqueados por defecto hasta validar cableado, mezcla, sentidos y límites en banco.
 - El límite mecánico común es ±20° y se comparte entre firmware y pruebas nativas mediante `03-firmware-esp32/CanardLimits.h`.
 - La comparación con/sin canards mantiene entradas comunes y modelos físicos independientes; consulta [comparacion-fisica-canards.md](comparacion-fisica-canards.md).
-- El pinout definido en firmware es la referencia de software. El esquema electrónico conserva discrepancias documentadas que requieren confirmación física antes de energizar actuadores.
+- El pinout del firmware y el esquema EasyEDA/Altium publicado están sincronizados bajo la revisión de hardware SNL-HW-2026.09.
 - Los resultados CFD y HIL conservados son modelados o preliminares salvo que el documento indique explícitamente una medición experimental.

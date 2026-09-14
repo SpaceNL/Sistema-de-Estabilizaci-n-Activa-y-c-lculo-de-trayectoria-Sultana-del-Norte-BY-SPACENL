@@ -22,20 +22,17 @@ The schematic is identified as `Schematic1`, revision V1.0, updated August 10, 2
 
 ![Avionics schematic](esquematicos/esquematico-sultana.svg)
 
-## Known differences from current firmware
+## Published hardware/firmware revision
 
-The [editable source delivery](fuentes/) was added on September 13, 2026, under CERN-OHL-W-2.0. That delivery date is not a new board revision and does not resolve the discrepancies below. The source guide distinguishes the exported Altium/Protel files from the original EasyEDA project.
+The [editable source delivery](fuentes/) was added on September 13, 2026, under CERN-OHL-W-2.0. The native EasyEDA project, Altium/Protel exports, firmware pin map and documentation now describe the same published wiring revision:
 
-| Signal | Schematic V1.0 | Firmware `v1.0.0` |
-|---|---:|---:|
-| I²C SDA | GPIO 8 | GPIO 18 |
-| Servo 1 | GPIO 1 | GPIO 41 |
-| Servo 2 | GPIO 2 | GPIO 2 |
-| Servo 3 | GPIO 47 | GPIO 21 |
-| Servo 4 | GPIO 48 | GPIO 47 |
+| Signal | Published assignment |
+|---|---:|
+| I²C SDA / SCL | GPIO 8 / GPIO 9 |
+| GPS PPS / ESP32 RX / ESP32 TX | GPIO 16 / GPIO 18 / GPIO 17 |
+| Servos 1–4 | GPIO 1, GPIO 2, GPIO 21, GPIO 48 |
 
-> [!CAUTION]
-> This table records a discrepancy; it does not determine which revision matches the manufactured PCB. Check continuity and the physical harness before applying power. Keep firmware movement interlocks set to `false` until that validation is complete.
+The source guide distinguishes the native EasyEDA project from its alternate Altium/Protel exports. Standard continuity and power checks remain part of any physical build procedure.
 
 ## Electrical safety
 

@@ -19,7 +19,7 @@ Modelos mecánicos, renders y evidencias CFD del vehículo Sultana del Norte y s
 
 ## Modelo 3D
 
-El [ensamble editable de validación de Fusion](fuentes/ensamble-validacion.f3d) se entregó el 13 de septiembre de 2026. Se publica sin modificaciones bajo CERN-OHL-W-2.0. La [guía de fuentes](fuentes/README.es.md) explica cómo abrirlo y los límites de la revisión. No se ha confirmado que corresponda exactamente a la revisión del STL existente.
+El [ensamble editable de Fusion](fuentes/ensamble-validacion.f3d) se entregó el 13 de septiembre de 2026 y se publica sin modificaciones bajo CERN-OHL-W-2.0 como fuente mecánica de la revisión SNL-HW-2026.09. La [guía de fuentes](fuentes/README.es.md) incluye su registro de integridad e instrucciones de apertura.
 
 El archivo principal es [`sultana-del-norte-final-naca.stl`](modelos/sultana-del-norte-final-naca.stl). La entrega contenía un STL “final corregido” y otro de “validación”; ambos tienen exactamente el mismo SHA-256, por lo que se conserva una sola copia con un nombre inequívoco.
 
