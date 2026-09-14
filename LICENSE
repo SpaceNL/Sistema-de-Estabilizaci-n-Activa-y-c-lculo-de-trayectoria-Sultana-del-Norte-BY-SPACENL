@@ -1,0 +1,60 @@
+Sultana del Norte - licensing of original contributions
+Copyright (C) 2026 Sultana del Norte contributors (Space NL)
+
+This repository uses different licenses for hardware, software, and
+documentation. These are scope-specific grants, not a choice of three
+licenses for every file. Existing third-party notices take precedence.
+
+1. HARDWARE: CERN-OHL-W-2.0
+Original mechanical and electronic designs, including their editable
+sources, schematics, PCB layouts, manufacturing drawings, bills of
+materials and design exports in 01-diseno-cad/ and 02-electronica/,
+and original vehicle geometry in 04-app-sultana/data/models/, are
+licensed under the CERN Open Hardware Licence Version 2 - Weakly
+Reciprocal. See LICENSES/CERN-OHL-W-2.0.txt.
+Source location:
+https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL
+
+2. SOFTWARE: GPL-3.0-or-later
+Original firmware in 03-firmware-esp32/, original application code in
+04-app-sultana/, and original repository tools, tests, build scripts and
+software configuration files are free software: you can redistribute
+and/or modify them under the terms of the GNU General Public License
+as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+This software is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+See LICENSES/GPL-3.0-or-later.txt for the full license.
+
+3. DOCUMENTATION: CC-BY-SA-4.0
+Original explanatory prose, README files, reports (including their
+editable files and PDFs), translations, photographs, videos and
+illustrations are licensed under Creative Commons
+Attribution-ShareAlike 4.0 International. This includes original
+documentation throughout the repository, 05-documentacion/ and docs/.
+Technical design files and software embedded or linked in documentation
+remain under sections 1 and 2 respectively.
+See LICENSES/CC-BY-SA-4.0.txt.
+
+4. THIRD PARTIES AND BRANDING
+These grants apply only to rights held by the original contributors.
+Third-party components, libraries, assets and credited material retain
+their own licenses; see THIRD_PARTY_NOTICES.md. In particular,
+04-app-sultana/kutta/ remains MIT-licensed by Cesar Gimenes.
+Commercial modules and integrated circuits are not claimed as open
+designs of this project.
+Copyright permissions do not grant trademark rights or imply endorsement.
+
+All three licenses permit commercial use subject to their respective
+terms. No additional non-commercial or no-derivatives restriction is
+imposed on the original contributions. Preserve attribution, notices
+and applicable source-sharing obligations.
+
+This notice applies to the source tree as published with this file.
+Previously published executable and release archives have not been
+rebuilt or repackaged by this licensing update. Do not assume that their
+bundled notices or third-party license compliance have been re-audited.
+
+This project has not been declared OSHWA-certified by this notice.
+The license texts, not this summary, govern their respective grants.

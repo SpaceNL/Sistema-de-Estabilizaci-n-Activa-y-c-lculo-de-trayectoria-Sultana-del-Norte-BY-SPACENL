@@ -20,4 +20,8 @@ Las dependencias Python, Go, C++ y Arduino se declaran en sus respectivos archiv
 
 ## Código propio
 
-Mientras no exista un archivo `LICENSE` en la raíz, no se concede automáticamente permiso para copiar, modificar o redistribuir el código propio de Sultana del Norte. Esto no limita los derechos concedidos por las licencias de terceros anteriores.
+El software propio se publica bajo [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt). El hardware y la documentación tienen licencias separadas, según [LICENSE](LICENSE). Estas autorizaciones no sustituyen las licencias de terceros.
+
+Los módulos comerciales, circuitos integrados, símbolos/huellas y modelos de proveedores, capturas de aplicaciones de terceros, publicaciones citadas y marcas ajenas no se presentan como trabajo original de Space NL. Deben conservarse los avisos suministrados; atribuir autoría no equivale a obtener una licencia. Antes de redistribuir un recurso externo, verifica sus permisos de origen. Los diseños de integración y explicaciones propios se rigen por el alcance indicado en LICENSE.
+
+Esta actualización de licencias del árbol de fuentes no recompila ni audita los ejecutables ya publicados. Al preparar una nueva distribución binaria también se debe comprobar el cumplimiento de las licencias de sus dependencias.

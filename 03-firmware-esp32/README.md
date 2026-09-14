@@ -2,6 +2,8 @@
 
 # ESP32-S3 firmware
 
+Original firmware is licensed under **GPL-3.0-or-later**. See [LICENSE](LICENSE) for the full GPL text and the [repository scope notice](../LICENSE) for documentation and third-party exceptions.
+
 This directory contains the three Sultana del Norte avionics programs. The sketches remain separate so each function can be bench-tested and uploaded from Arduino IDE without the desktop application.
 
 ## Programs

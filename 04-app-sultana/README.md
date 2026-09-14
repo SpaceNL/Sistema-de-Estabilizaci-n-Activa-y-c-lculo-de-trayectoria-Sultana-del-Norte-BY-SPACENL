@@ -108,4 +108,6 @@ Local outputs are `output/Sultana-del-Norte.exe` and the portable folder `output
 
 ## Third-party license
 
+Original application code is licensed under **GPL-3.0-or-later**; the full text is in [LICENSE](LICENSE). See the [repository license scope](../LICENSE) for original documentation, vehicle geometry and third-party exceptions. This source update does not rebuild or repackage existing executable releases.
+
 Kutta was developed by Cesar Gimenes and is distributed under the MIT License. See [`kutta/LICENSE`](kutta/LICENSE) and [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).

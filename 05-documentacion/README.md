@@ -2,6 +2,8 @@
 
 # Sultana del Norte documentation
 
+Original report text, editable documents, translations and illustrations are licensed under [CC-BY-SA-4.0](../LICENSES/CC-BY-SA-4.0.txt). See [LICENSE](../LICENSE) for technical-design/software exceptions and [third-party notices](../THIRD_PARTY_NOTICES.md) for credited external material. This directory notice covers the existing reports without altering their payloads. See the [OSHWA source and license index](../OSHWA.md).
+
 This directory contains the curated technical documentation for the **Sultana del Norte active flight-stabilization and correction system**. Current and historical documents are separated so an earlier revision is not mistaken for the present hardware or software definition.
 
 ## Current technical report

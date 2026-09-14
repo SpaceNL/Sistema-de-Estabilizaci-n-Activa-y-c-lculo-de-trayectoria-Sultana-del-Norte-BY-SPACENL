@@ -7,6 +7,7 @@ name = "sultana-flight-simulator"
 version = "1.1.0"
 description = "Desktop 6-DoF rocket simulation and telemetry"
 requires-python = ">=3.11"
+license = { text = "GPL-3.0-or-later" }
 dependencies = [
   "PySide6>=6.6",
   "PyYAML>=6.0",

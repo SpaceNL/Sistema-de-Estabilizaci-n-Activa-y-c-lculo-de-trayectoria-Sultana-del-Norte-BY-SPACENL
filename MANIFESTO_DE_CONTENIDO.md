@@ -2,6 +2,12 @@
 
 # Content manifest
 
+## September 13, 2026: editable sources and licensing supplement
+
+Added one native Fusion validation assembly, two owner-supplied Altium/Protel exports and one native EasyEDA Pro V3 project downloaded from the public editor. Their provenance, sizes and SHA-256 hashes are recorded in the [CAD](01-diseno-cad/INVENTARIO.csv) and [electronics](02-electronica/INVENTARIO.csv) inventories. Payloads are unchanged; historical counts below describe the earlier delivery.
+
+The [root license mapping](LICENSE) now grants CERN-OHL-W-2.0 for original hardware, GPL-3.0-or-later for original software and CC-BY-SA-4.0 for original documentation/illustrations. Kutta remains MIT. See the bilingual [OSHWA preparation guide](OSHWA.md). No executable or previous release archive was changed.
+
 This document records how the original delivery was transformed into the curated Sultana del Norte publication.
 
 ## Selection rules

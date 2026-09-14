@@ -2,6 +2,8 @@
 
 # Documentación de Sultana del Norte
 
+El texto propio de los informes, documentos editables, traducciones e ilustraciones se publica bajo [CC-BY-SA-4.0](../LICENSES/CC-BY-SA-4.0.txt). Consulta [LICENSE](../LICENSE) para las excepciones de diseños técnicos/software y los [avisos de terceros](../THIRD_PARTY_NOTICES.es.md) para material externo citado. Este aviso cubre los informes existentes sin modificar sus archivos. Consulta el [índice de fuentes y licencias para OSHWA](../OSHWA.es.md).
+
 Esta sección reúne la documentación técnica curada del **sistema de estabilización y corrección activa de vuelo Sultana del Norte**. Los archivos se separan por vigencia para evitar que un documento anterior se interprete como la definición actual del hardware o del software.
 
 ## Documento vigente

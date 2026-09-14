@@ -10,6 +10,7 @@ Esquemáticos, PCB, lista de materiales y modelos tridimensionales de la avióni
 
 | Ruta | Descripción |
 | --- | --- |
+| [`fuentes/`](fuentes/README.es.md) | Exportaciones editables Altium/Protel y enlaces al proyecto original EasyEDA |
 | [`esquematicos/`](esquematicos/) | Esquema completo en SVG y PNG |
 | [`pcb/`](pcb/) | Layout, vistas 2D/3D y captura del editor |
 | [`bom/interactive-bom.html`](bom/interactive-bom.html) | Lista de materiales interactiva |
@@ -18,6 +19,8 @@ Esquemáticos, PCB, lista de materiales y modelos tridimensionales de la avióni
 | [`INVENTARIO.csv`](INVENTARIO.csv) | Origen, destino, tamaño y SHA-256 |
 
 ## Revisión disponible
+
+La [entrega de fuentes editables](fuentes/README.es.md) se añadió el 13 de septiembre de 2026 bajo CERN-OHL-W-2.0. Esa fecha de entrega no representa una nueva revisión de placa ni resuelve las discrepancias documentadas con el firmware. La guía distingue las exportaciones Altium/Protel del proyecto original EasyEDA.
 
 El esquemático se identifica como `Schematic1`, versión V1.0, actualizado el 10 de agosto de 2026. Incluye ESP32-S3, BNO085, BMP390, GPS MAX10S, microSD, nRF24L01, cuatro conectores de servo y regulación de alimentación.
 

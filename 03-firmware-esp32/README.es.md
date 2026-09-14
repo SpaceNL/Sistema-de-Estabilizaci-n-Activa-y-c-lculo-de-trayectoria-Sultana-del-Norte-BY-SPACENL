@@ -2,6 +2,8 @@
 
 # Firmware ESP32-S3
 
+El firmware propio se publica bajo **GPL-3.0-or-later**. Consulta [LICENSE](LICENSE) para el texto completo de la GPL y el [alcance del repositorio](../LICENSE) para documentación y excepciones de terceros.
+
 Esta sección contiene los tres programas de aviónica de Sultana del Norte. Los sketches se mantienen separados para que cada función pueda probarse y cargarse desde Arduino IDE sin depender de la aplicación de escritorio.
 
 ## Programas

@@ -10,6 +10,7 @@ Schematics, PCB files, bill of materials, and 3D avionics models for Sultana del
 
 | Path | Description |
 |---|---|
+| [`fuentes/`](fuentes/) | Editable Altium/Protel exports and original EasyEDA project links |
 | [`esquematicos/`](esquematicos/) | Complete schematic in SVG and PNG |
 | [`pcb/`](pcb/) | Layout, 2D/3D views, and editor capture |
 | [`bom/interactive-bom.html`](bom/interactive-bom.html) | Interactive bill of materials |
@@ -22,6 +23,8 @@ The schematic is identified as `Schematic1`, revision V1.0, updated August 10, 2
 ![Avionics schematic](esquematicos/esquematico-sultana.svg)
 
 ## Known differences from current firmware
+
+The [editable source delivery](fuentes/) was added on September 13, 2026, under CERN-OHL-W-2.0. That delivery date is not a new board revision and does not resolve the discrepancies below. The source guide distinguishes the exported Altium/Protel files from the original EasyEDA project.
 
 | Signal | Schematic V1.0 | Firmware `v1.0.0` |
 |---|---:|---:|

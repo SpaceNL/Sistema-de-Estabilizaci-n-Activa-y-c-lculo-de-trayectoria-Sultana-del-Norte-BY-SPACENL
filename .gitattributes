@@ -12,6 +12,7 @@
 *.ino text eol=lf
 *.json text eol=lf
 *.kage text eol=lf
+*.license text eol=lf
 *.md text eol=lf
 *.mod text eol=lf
 *.mtl text eol=lf
@@ -25,8 +26,16 @@
 *.yaml text eol=lf
 *.yml text eol=lf
 LICENSE text eol=lf
+.gitattributes text eol=lf
+# Keep the publisher's complete license text, including its final blank line.
+LICENSES/CC-BY-SA-4.0.txt whitespace=-blank-at-eof
 
 *.docx binary
+*.f3d binary
+*.epro2 binary
+# Preserve delivered editable CAD/EDA sources byte for byte.
+*.pcbdoc binary
+*.schdoc binary
 *.gif binary
 *.ico binary
 *.jpeg binary

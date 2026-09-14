@@ -20,6 +20,7 @@
 <p align="center">
   <a href="#download-the-application">Download the app</a> ·
   <a href="#explore-the-project">Explore the project</a> ·
+  <a href="OSHWA.md">Open hardware sources and OSHWA</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#gallery">Gallery</a> ·
   <a href="05-documentacion/informe-tecnico/Sultana-del-Norte-Technical-Report-2026.pdf">Technical report</a>
@@ -238,4 +239,6 @@ Project developed by the **Space NL** community:
 
 The [Kutta](04-app-sultana/kutta/) component was developed by Cesar Gimenes and remains under the MIT License. See [`LICENSES/Kutta-MIT.txt`](LICENSES/Kutta-MIT.txt) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-The repository's original work does not currently include an open-source license at the root, so no permission to copy, modify, or redistribute that material is granted automatically. All third-party licenses remain in effect.
+Original hardware is licensed under [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt), original software under [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt), and original documentation and illustrations under [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt). Commercial use is permitted subject to each license's terms. See [LICENSE](LICENSE) for scope and third-party exceptions.
+
+Editable [Fusion assembly](01-diseno-cad/fuentes/) and [schematic/PCB sources](02-electronica/fuentes/) are included. See [OSHWA preparation and remaining checks](OSHWA.md); this is not a certification claim. Existing executable releases were not changed.

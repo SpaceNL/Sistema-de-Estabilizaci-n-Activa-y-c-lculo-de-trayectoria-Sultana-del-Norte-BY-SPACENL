@@ -123,4 +123,6 @@ Los binarios versionados y sus hashes se publican en GitHub Releases, fuera del 
 
 ## Licencia de terceros
 
+El código propio de la aplicación se publica bajo **GPL-3.0-or-later**; el texto completo está en [LICENSE](LICENSE). El [alcance del repositorio](../LICENSE) distingue documentación propia, geometría del vehículo y excepciones de terceros. Esta actualización de fuentes no recompila ni reempaqueta los ejecutables existentes.
+
 Kutta fue desarrollado por Cesar Gimenes y se distribuye bajo licencia MIT. Consulta [`kutta/LICENSE`](kutta/LICENSE) y [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).

@@ -20,6 +20,7 @@
 <p align="center">
   <a href="#descargar-la-aplicación">Descargar app</a> ·
   <a href="#explorar-el-proyecto">Explorar el proyecto</a> ·
+  <a href="OSHWA.es.md">Fuentes abiertas y OSHWA</a> ·
   <a href="#arquitectura">Arquitectura</a> ·
   <a href="#galería">Galería</a> ·
   <a href="05-documentacion/informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.pdf">Reporte técnico</a>
@@ -236,4 +237,6 @@ Proyecto desarrollado por la comunidad **Space NL**:
 
 El componente [Kutta](04-app-sultana/kutta/) fue desarrollado por Cesar Gimenes y se conserva bajo licencia MIT. Consulta [`LICENSES/Kutta-MIT.txt`](LICENSES/Kutta-MIT.txt) y [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-El trabajo propio del repositorio no incluye por ahora una licencia abierta en la raíz; por ello no se concede automáticamente permiso para copiar, modificar o redistribuir ese contenido. Las licencias de terceros conservan todos sus efectos.
+El hardware propio se publica bajo [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt), el software propio bajo [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt) y la documentación e ilustraciones propias bajo [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt). Se permite el uso comercial conforme a las condiciones de cada licencia. Consulta [LICENSE](LICENSE) para conocer el alcance y las excepciones de terceros.
+
+Se incluyen el [ensamble editable de Fusion](01-diseno-cad/fuentes/README.es.md) y las [fuentes del esquema y PCB](02-electronica/fuentes/README.es.md). Consulta la [preparación para OSHWA y verificaciones pendientes](OSHWA.es.md); esto no es una declaración de certificación. No se modificaron los ejecutables ya publicados.
