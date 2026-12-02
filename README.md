@@ -5,6 +5,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.2.0-preview.1"><img alt="Sultana NAV v1.2.0-preview.1" src="https://img.shields.io/badge/Sultana_NAV-v1.2.0--preview.1-1f6feb?style=flat-square"></a>
   <a href="https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.1.0"><img alt="Release v1.1.0" src="https://img.shields.io/badge/release-v1.1.0-f57c00?style=flat-square"></a>
   <img alt="ESP32-S3" src="https://img.shields.io/badge/ESP32--S3-3.3.2-e7352c?style=flat-square&logo=espressif">
   <img alt="Arduino" src="https://img.shields.io/badge/Arduino-firmware-00878f?style=flat-square&logo=arduino">
@@ -174,17 +175,7 @@ arduino-cli compile --fqbn esp32:esp32:esp32s3 03-firmware-esp32/estacion-terren
 
 ### Application
 
-The application requires Python 3.11+, Visual Studio Build Tools with C++, CMake, and the declared dependencies:
-
-```powershell
-cd 04-app-sultana
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[3d,export,dev]"
-.\.venv\Scripts\python.exe run_all.py --no-install
-.\.venv\Scripts\python.exe -m app.bootstrap
-```
-
-See the [complete application guide](04-app-sultana/README.md) to build the physics core, Kutta, and the Windows application.
+The Windows x64 preview was built with Python 3.13, CMake and Visual Studio 2022 Build Tools. The app guide covers dependency setup, the native core and Kutta builds, and packaging SU2 with the saved CFD field. [Build guide](04-app-sultana/README.md).
 
 ## Repository layout
 
@@ -222,6 +213,8 @@ The CAD, electronics, and documentation CSV inventories record origin, size, and
 - [Technical report — Spanish PDF](05-documentacion/informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.pdf)
 - [Technical report — Spanish editable DOCX](05-documentacion/informe-tecnico/Reporte-tecnico-Sultana-del-Norte-2026.docx)
 - [Curated documentation and review status](05-documentacion/README.md)
+- [Preview release notes](docs/releases/v1.2.0-preview.1.md)
+- [Reviewed ExpoCiencias materials](05-documentacion/ExpoCiencias-2026.md)
 - [Release notes v1.1.0](docs/releases/v1.1.0.md)
 - [Release notes v1.0.0](docs/releases/v1.0.0.md)
 - [Main project video](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-ExpoCiencias-2026.mp4)
