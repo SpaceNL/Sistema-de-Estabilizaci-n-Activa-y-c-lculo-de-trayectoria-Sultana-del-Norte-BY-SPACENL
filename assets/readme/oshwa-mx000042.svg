@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="590" height="165" viewBox="0 0 590 165" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <!--
+        NOTE: This file *must* embed its own webfont in order to render
+        correctly, due to the fact that we're rendering via an <img> tag and
+        <img> does not inherit webfonts from the enclosing context. The webfont
+        below has been subset to include only uppercase letters and numbers to
+        reduce size. If this template is updated in the future, make sure to
+        include the webfont and modify the <text>MX000042</text>
+    </g>
+</svg>

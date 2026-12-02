@@ -1,10 +1,14 @@
 <p align="right"><a href="OSHWA.es.md"><img alt="Ver en español" src="https://img.shields.io/badge/Ver_en-Espa%C3%B1ol-f57c00?style=for-the-badge"></a></p>
 
-# Open-source hardware publication record
+# Open source hardware certification
 
-**Published hardware revision: SNL-HW-2026.09 · September 14, 2026**
+[![OSHW certification MX000042](assets/readme/oshwa-mx000042.svg)](https://certification.oshwa.org/mx000042.html)
 
-This page is the public source, license, and verification index prepared for the Sultana del Norte OSHWA certification application. The certification UID and mark will be added only after OSHWA issues them.
+**SULTANA-NAV · Space NL · Mexico · version 1 · October 29, 2026.** Version 1 identifies the project in the OSHWA registry. The simulator uses separate version tags.
+
+The registry lists GPL-3.0-only for hardware and CC-BY-4.0 for software and documentation. The licenses published by this repository for those three areas are listed below and in [LICENSE](LICENSE).
+
+Hardware revision SNL-HW-2026.09, documented below, was published on September 14, 2026.
 
 ## Source and license index
 
@@ -34,7 +38,7 @@ Sultana del Norte publishes the team's mechanical control-surface design, avioni
 
 The original electronics project is available through the [public OSHWLab page](https://oshwlab.com/yeyozmtz/project_qgoirizd) and [EasyEDA Pro editor](https://pro.easyeda.com/editor#id=6a0903112fda4167889fad5f1827ac12). Its public description identifies revision SNL-HW-2026.09, links this complete repository, and states the applicable commercial-use permissions. OSHWLab's generic footer is platform text and does not modify the project's selected CERN-OHL-W-2.0 license.
 
-## Certification application reference
+## Earlier application record
 
 - Project: **Sultana del Norte — Active Stabilization and Trajectory Correction**
 - Hardware revision: **SNL-HW-2026.09**
