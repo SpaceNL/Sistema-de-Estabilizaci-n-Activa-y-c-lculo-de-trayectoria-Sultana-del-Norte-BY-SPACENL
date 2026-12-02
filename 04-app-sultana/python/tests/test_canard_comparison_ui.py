@@ -67,17 +67,17 @@ def test_mode_selectors_hide_and_reveal_without_canards_options(
     assert tab.launch_section.content_widget.isHidden()
     assert tab.climate_section.content_widget.isHidden()
     assert tab.variant_selection() == VariantSelection(False, True)
-    assert tab.launch_button.text() == "Simulate without canards"
+    assert tab.launch_button.text() == "Simular sin canards"
 
     tab.comparison_panel.compare_checkbox.setChecked(True)
     assert tab.variant_selection() == VariantSelection(True, True)
-    assert tab.launch_button.text() == "Compare both flights"
+    assert tab.launch_button.text() == "Comparar ambos vuelos"
 
     qtbot.mouseClick(tab.normal_mode_button, Qt.MouseButton.LeftButton)
     assert tab.comparison_section.isHidden()
     assert not tab.launch_section.content_widget.isHidden()
     assert tab.variant_selection() == VariantSelection(True, False)
-    assert tab.launch_button.text() == "Simulate with canards"
+    assert tab.launch_button.text() == "Simular con canards"
 
 
 def test_sidebar_scrolls_and_each_card_can_be_folded(monkeypatch, qtbot) -> None:
@@ -132,7 +132,7 @@ def test_comparison_results_open_in_a_reusable_floating_window(
     assert tab.results_dialog.table.columnCount() == 5
     assert (
         tab.results_dialog.table.item(0, 3).toolTip()
-        == "Difference = with canards − without canards"
+        == "Diferencia = con canards − sin canards"
     )
 
     tab.results_dialog.hide()

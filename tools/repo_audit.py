@@ -34,7 +34,7 @@ TEXT_EXTENSIONS = {
     ".yaml",
     ".yml",
 }
-IGNORED_DIRECTORY_NAMES = {".git", "build", "output"}
+IGNORED_DIRECTORY_NAMES = {".git", "build", "output", "release-assets"}
 SECRET_PATTERNS = (
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"),
     re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),

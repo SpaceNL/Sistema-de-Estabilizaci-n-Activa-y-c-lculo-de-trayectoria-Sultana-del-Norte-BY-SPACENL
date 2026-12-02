@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import threading
+import time
 from datetime import date, datetime
 
 from PySide6.QtCore import QObject, Signal, Slot
@@ -66,10 +67,11 @@ class VariantSimulationWorker(QObject):
 
 
 class CfdWorker(QObject):
-    """Runs OpenFOAM outside the GUI thread and keeps a cancellable boundary."""
+    """Runs SU2 outside the GUI thread and keeps a cancellable boundary."""
     completed = Signal(object)
     failed = Signal(str)
     progress = Signal(str)
+    snapshot_ready = Signal(object)
 
     def __init__(self) -> None:
         super().__init__()
@@ -84,9 +86,16 @@ class CfdWorker(QObject):
     def run(self) -> None:
         try:
             if self._root is None or self._request is None:
-                raise RuntimeError("No case set up CFD")
+                raise RuntimeError("No se configuró el caso CFD")
+            started = time.monotonic()
             case_dir = prepare_case(self._root, self._request)
-            self.completed.emit(run_case(case_dir, self._request, self.progress.emit, self._cancel))
+            self.progress.emit(f'CFD_CASE_DIR: {case_dir}')
+            if getattr(self._request, 'live_preview', False):
+                result = run_case(case_dir, self._request, self.progress.emit, self._cancel,
+                                  snapshot_ready=self.snapshot_ready.emit, started_at=started)
+            else:
+                result = run_case(case_dir, self._request, self.progress.emit, self._cancel, started_at=started)
+            self.completed.emit(result)
         except Exception as exc:
             self.failed.emit(str(exc))
 
@@ -122,7 +131,7 @@ class EnvironmentWorker(QObject):
         if isinstance(weather, Exception):
             raise weather
         location = GeocodedLocation(
-            name=name.strip() or f"Selected point: {latitude:.5f}, {longitude:.5f}",
+            name=name.strip() or f"Punto seleccionado: {latitude:.5f}, {longitude:.5f}",
             latitude_deg=latitude,
             longitude_deg=longitude,
             elevation_m=float(elevation),

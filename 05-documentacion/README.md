@@ -1,5 +1,7 @@
 <p align="right"><a href="README.es.md"><img alt="Ver en español" src="https://img.shields.io/badge/Ver_en-Espa%C3%B1ol-f57c00?style=for-the-badge"></a></p>
 
+[Reviewed materials from ExpoCiencias Nacional 2026](ExpoCiencias-2026.md)
+
 # Sultana del Norte documentation
 
 Original report text, editable documents, translations and illustrations are licensed under [CC-BY-SA-4.0](../LICENSES/CC-BY-SA-4.0.txt). See [LICENSE](../LICENSE) for technical-design/software exceptions and [third-party notices](../THIRD_PARTY_NOTICES.md) for credited external material. This directory notice covers the existing reports without altering their payloads. See the [open-source hardware publication record](../OSHWA.md).

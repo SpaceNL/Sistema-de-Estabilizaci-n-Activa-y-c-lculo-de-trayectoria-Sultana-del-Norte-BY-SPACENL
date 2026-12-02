@@ -1,0 +1,92 @@
+{
+  "body_length_m": 0.9016916021494626,
+  "components_closed": 5,
+  "canards": 4,
+  "hinges": [
+    {
+      "canard": 1,
+      "solid_tag": 1,
+      "pivot_m": [
+        0.045369408576660164,
+        -4.759647537211364e-16,
+        0.030174441833164232
+      ],
+      "axis": [
+        2.22044604925e-16,
+        1.224646799147e-16,
+        1.0
+      ],
+      "angle_deg": 0.0,
+      "method": "hash-bound original STEP radial bore"
+    },
+    {
+      "canard": 2,
+      "solid_tag": 2,
+      "pivot_m": [
+        0.045369408730477456,
+        0.03017444253719931,
+        -2.432949675057472e-16
+      ],
+      "axis": [
+        2.22044604925e-16,
+        1.0,
+        -6.123233995737e-17
+      ],
+      "angle_deg": 0.0,
+      "method": "hash-bound original STEP radial bore"
+    },
+    {
+      "canard": 3,
+      "solid_tag": 3,
+      "pivot_m": [
+        0.0453694087336487,
+        -2.344300968626367e-13,
+        -0.030174442688488217
+      ],
+      "axis": [
+        2.22044604925e-16,
+        -3.421138828918e-49,
+        -1.0
+      ],
+      "angle_deg": 0.0,
+      "method": "hash-bound original STEP radial bore"
+    },
+    {
+      "canard": 4,
+      "solid_tag": 4,
+      "pivot_m": [
+        0.045369408730477456,
+        -0.03017444253719477,
+        2.484991379336776e-16
+      ],
+      "axis": [
+        2.22044604925e-16,
+        -1.0,
+        1.836970198721e-16
+      ],
+      "angle_deg": 0.0,
+      "method": "hash-bound original STEP radial bore"
+    }
+  ],
+  "source_bounds_m": [
+    -0.10120930107473132,
+    0.10120930107473132,
+    -0.1012093010747313,
+    0.1012093010747313,
+    0.1183096989252687,
+    1.0200013010747313
+  ],
+  "longitudinal_origin_step_m": 0.5691555,
+  "radial_origin_step_m": [
+    0.0,
+    0.0
+  ],
+  "coordinate_transform": "STEP units -> m; (z-z_mid, y, -x)",
+  "apertures_sealed": true,
+  "simplified": true,
+  "modeling_assumption": "fully filled external CFD envelope; original exterior and independent canards retained; motor off; servo bores occupied",
+  "source_sha256": "d02dec3367b0d03ccc17103ab447c30a05b428c8d0f339ea07399440a0892767",
+  "preview_sha256": "de9fc59733f00f8fb65ece1f039992fcf6b78e848a850944690c7d6ef71a86eb",
+  "kind": "neutral CAD tessellation; not a CFD result",
+  "format": "SI/+X"
+}

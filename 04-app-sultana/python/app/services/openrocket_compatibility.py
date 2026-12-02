@@ -36,35 +36,35 @@ def build_import_report(
     """Describe every consequential OpenRocket import decision for the UI."""
     model, simulation = project.model, project.simulation
     rows: list[ImportReportRow] = [
-        ImportReportRow("Airframe dry mass", _number(model.dry_mass_kg, "kg"), _number(model.dry_mass_kg, "kg"), "imported", "Sum of component masses without the motor."),
+        ImportReportRow("Masa seca del fuselaje", _number(model.dry_mass_kg, "kg"), _number(model.dry_mass_kg, "kg"), "importado", "Suma de masas de componentes sin motor."),
         ImportReportRow("CG seco", _number(model.cg_dry_m, "m"), _number(model.cg_dry_m, "m"), "importado", "Coordenada axial desde la punta."),
-        ImportReportRow("Geometry", f"L {_number(model.body_length_m, 'm')} · Ø {_number(model.diameter_m * 1000, 'mm', 1)}", f"L {_number(model.body_length_m, 'm')} · Ø {_number(model.diameter_m * 1000, 'mm', 1)}", "imported", "Airframe length, diameter, and reference area."),
-        ImportReportRow("Airframe/nose cone", f"Cnα {model.body_cn_alpha_per_rad:.3f}/rad · CP {_number(model.body_cp_m, 'm')}", f"Cnα {model.body_cn_alpha_per_rad:.3f}/rad · CP {_number(model.body_cp_m, 'm')}", "derived", "Barrowman contribution separated from the surfaces."),
+        ImportReportRow("Geometría", f"L {_number(model.body_length_m, 'm')} · Ø {_number(model.diameter_m * 1000, 'mm', 1)}", f"L {_number(model.body_length_m, 'm')} · Ø {_number(model.diameter_m * 1000, 'mm', 1)}", "importado", "Longitud, diámetro y área de referencia del fuselaje."),
+        ImportReportRow("Fuselaje/ojiva", f"Cnα {model.body_cn_alpha_per_rad:.3f}/rad · CP {_number(model.body_cp_m, 'm')}", f"Cnα {model.body_cn_alpha_per_rad:.3f}/rad · CP {_number(model.body_cp_m, 'm')}", "derivado", "Contribución Barrowman separada de las superficies."),
         ImportReportRow("Aletas fijas", f"Cnα {model.fixed_fin_cn_alpha_per_rad:.3f}/rad · CP {_number(model.fixed_fin_cp_m, 'm')}", f"Cnα {model.fixed_fin_cn_alpha_per_rad:.3f}/rad · CP {_number(model.fixed_fin_cp_m, 'm')}", "derivado", "Conjunto posterior identificado como aletas pasivas."),
         ImportReportRow("Canards", f"Cnα {model.canard_cn_alpha_per_rad:.3f}/rad · CP {_number(model.canard_cp_m, 'm')}", f"Cnα {model.canard_cn_alpha_per_rad:.3f}/rad · CP {_number(model.canard_cp_m, 'm')}", "derivado", "Conjunto delantero identificado como superficies de control."),
     ]
     if model.parachute_area_m2 is None:
-        rows.append(ImportReportRow("Parachute", "Not defined", "Sultana recovery", "replaced", "The project does not contain a usable parachute."))
+        rows.append(ImportReportRow("Paracaídas", "No definido", "Recuperación Sultana", "sustituido", "El proyecto no contiene un paracaídas utilizable."))
     else:
-        rows.append(ImportReportRow("Parachute", _number(model.parachute_area_m2, "m²"), _number(model.parachute_area_m2, "m²"), "imported", "Recovery-system area, Cd, and line count."))
+        rows.append(ImportReportRow("Paracaídas", _number(model.parachute_area_m2, "m²"), _number(model.parachute_area_m2, "m²"), "importado", "Área, Cd y número de líneas del sistema de recuperación."))
 
     reference_motor = None if simulation is None else simulation.motor
     if reference_motor is None:
-        rows.append(ImportReportRow("OpenRocket motor", "Not defined", "Unavailable", "ignored", "No motor reference exists in the simulation."))
+        rows.append(ImportReportRow("Motor OpenRocket", "No definido", "No disponible", "ignorado", "No existe una referencia de motor en la simulación."))
     elif rasp_motor is None:
-        rows.append(ImportReportRow("OpenRocket motor", f"{reference_motor.manufacturer} {reference_motor.designation}", "Missing .eng curve", "pending", "Link a compatible RASP curve to enable this motor."))
+        rows.append(ImportReportRow("Motor OpenRocket", f"{reference_motor.manufacturer} {reference_motor.designation}", "Falta curva .eng", "pendiente", "Vincula una curva RASP compatible para habilitar este motor."))
     else:
         rows.append(ImportReportRow("Motor OpenRocket", f"{reference_motor.manufacturer} {reference_motor.designation}", f"{rasp_motor.manufacturer} {rasp_motor.designation}", "importado", f"Curva SHA-256 {rasp_motor.sha256[:12]}… · impulso {rasp_motor.total_impulse_ns:.1f} N·s."))
     selected_label = "Motor OpenRocket (.eng)" if motor_id.startswith("openrocket:") else f"Motor local {motor_id}"
     selected_status: ImportStatus = "importado" if motor_id.startswith("openrocket:") and rasp_motor is not None else "sustituido"
-    rows.append(ImportReportRow("Selected propulsion", "Motor from ORK configuration", selected_label, selected_status, "The motor selector controls the curve and masses used by the core."))
+    rows.append(ImportReportRow("Propulsión utilizada", "Motor de la configuración ORK", selected_label, selected_status, "El selector de motor controla la curva y las masas usadas por el núcleo."))
 
     if environment_source == "openrocket" and simulation is not None:
-        rows.append(ImportReportRow("Environment", f"{simulation.atmosphere_model.upper()} · wind {_number(simulation.wind_speed_mps, 'm/s')}", "OpenRocket reference conditions", "imported", "Site, atmosphere, wind, and rail come from <simulation>."))
-        rows.append(ImportReportRow("Rail", _number(simulation.rail_length_m, "m"), _number(simulation.rail_length_m, "m"), "imported", "Length and orientation from the OpenRocket reference."))
+        rows.append(ImportReportRow("Entorno", f"{simulation.atmosphere_model.upper()} · viento {_number(simulation.wind_speed_mps, 'm/s')}", "Condiciones de referencia OpenRocket", "importado", "Sitio, atmósfera, viento y riel provienen de <simulation>."))
+        rows.append(ImportReportRow("Riel", _number(simulation.rail_length_m, "m"), _number(simulation.rail_length_m, "m"), "importado", "Longitud y orientación de la referencia OpenRocket."))
     else:
-        reference = "No simulation" if simulation is None else f"{simulation.atmosphere_model.upper()} · wind {_number(simulation.wind_speed_mps, 'm/s')}"
-        rows.append(ImportReportRow("Environment", reference, "Current map weather", "replaced", "The loaded location, terrain, and Open-Meteo profile remain active."))
+        reference = "Sin simulación" if simulation is None else f"{simulation.atmosphere_model.upper()} · viento {_number(simulation.wind_speed_mps, 'm/s')}"
+        rows.append(ImportReportRow("Entorno", reference, "Clima actual del mapa", "sustituido", "La ubicación, terreno y perfil Open-Meteo cargados permanecen activos."))
         rows.append(ImportReportRow("Riel", "Referencia ORK no aplicada", "Riel del escenario Sultana", "sustituido", "El entorno actual conserva el riel configurado localmente."))
     return tuple(rows)
 

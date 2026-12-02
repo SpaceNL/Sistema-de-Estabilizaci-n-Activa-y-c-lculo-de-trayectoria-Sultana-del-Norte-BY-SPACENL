@@ -19,13 +19,13 @@ class LocationService:
     async def resolve(self, query: str) -> GeocodedLocation:
         cleaned = query.strip()
         if not cleaned:
-            raise ValueError("Enter a location, for example: Guadalupe, Nuevo León")
+            raise ValueError("Escribe una ubicación, por ejemplo: Guadalupe, Nuevo León")
         async with httpx.AsyncClient(timeout=10.0) as client:
             response = await client.get("https://geocoding-api.open-meteo.com/v1/search", params={"name": cleaned, "count": 1, "language": "es", "format": "json"})
             response.raise_for_status()
         results = response.json().get("results", [])
         if not results:
-            raise ValueError(f"Location not found: {cleaned}")
+            raise ValueError(f"No se encontró la ubicación: {cleaned}")
         result = results[0]
         labels = [result.get("name", cleaned), result.get("admin1"), result.get("country")]
         return GeocodedLocation(

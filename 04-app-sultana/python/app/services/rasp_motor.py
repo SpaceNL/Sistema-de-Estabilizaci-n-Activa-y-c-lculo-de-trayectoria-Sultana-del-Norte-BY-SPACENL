@@ -1,4 +1,4 @@
-"""Validated, traceable reader for RASP ``.eng`'engine files."""
+"""Validated, traceable reader for RASP ``.eng`` motor files."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -9,7 +9,7 @@ import re
 
 
 class RaspMotorError(ValueError):
-    """Raised when a RASP motor file is invalid or does not match an ORK engine."""
+    """Raised when a RASP motor file is invalid or does not match an ORK motor."""
 
 
 @dataclass(frozen=True)
@@ -35,7 +35,7 @@ _MAX_ENG_BYTES = 2 * 1024 * 1024
 
 
 def normalize_motor_designation(value: str) -> str:
-    """Return the engine family without OpenRocket prefixes or delay suffixes."""
+    """Return the motor family without OpenRocket prefixes or delay suffixes."""
     normalized = re.sub(r"\s+", "", value).upper()
     normalized = re.sub(r"^HP-", "", normalized)
     return re.sub(r"-\d+(?:[A-Z]+)?$", "", normalized)
@@ -45,7 +45,7 @@ def _number(value: str, label: str, *, allow_zero: bool = False) -> float:
     try:
         parsed = float(value)
     except ValueError as exc:
-        raise RaspMotorError(f"{label} is not numeric") from exc
+        raise RaspMotorError(f"{label} no es numérico") from exc
     if not math.isfinite(parsed) or parsed < 0.0 or (parsed == 0.0 and not allow_zero):
         qualifier = "no negativo" if allow_zero else "positivo"
         raise RaspMotorError(f"{label} debe ser {qualifier}")
@@ -53,10 +53,10 @@ def _number(value: str, label: str, *, allow_zero: bool = False) -> float:
 
 
 def load_rasp_motor(path: str | Path) -> RaspMotor:
-    """Load one RASP engine without trusting its extension or numerical contents."""
+    """Load one RASP motor without trusting its extension or numeric contents."""
     source = Path(path).expanduser().resolve()
     if source.suffix.lower() != ".eng" or not source.is_file():
-        raise RaspMotorError("Select an existing motor file with the .eng extension")
+        raise RaspMotorError("Selecciona un archivo de motor existente con extensión .eng")
     if source.stat().st_size > _MAX_ENG_BYTES:
         raise RaspMotorError("El archivo .eng es demasiado grande")
     raw = source.read_bytes()
@@ -73,10 +73,10 @@ def load_rasp_motor(path: str | Path) -> RaspMotor:
     header = lines[0].split()
     if len(header) < 7:
         raise RaspMotorError(
-            "The .eng header requires designation, diameter, length, delays, masses, and manufacturer"
+            "El encabezado .eng requiere designación, diámetro, longitud, retardos, masas y fabricante"
         )
     designation = header[0]
-    diameter_m = _number(header[1], "diameter") / 1000.0
+    diameter_m = _number(header[1], "diámetro") / 1000.0
     length_m = _number(header[2], "longitud") / 1000.0
     delays = tuple(part for part in re.split(r"[,/]", header[3]) if part)
     propellant_mass = _number(header[4], "masa de propelente")
@@ -89,16 +89,16 @@ def load_rasp_motor(path: str | Path) -> RaspMotor:
     for line_number, line in enumerate(lines[1:], start=2):
         columns = line.split()
         if len(columns) != 2:
-            raise RaspMotorError(f"Line {line_number} must contain time and thrust")
-        time_s = _number(columns[0], f"time on line {line_number}", allow_zero=True)
+            raise RaspMotorError(f"La línea {line_number} debe contener tiempo y empuje")
+        time_s = _number(columns[0], f"tiempo de la línea {line_number}", allow_zero=True)
         try:
             thrust_n = float(columns[1])
         except ValueError as exc:
-            raise RaspMotorError(f"Thrust on line {line_number} is not numeric") from exc
+            raise RaspMotorError(f"El empuje de la línea {line_number} no es numérico") from exc
         if not math.isfinite(thrust_n):
-            raise RaspMotorError(f"Thrust on line {line_number} must be finite")
+            raise RaspMotorError(f"El empuje de la línea {line_number} debe ser finito")
         if thrust_n < 0.0:
-            raise RaspMotorError(f"Thrust cannot be negative on line {line_number}")
+            raise RaspMotorError(f"El empuje no puede ser negativo en la línea {line_number}")
         if points and time_s <= points[-1][0]:
             raise RaspMotorError("Los tiempos de la curva deben ser estrictamente crecientes")
         points.append((time_s, thrust_n))
@@ -147,10 +147,10 @@ def validate_motor_match(
     diameter_m: float,
     length_m: float,
 ) -> None:
-    """Reject a curve that cannot represent the engine referred by OpenRocket."""
+    """Reject a curve that cannot represent the motor referenced by OpenRocket."""
     if normalize_motor_designation(designation) != motor.normalized_designation:
         raise RaspMotorError(
-            f"Designation {motor.designation} does not match {designation}"
+            f"La designación {motor.designation} no coincide con {designation}"
         )
     if _manufacturer_key(manufacturer) != _manufacturer_key(motor.manufacturer):
         raise RaspMotorError(
@@ -158,7 +158,7 @@ def validate_motor_match(
         )
     if abs(diameter_m - motor.diameter_m) > 0.001:
         raise RaspMotorError(
-            f"The .eng diameter {motor.diameter_m * 1000:.1f} mm does not match {diameter_m * 1000:.1f} mm"
+            f"El diámetro .eng {motor.diameter_m * 1000:.1f} mm no coincide con {diameter_m * 1000:.1f} mm"
         )
     if abs(length_m - motor.length_m) > 0.002:
         raise RaspMotorError(

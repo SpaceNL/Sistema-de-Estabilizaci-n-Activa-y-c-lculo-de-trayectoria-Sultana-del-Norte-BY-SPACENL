@@ -1,0 +1,135 @@
+{
+  "source": "cohete_canards_ajustados.step",
+  "source_sha256": "0db3784a1773996b496fa73b8693d5f38ce0e692bc628af0d8d5b4bb7f9687a5",
+  "checks": [
+    {
+      "angle_deg": 0,
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 1.0739967724151636e-14,
+          "overlap_mm3": 0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0,
+          "overlap_mm3": 0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 8.131516293641283e-16,
+          "overlap_mm3": 0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 3.577867169202165e-15,
+          "overlap_mm3": 0
+        }
+      ]
+    },
+    {
+      "angle_deg": 5,
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0,
+          "overlap_mm3": 2.9549867682143667
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0,
+          "overlap_mm3": 2.954988979637521
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0,
+          "overlap_mm3": 2.8681429923552155
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0,
+          "overlap_mm3": 2.954985892487552
+        }
+      ]
+    },
+    {
+      "angle_deg": -5,
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0,
+          "overlap_mm3": 2.95493996674743
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0,
+          "overlap_mm3": 2.9549460681942104
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0,
+          "overlap_mm3": 2.868097988235212
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0,
+          "overlap_mm3": 2.95494817384749
+        }
+      ]
+    },
+    {
+      "angle_deg": 15,
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0,
+          "overlap_mm3": 2.4235405571903583
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0,
+          "overlap_mm3": 2.423565557917624
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0,
+          "overlap_mm3": 2.4235440361802914
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0,
+          "overlap_mm3": 2.423561769158773
+        }
+      ]
+    },
+    {
+      "angle_deg": -15,
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0,
+          "overlap_mm3": 2.4234984025162394
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0,
+          "overlap_mm3": 2.423494329823448
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0,
+          "overlap_mm3": 2.4235047282404807
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0,
+          "overlap_mm3": 2.423506026494415
+        }
+      ]
+    }
+  ],
+  "neutral_verified": true,
+  "sampled_deflections_collision_free": false,
+  "elapsed_s": 61.51228080003057,
+  "cfd_validated": false
+}

@@ -1,0 +1,1414 @@
+{
+  "source": "cohete_canards_con_holgura.step",
+  "source_sha256": "06f7fb3e57b7550e04de328565b6d1e9a0dab255b9d9660e4d8238e923ac62ca",
+  "independent_solids": 8,
+  "range_deg": [
+    -15,
+    15
+  ],
+  "checks": [
+    {
+      "angles_deg": [
+        -15.0,
+        -15.0,
+        -15.0,
+        -15.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15506288916249825,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.15506288916649877,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.15506288916649874,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.15506288916249827,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -14.0,
+        -14.0,
+        -14.0,
+        -14.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15414002383096775,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.15414002383496803,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.15397858900129965,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.1539785890012962,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -13.0,
+        -13.0,
+        -13.0,
+        -13.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15316943526950516,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.15316943527050436,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.15316943527050436,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.15316943526950516,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -12.0,
+        -12.0,
+        -12.0,
+        -12.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15312726226999335,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.1531272622709995,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.1531272622709995,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.15312726226996212,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -11.0,
+        -11.0,
+        -11.0,
+        -11.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15389441080932,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.1538944108103192,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.15389441081031918,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.15389441080932,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -10.0,
+        -10.0,
+        -10.0,
+        -10.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15524832171174058,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.15524832171574093,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.155248321715741,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.15524832171174055,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -9.0,
+        -9.0,
+        -9.0,
+        -9.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15894828052998858,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.1588838864509785,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.15888388645098542,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.15894828052998844,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -8.0,
+        -8.0,
+        -8.0,
+        -8.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.16422844994763133,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.16422844995362806,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.16422844995362812,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.1642284499476313,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -7.0,
+        -7.0,
+        -7.0,
+        -7.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.17200025684621442,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.17200025685520393,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.17200025685520387,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.17200025684621467,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -6.0,
+        -6.0,
+        -6.0,
+        -6.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.1822046695133625,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.18220466952235634,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.18220466952235623,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.18220466951336206,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -5.0,
+        -5.0,
+        -5.0,
+        -5.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.19577042381786783,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.19577042382685633,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.19577042382685636,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.19577042381786774,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -4.0,
+        -4.0,
+        -4.0,
+        -4.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.21327782338855245,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.2132778233915474,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.2132778233915473,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.21327782338855295,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -3.0,
+        -3.0,
+        -3.0,
+        -3.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.23478954332230303,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.2347895433312794,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.23478954333128285,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.23478954332230295,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -2.0,
+        -2.0,
+        -2.0,
+        -2.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.26118899065559575,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.26118899065858775,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.2611889906585876,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.2611889906555957,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.29282869579797316,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.2928121537905695,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.29281215379058234,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.29282869579797055,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.3299999999906192,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.3299931221465979,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.32999113447961564,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.3299911344750515,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.29282869579797705,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.2928286958029597,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.29281215379060466,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.292812153790622,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.26118899065560863,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.2611889906585971,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.2611889906585914,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.26118899065560963,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        3.0,
+        3.0,
+        3.0,
+        3.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.2347895433223095,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.23478954333128632,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.2347895433312863,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.2347895433223096,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.2132778233885619,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.21327782339155435,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.21327782339155427,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.21327782338855916,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        5.0,
+        5.0,
+        5.0,
+        5.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.19577042381786705,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.19577042382685597,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.1957704238268562,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.19577042381786766,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        6.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.18220466951336212,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.18220466952235612,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.18220466952235628,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.18220466951336178,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        7.0,
+        7.0,
+        7.0,
+        7.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.17200025684621467,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.17200025685521078,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.17200025685521092,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.17200025684621473,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        8.0,
+        8.0,
+        8.0,
+        8.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.1642284499476342,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.16422844995363142,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.1642284499536315,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.1642284499476345,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        9.0,
+        9.0,
+        9.0,
+        9.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.1589482805299884,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.15894828053598745,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.15888388645096518,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.15888388645099633,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        10.0,
+        10.0,
+        10.0,
+        10.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15524832171174383,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.15524832171574435,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.15524832171574446,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.15524832171174396,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        11.0,
+        11.0,
+        11.0,
+        11.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15389441080931998,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.15389441081031913,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.1538944108103192,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.15389441080931998,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        12.0,
+        12.0,
+        12.0,
+        12.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15312726226996906,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.1531272622709856,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.1531272622709995,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.15312726227000723,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        13.0,
+        13.0,
+        13.0,
+        13.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15316943526950516,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.15316943527050436,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.15316943527050436,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.15316943526950516,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        14.0,
+        14.0,
+        14.0,
+        14.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15414002383096775,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.15397858900130026,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.1539785890013211,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.15414002383096775,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        15.0,
+        15.0,
+        15.0,
+        15.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15506288916249492,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.15506288916649524,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.15506288916649524,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.1550628891624949,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -15.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15506288916249475,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.3299931221466066,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.3299911344796134,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.32999113447504635,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        15.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15506288916249494,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.3299931221466066,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.3299911344796134,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.32999113447504635,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        0.0,
+        -15.0,
+        0.0,
+        0.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.3299999999906227,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.1550628891664953,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.3299911344796134,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.32999113447504635,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        0.0,
+        15.0,
+        0.0,
+        0.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.3299999999906227,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.15506288916649527,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.3299911344796134,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.32999113447504635,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        0.0,
+        0.0,
+        -15.0,
+        0.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.3299999999906227,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.329993122146611,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.15506288916649524,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.32999113447504635,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        0.0,
+        0.0,
+        15.0,
+        0.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.3299999999906227,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.329993122146611,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.15506288916649527,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.32999113447504635,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        0.0,
+        0.0,
+        0.0,
+        -15.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.3299999999906227,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.329993122146611,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.32999113447961087,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.1550628891624948,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        0.0,
+        0.0,
+        0.0,
+        15.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.3299999999906227,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.329993122146611,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.32999113447961087,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.15506288916249492,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        15.0,
+        -15.0,
+        5.0,
+        -5.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.15506288916249494,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.1550628891664953,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.1957704238268527,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.19577042381787144,
+          "overlap_mm3": 0.0
+        }
+      ]
+    },
+    {
+      "angles_deg": [
+        -10.0,
+        7.0,
+        -3.0,
+        12.0
+      ],
+      "canards": [
+        {
+          "canard": 1,
+          "gap_mm": 0.1552483217117441,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 2,
+          "gap_mm": 0.17200025685521048,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 3,
+          "gap_mm": 0.2347895433312794,
+          "overlap_mm3": 0.0
+        },
+        {
+          "canard": 4,
+          "gap_mm": 0.15312726227000723,
+          "overlap_mm3": 0.0
+        }
+      ]
+    }
+  ],
+  "continuous_tube_clearance": [
+    {
+      "canard": 1,
+      "bore_radius_mm": 2.5,
+      "axis_alignment_error": 2.5357721585921175e-16,
+      "radial_plane_coordinate_bound_mm": 25.209698431310706,
+      "radial_coordinate_drift_bound_mm": 3.7306113369057934e-14,
+      "continuous_tube_separation_lower_bound_mm": 0.009698431310667551,
+      "verified": true
+    },
+    {
+      "canard": 2,
+      "bore_radius_mm": 2.5,
+      "axis_alignment_error": 2.303328157969556e-16,
+      "radial_plane_coordinate_bound_mm": 25.209698431307558,
+      "radial_coordinate_drift_bound_mm": 3.388641250602675e-14,
+      "continuous_tube_separation_lower_bound_mm": 0.009698431307524184,
+      "verified": true
+    },
+    {
+      "canard": 3,
+      "bore_radius_mm": 2.5,
+      "axis_alignment_error": 2.22044604925e-16,
+      "radial_plane_coordinate_bound_mm": 25.20969904567584,
+      "radial_coordinate_drift_bound_mm": 3.266705599394142e-14,
+      "continuous_tube_separation_lower_bound_mm": 0.009699045675807346,
+      "verified": true
+    },
+    {
+      "canard": 4,
+      "bore_radius_mm": 2.5,
+      "axis_alignment_error": 2.881811959274755e-16,
+      "radial_plane_coordinate_bound_mm": 25.20969857023921,
+      "radial_coordinate_drift_bound_mm": 4.2397028068056374e-14,
+      "continuous_tube_separation_lower_bound_mm": 0.009698570239166579,
+      "verified": true
+    }
+  ],
+  "continuous_other_part_exclusions": [
+    {
+      "parts": [
+        "canard_1",
+        "canard_2"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 13.420026240339372
+    },
+    {
+      "parts": [
+        "canard_1",
+        "canard_3"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 50.41939747698647
+    },
+    {
+      "parts": [
+        "canard_1",
+        "canard_4"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 13.42002641522504
+    },
+    {
+      "parts": [
+        "canard_2",
+        "canard_3"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 13.420027013714199
+    },
+    {
+      "parts": [
+        "canard_2",
+        "canard_4"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 50.41939700154669
+    },
+    {
+      "parts": [
+        "canard_3",
+        "canard_4"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 13.42002715264584
+    },
+    {
+      "parts": [
+        "canard_1",
+        "body_tag_6"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 312.4591325633089
+    },
+    {
+      "parts": [
+        "canard_1",
+        "body_tag_7"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 175.43889985112472
+    },
+    {
+      "parts": [
+        "canard_1",
+        "body_tag_8"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 195.4373411850856
+    },
+    {
+      "parts": [
+        "canard_2",
+        "body_tag_6"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 312.45913256331005
+    },
+    {
+      "parts": [
+        "canard_2",
+        "body_tag_7"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 175.43889985112583
+    },
+    {
+      "parts": [
+        "canard_2",
+        "body_tag_8"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 195.43734118508672
+    },
+    {
+      "parts": [
+        "canard_3",
+        "body_tag_6"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 312.45913333668807
+    },
+    {
+      "parts": [
+        "canard_3",
+        "body_tag_7"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 175.43890062450384
+    },
+    {
+      "parts": [
+        "canard_3",
+        "body_tag_8"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 195.43734195846474
+    },
+    {
+      "parts": [
+        "canard_4",
+        "body_tag_6"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 312.45913273819536
+    },
+    {
+      "parts": [
+        "canard_4",
+        "body_tag_7"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 175.43890002601114
+    },
+    {
+      "parts": [
+        "canard_4",
+        "body_tag_8"
+      ],
+      "swept_aabb_separation_lower_bound_mm": 195.43734135997204
+    }
+  ],
+  "continuous_clearance_method": "Conservative CAD bounding-box radial plane; bore-axis drift bound; swept AABB for +/-15 deg",
+  "sampled_deflections_collision_free": true,
+  "continuous_geometric_clearance_verified": true,
+  "motion_validated": true,
+  "mechanism_or_fabrication_validated": false,
+  "cfd_validated": false,
+  "elapsed_s": 122.76105220010504
+}

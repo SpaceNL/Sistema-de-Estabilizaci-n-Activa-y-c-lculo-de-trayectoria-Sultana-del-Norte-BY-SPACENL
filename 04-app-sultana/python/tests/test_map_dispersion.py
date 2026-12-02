@@ -17,5 +17,5 @@ def test_interactive_map_defines_distinct_dispersion_overlays() -> None:
     assert "window.setFlight" in page
     assert "window.setDispersion" in page
     assert "dispersion-fill" in page
-    assert "Estimated dispersion center" in page
-    assert "The shaded area contains approximately 95%" in page
+    assert "Centro estimado de dispersión" in page
+    assert "El área sombreada contiene aproximadamente 95%" in page

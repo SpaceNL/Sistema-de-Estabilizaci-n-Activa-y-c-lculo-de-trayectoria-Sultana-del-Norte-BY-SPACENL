@@ -1,4 +1,4 @@
-"""Physical with / without-canards OpenRocket pair validation."""
+"""Physical with/without-canards OpenRocket pair validation."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -116,13 +116,13 @@ def validate_variant_pair(
     with_source = with_project.model.source_path.resolve()
     without_source = without_project.model.source_path.resolve()
     if with_source == without_source:
-        raise VariantPairError("The same file was selected for both variants")
+        raise VariantPairError("Se seleccionó el mismo archivo para ambas variantes")
     if not with_project.model.has_canards and without_project.model.has_canards:
-        raise VariantPairError("The with-canard and without-canard files are reversed")
+        raise VariantPairError("Los archivos con y sin canards están invertidos")
     if not with_project.model.has_canards:
-        raise VariantPairError("The canard-equipped variant has no usable control surfaces")
+        raise VariantPairError("La variante con canards no contiene superficies de control utilizables")
     if without_project.model.has_canards:
-        raise VariantPairError("The canard-free variant still contains canards")
+        raise VariantPairError("La variante sin canards todavía contiene canards")
     incompatible: list[str] = []
     if not math.isclose(
         with_project.model.body_length_m,
@@ -135,16 +135,16 @@ def validate_variant_pair(
         without_project.model.diameter_m,
         abs_tol=0.0005,
     ):
-        incompatible.append("maximum diameter")
+        incompatible.append("diámetro máximo")
     if not _same_tail_fins(with_project, without_project):
         incompatible.append("aletas traseras")
     if not _same_recovery(with_project, without_project):
-        incompatible.append("recovery")
+        incompatible.append("recuperación")
     if not _same_motor_mount(with_project, without_project):
         incompatible.append("montaje del motor")
     if incompatible:
         raise VariantPairError(
-            "The models do not share the same base vehicle: " + ", ".join(incompatible)
+            "Los modelos no comparten el mismo cohete base: " + ", ".join(incompatible)
         )
     removed_mass = sum(
         component.mass_kg
@@ -162,7 +162,7 @@ def validate_variant_pair(
             without_value="Ausente",
             status="eliminado",
             allowed=True,
-            explanation="Canard/correction-system component removed.",
+            explanation="Componente del sistema de canards/corrección eliminado.",
         )
         for component in with_project.model.components
         if component.role in {"canard", "correction_system"}
@@ -199,25 +199,25 @@ def build_variant_pair_report(
     )
     return (
         VariantReportRow(
-            "Base geometry",
+            "Geometría base",
             f"L {with_model.body_length_m:.4f} m · Ø {with_model.diameter_m:.4f} m",
             f"L {without_model.body_length_m:.4f} m · Ø {without_model.diameter_m:.4f} m",
             "igual",
-            "Yes",
+            "Sí",
         ),
         VariantReportRow(
             "Masa seca",
             f"{with_model.dry_mass_kg:.6f} kg",
             f"{without_model.dry_mass_kg:.6f} kg",
             "modificado",
-            "Yes; each variant uses its own value",
+            "Sí; cada variante usa su propio valor",
         ),
         VariantReportRow(
-            "Canard and correction system",
+            "Sistema de canards y corrección",
             f"Instalado · {pair.removed_correction_mass_kg:.6f} kg",
             "Eliminado",
             "eliminado",
-            "Only in the canard-equipped variant",
+            "Sólo en la variante con canards",
         ),
         VariantReportRow(
             "Resultados <flightdata>",

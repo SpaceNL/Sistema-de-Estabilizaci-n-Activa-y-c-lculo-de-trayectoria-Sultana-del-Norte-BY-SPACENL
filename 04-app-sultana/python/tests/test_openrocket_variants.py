@@ -93,9 +93,9 @@ def test_pair_rejects_same_or_reversed_files() -> None:
     from app.services.openrocket_variants import VariantPairError, load_variant_pair
 
     with_path, without_path = openrocket.default_variant_paths(ROOT)
-    with pytest.raises(VariantPairError, match="same file"):
+    with pytest.raises(VariantPairError, match="mismo archivo"):
         load_variant_pair(with_path, with_path)
-    with pytest.raises(VariantPairError, match="reversed"):
+    with pytest.raises(VariantPairError, match="invertidos"):
         load_variant_pair(without_path, with_path)
 
 
@@ -150,7 +150,7 @@ def test_pair_rejects_different_recovery_or_motor_mount() -> None:
         pair.without_canards.model,
         parachute_area_m2=0.25,
     )
-    with pytest.raises(VariantPairError, match="recovery"):
+    with pytest.raises(VariantPairError, match="recuperación"):
         validate_variant_pair(
             pair.with_canards,
             replace(pair.without_canards, model=recovery_model),

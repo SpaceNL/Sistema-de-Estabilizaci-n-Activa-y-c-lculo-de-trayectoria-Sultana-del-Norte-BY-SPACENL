@@ -104,7 +104,7 @@ def test_variant_selection_requires_at_least_one_variant() -> None:
         "with_canards",
         "without_canards",
     )
-    with pytest.raises(ValueError, match="at least one variant"):
+    with pytest.raises(ValueError, match="al menos una variante"):
         VariantSelection(False, False).keys()
 
 
@@ -164,11 +164,11 @@ def test_config_builder_requires_exactly_one_environment_source() -> None:
         request_prediction=False,
         launch_site=(25.681, -100.311, 537.0),
     )
-    with pytest.raises(ValueError, match="exactly one environment source"):
+    with pytest.raises(ValueError, match="exactamente una fuente"):
         build_variant_configs(
             **common, weather_profile=None, openrocket_profile=None,
         )
-    with pytest.raises(ValueError, match="exactly one environment source"):
+    with pytest.raises(ValueError, match="exactamente una fuente"):
         build_variant_configs(
             **common,
             weather_profile=current_weather_fixture(),

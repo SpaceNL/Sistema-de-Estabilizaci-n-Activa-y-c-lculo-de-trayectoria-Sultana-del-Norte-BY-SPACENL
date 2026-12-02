@@ -217,9 +217,9 @@ class KuttaTab(QWidget):
         self._degraded_mode = False
         self._last_recovery_at = 0.0
 
-        title = QLabel("2D wind tunnel · local native execution")
+        title = QLabel("Túnel de viento 2D · ejecución nativa local")
         title.setStyleSheet("font-size: 15px; font-weight: 700; color: #ffae65;")
-        self.restart_button = QPushButton("Reboot tunnel")
+        self.restart_button = QPushButton("Reiniciar túnel")
         self.restart_button.clicked.connect(self.restart)
         toolbar = QHBoxLayout()
         toolbar.addWidget(title)
@@ -227,7 +227,7 @@ class KuttaTab(QWidget):
         toolbar.addWidget(self.restart_button)
 
         self.host = _NativeHost(self)
-        self.status = QLabel("The tunnel will start when this tab is opened.")
+        self.status = QLabel("El túnel se iniciará al abrir esta pestaña.")
         self.status.setWordWrap(True)
         self.status.setStyleSheet("color: #cfc4ba; padding: 4px 2px;")
 
@@ -261,14 +261,14 @@ class KuttaTab(QWidget):
         if self.process.state() != QProcess.ProcessState.NotRunning:
             return
         if sys.platform != "win32":
-            self.status.setText("The integrated Kutta tab requires Windows.")
+            self.status.setText("La pestaña integrada de Kutta requiere Windows.")
             self.restart_button.setEnabled(False)
             return
         executable = kutta_executable()
         if not executable.is_file():
             self.status.setText(
-                "tools/kutta/kutta.exe was not found. Run 'python build_kutta.py' "
-                "desde la carpeta del proyecto Sultana del Norte."
+                "No se encontró tools/kutta/kutta.exe. Ejecuta 'python build_kutta.py' "
+                "desde la carpeta Sultana."
             )
             return
 
@@ -283,7 +283,7 @@ class KuttaTab(QWidget):
         self._memory_samples.clear()
         self._maintenance_pending_until = 0.0
         self._maintenance_attempted = False
-        self.status.setText("Starting the native wind tunnel...")
+        self.status.setText("Iniciando el túnel de viento nativo…")
         self.restart_button.setEnabled(False)
         self.process.setWorkingDirectory(str(application_root()))
         self.process.setProgram(str(executable))
@@ -306,7 +306,7 @@ class KuttaTab(QWidget):
         self.stop()
         if not clear_kutta_session():
             self.status.setText(
-                "The previous state could not be deleted; the tunnel will keep the current session."
+                "No se pudo borrar el estado anterior; el túnel conservará la sesión actual."
             )
             self.restart_button.setEnabled(True)
             return
@@ -344,26 +344,26 @@ class KuttaTab(QWidget):
             self._memory_recovery_count += 1
             self.restart_button.setEnabled(False)
             self.status.setText(
-                "Kutta released memory cleanly "
-                f"({self._last_memory_mib:.0f} MiB). "
-                f"Completed recoveries: {self._memory_recovery_count}."
+                "Kutta liberó su memoria de forma controlada "
+                f"({self._last_memory_mib:.0f} MiB). Reiniciando automáticamente… "
+                f"Recuperaciones realizadas: {self._memory_recovery_count}."
             )
             self._restart_timer.start()
             return
         self.restart_button.setEnabled(True)
         if self._stopping:
-            self.status.setText(self._stop_reason or "Wind tunnel stopped.")
+            self.status.setText(self._stop_reason or "Túnel de viento detenido.")
         else:
             self._read_process_output()
             output = self._process_output.strip()
             detail = f" · {output[-300:]}" if output else ""
-            self.status.setText(f"Kutta finished with code {exit_code}{detail}")
+            self.status.setText(f"Kutta terminó con código {exit_code}{detail}")
 
     def _process_error(self, _error: object) -> None:
         self._window_timer.stop()
         self._memory_timer.stop()
         self.restart_button.setEnabled(True)
-        self.status.setText(f"Kutta could not be started: {self.process.errorString()}")
+        self.status.setText(f"No se pudo iniciar Kutta: {self.process.errorString()}")
 
     def _check_memory(self) -> None:
         """Act only on sustained growth after the renderer warm-up."""
@@ -394,8 +394,8 @@ class KuttaTab(QWidget):
                 self._maintenance_pending_until = now + KUTTA_MAINTENANCE_SETTLE_SECONDS
                 self.process.write(b"MAINTENANCE\n")
                 self.status.setText(
-                    "Windows reported little memory available during the warming. "
-                    "Kutta reduced the graphic load without reopening or changing the scene."
+                    "Windows reportó poca memoria disponible durante el calentamiento. "
+                    "Kutta redujo la carga gráfica sin reiniciar ni cambiar la escena."
                 )
             return
         if now < self._maintenance_pending_until:
@@ -417,8 +417,8 @@ class KuttaTab(QWidget):
             self._maintenance_pending_until = now + KUTTA_MAINTENANCE_SETTLE_SECONDS
             self.process.write(b"MAINTENANCE\n")
             self.status.setText(
-                f"Kutta detected sustained growth ({used_mib:.0f} MiB). "
-                "Reload textures and activate reduced visualization without reboot..."
+                f"Kutta detectó crecimiento sostenido ({used_mib:.0f} MiB). "
+                "Liberando texturas y activando visualización reducida sin reiniciar…"
             )
             return
 
@@ -429,7 +429,7 @@ class KuttaTab(QWidget):
             self._memory_baseline_bytes = private_bytes
             self._memory_samples.clear()
             self.status.setText(
-                "Kutta remains in reduced visual mode; another reboot was avoided "
+                "Kutta permanece en modo visual reducido; se evitó otro reinicio "
                 "durante el periodo de seguridad de diez minutos."
             )
             return
@@ -438,8 +438,8 @@ class KuttaTab(QWidget):
         self._last_recovery_at = now
         self._auto_restart_pending = True
         self._stop_reason = (
-            "Kutta confirmed sustained growth after maintenance: "
-            f"{used_mib:.0f} MiB. The same session will be restored in a reduced way."
+            "Kutta confirmó crecimiento sostenido después del mantenimiento: "
+            f"{used_mib:.0f} MiB. Se restaurará la misma sesión en modo reducido."
         )
         self.stop(preserve_auto_restart=True)
 
@@ -447,7 +447,7 @@ class KuttaTab(QWidget):
         self._polls += 1
         if self._polls >= self._MAX_POLLS:
             self._window_timer.stop()
-            self.status.setText("Kutta started, but her native window didn't show up in 12 seconds.")
+            self.status.setText("Kutta inició, pero su ventana nativa no apareció en 12 segundos.")
             self.restart_button.setEnabled(True)
 
     def _read_process_output(self) -> None:
@@ -465,7 +465,7 @@ class KuttaTab(QWidget):
                 self._memory_baseline_bytes = current
             self._memory_samples.clear()
             self.status.setText(
-                "Graphical maintenance completed without restart. "
+                "Mantenimiento gráfico completado sin reiniciar. "
                 "La escena y los controles se conservaron."
             )
         marker = "KUTTA_EMBEDDED hwnd="
@@ -478,9 +478,9 @@ class KuttaTab(QWidget):
         self._window_timer.stop()
         self.restart_button.setEnabled(True)
         self.status.setText(
-            "Kutta is integrated as a desktop application. Keys: ↑ / ↓ angle, "
-            "Tab profile, V field, S lines, Space pause and E editor. "
-            f"Automatic memory recoveries: {self._memory_recovery_count}."
+            "Kutta está integrado como aplicación de escritorio. Teclas: ↑/↓ ángulo, "
+            "Tab perfil, V campo, S líneas, Espacio pausa y E editor. "
+            f"Recuperaciones automáticas de memoria: {self._memory_recovery_count}."
         )
 
     def closeEvent(self, event: object) -> None:
@@ -490,7 +490,7 @@ class KuttaTab(QWidget):
 
 def _user32() -> ctypes.WinDLL:
     if sys.platform != "win32":
-        raise OSError("Win32 is not available in this system.")
+        raise OSError("Win32 no está disponible en este sistema.")
     return ctypes.WinDLL("user32", use_last_error=True)
 
 

@@ -21,7 +21,7 @@ from app.services.rasp_motor import RaspMotor, RaspMotorError, load_rasp_motor, 
 
 
 class OpenRocketImportDialog(QDialog):
-    """Review OpenRocket substitutions and optionally link a RASP - The engine's curve."""
+    """Review OpenRocket substitutions and optionally link a RASP motor curve."""
 
     def __init__(
         self,
@@ -31,20 +31,20 @@ class OpenRocketImportDialog(QDialog):
         parent=None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Review OpenRocket Import")
+        self.setWindowTitle("Revisar importación OpenRocket")
         self.resize(1050, 560)
         self._project = project
         self._motor = motor
         layout = QVBoxLayout(self)
         summary = QLabel(
-            "Check which values will be imported, which are derived and which will be "
-            "replaced before activating the model."
+            "Revisa qué valores se importarán, cuáles se derivaron y cuáles serán "
+            "sustituidos antes de activar el modelo."
         )
         summary.setWordWrap(True)
         layout.addWidget(summary)
         self.table = QTableWidget(0, 5, self)
         self.table.setHorizontalHeaderLabels(
-            ["Parameter", "OpenRocket", "Value used", "State", "Explanation"]
+            ["Parámetro", "OpenRocket", "Valor utilizado", "Estado", "Explicación"]
         )
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -56,7 +56,7 @@ class OpenRocketImportDialog(QDialog):
         self.motor_status = QLabel()
         self.motor_status.setWordWrap(True)
         layout.addWidget(self.motor_status)
-        self.eng_button = QPushButton("Load engine curve .eng...")
+        self.eng_button = QPushButton("Cargar curva de motor .eng…")
         self.eng_button.clicked.connect(self._choose_motor)
         layout.addWidget(self.eng_button)
         buttons = QDialogButtonBox(
@@ -64,7 +64,7 @@ class OpenRocketImportDialog(QDialog):
             parent=self,
         )
         buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Confirmar")
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancel")
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancelar")
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
@@ -94,12 +94,12 @@ class OpenRocketImportDialog(QDialog):
     def _update_motor_status(self) -> None:
         if self._motor is None:
             self.motor_status.setText(
-                "The remaining OpenRocket engine: the .ork contains only identification; "
-                "can confirm using an engine KNSB or load the .eng. curve."
+                "Motor OpenRocket pendiente: el .ork sólo contiene identificación; "
+                "puedes confirmar usando un motor KNSB o cargar la curva .eng."
             )
             return
         self.motor_status.setText(
-            f"valid curve: {self._motor.manufacturer} {self._motor.designation} · "
+            f"Curva válida: {self._motor.manufacturer} {self._motor.designation} · "
             f"{self._motor.total_impulse_ns:.1f} N·s · {self._motor.burn_time_s:.3f} s · "
             f"SHA-256 {self._motor.sha256[:12]}…"
         )
@@ -107,9 +107,9 @@ class OpenRocketImportDialog(QDialog):
     def _choose_motor(self) -> None:
         path, _selected = QFileDialog.getOpenFileName(
             self,
-            "Load curve RASP",
+            "Cargar curva RASP",
             "",
-            "Motores RASP (* .eng);; All files (*)",
+            "Motores RASP (*.eng);;Todos los archivos (*)",
         )
         if not path:
             return
@@ -118,7 +118,7 @@ class OpenRocketImportDialog(QDialog):
             profile = self._project.simulation
             reference = None if profile is None else profile.motor
             if reference is None:
-                raise RaspMotorError("OpenRocket simulation does not declare an engine to validate the curve")
+                raise RaspMotorError("La simulación OpenRocket no declara un motor para validar la curva")
             validate_motor_match(
                 candidate,
                 manufacturer=reference.manufacturer,
@@ -127,7 +127,7 @@ class OpenRocketImportDialog(QDialog):
                 length_m=reference.length_m,
             )
         except (OSError, RaspMotorError) as exc:
-            QMessageBox.warning(self, "Incompatible .eng curve", str(exc))
+            QMessageBox.warning(self, "Curva .eng incompatible", str(exc))
             return
         self._motor = candidate
         self.set_report_rows(

@@ -21,28 +21,13 @@ def test_application_has_only_sultana_project_identity() -> None:
     assert application_identity_errors == []
 
 
-def test_windows_build_uses_public_product_name() -> None:
-    build_script = REPOSITORY_ROOT / "04-app-sultana" / "build_exe.py"
-
-    namespace = runpy.run_path(str(build_script), run_name="sultana_build_contract")
-
-    assert namespace["EXECUTABLE"].name == "Sultana-del-Norte.exe"
-
-
-def test_windows_build_supports_a_portable_directory() -> None:
-    build_script = REPOSITORY_ROOT / "04-app-sultana" / "build_exe.py"
-
-    namespace = runpy.run_path(str(build_script), run_name="sultana_build_contract")
-    command = namespace["pyinstaller_command"](
-        REPOSITORY_ROOT / "build" / "sultana_core.pyd",
-        REPOSITORY_ROOT / "tools" / "kutta.exe",
-        mode="onedir",
+def test_windows_preview_has_a_versioned_build_and_a_packaged_demonstration() -> None:
+    application_root = REPOSITORY_ROOT / "04-app-sultana"
+    namespace = runpy.run_path(
+        str(application_root / "build_exe.py"), run_name="sultana_build_contract"
     )
-
-    assert "--onedir" in command
-    assert "--onefile" not in command
-    assert namespace["PORTABLE_EXECUTABLE"].name == "Sultana-del-Norte.exe"
-    assert namespace["PORTABLE_EXECUTABLE"].parent.name == "Sultana-del-Norte"
+    for path in namespace["CFD_DEMO_FILES"]:
+        assert (application_root / "examples/cfd-demo" / path).is_file()
 
 
 def test_application_metadata_matches_release_version() -> None:
@@ -51,6 +36,6 @@ def test_application_metadata_matches_release_version() -> None:
     cmake = (application_root / "CMakeLists.txt").read_text(encoding="utf-8")
     cmake_version = re.search(r"project\(sultana_flight_simulator VERSION ([0-9.]+)", cmake)
 
-    assert metadata["project"]["version"] == "1.1.0"
+    assert metadata["project"]["version"] == "1.2.0"
     assert cmake_version is not None
-    assert cmake_version.group(1) == "1.1.0"
+    assert cmake_version.group(1) == "1.2.0"

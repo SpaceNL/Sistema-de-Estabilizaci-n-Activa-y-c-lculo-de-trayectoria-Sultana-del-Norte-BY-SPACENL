@@ -1,0 +1,8 @@
+{
+  "step_sha256": "d02dec3367b0d03ccc17103ab447c30a05b428c8d0f339ea07399440a0892767",
+  "checks": [],
+  "motion_validated": false,
+  "note": "Internal-void CAD revision; no new motion campaign. Exterior and canard entity definitions unchanged. Prior motion report archived, not relabeled.",
+  "previous_step_sha256": "47372b29177bfc11e8ff42d5a88d4867ea474dab757f9fc66db821f1ec72d1e6",
+  "previous_report": "cohete_cfd_cerrado.motion.json"
+}

@@ -1,0 +1,14 @@
+{
+  "status": "completed",
+  "solver_returncode": 0,
+  "wall_time_s": 233.89825410000049,
+  "runtime": {
+    "kind": "native",
+    "executable": "SU2_CFD.exe",
+    "mpi": "",
+    "distribution": "",
+    "parallelism": "openmp"
+  },
+  "acceptance_status": "rejected",
+  "detail": "SU2 completed. The saved field is available for diagnosis."
+}

@@ -1,0 +1,17 @@
+caso,estado,detalle,evidencia
+Control macizo · 1500 iteraciones,Rechazado,"El solver terminó. RMS de ω ≈ 4,199; no cumple el criterio de convergencia.",01-reference/reference.json
+Control macizo · 251 iteraciones,Solo diagnóstico,"RMS de ω ≈ 4,233. Referencia de comparación corta.",resultado-actual.md
+Volumen con bloques C3 · 251 iteraciones,Rechazado para promoción,"627.196 tetraedros. RMS de ω ≈ 734,228. El volumen auditado no acredita convergencia.",resultado-actual.md
+Candidato con variante C1 · 251 iteraciones,Rechazado para promoción,"RMS de ω ≈ 230,743. La mejora local frente al candidato anterior no superó las comprobaciones frente al control macizo.",07-c1-local/relocation-diagnostic-decision.json
+Candidato con variante C4 · 251 iteraciones,Rechazado para promoción,"RMS de ω ≈ 138,856. No superó los criterios de comparación frente al control macizo.",10-c4-pair/pair-diagnostic-decision.json
+Neutro oficial · repetición 1,No ensayado,Sin corrida oficial de aceptación en esta campaña.,campaign.json · etapa 9
+Neutro oficial · repetición 2,No ensayado,Sin corrida oficial de aceptación en esta campaña.,campaign.json · etapa 9
+C1 · −5°,No ensayado,La campaña de deflexiones requería dos neutros aceptados.,campaign.json · etapa 10
+C1 · +5°,No ensayado,La campaña de deflexiones requería dos neutros aceptados.,campaign.json · etapa 10
+C2 · −5°,No ensayado,La campaña de deflexiones requería dos neutros aceptados.,campaign.json · etapa 10
+C2 · +5°,No ensayado,La campaña de deflexiones requería dos neutros aceptados.,campaign.json · etapa 10
+C3 · −5°,No ensayado,La campaña de deflexiones requería dos neutros aceptados.,campaign.json · etapa 10
+C3 · +5°,No ensayado,La campaña de deflexiones requería dos neutros aceptados.,campaign.json · etapa 10
+C4 · −5°,No ensayado,La campaña de deflexiones requería dos neutros aceptados.,campaign.json · etapa 10
+C4 · +5°,No ensayado,La campaña de deflexiones requería dos neutros aceptados.,campaign.json · etapa 10
+Caso histórico combinado · nueva corrida,No ensayado,Sin reproducción del caso histórico en esta campaña.,campaign.json · etapa 10

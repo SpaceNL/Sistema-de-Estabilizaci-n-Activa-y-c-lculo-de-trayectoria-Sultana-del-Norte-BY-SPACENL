@@ -1,4 +1,9 @@
-"""Install dependencies, compile the core, run all tests and optionally open the IU. Use: python run _ all.py # prepares and verifies all python run _ all.py --launch # also opens the application when you finish python run _ all.py --no-install # reuse the existing environment
+"""Instala dependencias, compila el núcleo, ejecuta todas las pruebas y opcionalmente abre la UI.
+
+Uso:
+    python run_all.py            # prepara y verifica todo
+    python run_all.py --launch   # además abre la aplicación al terminar
+    python run_all.py --no-install  # reutiliza el entorno existente
 """
 from __future__ import annotations
 
@@ -32,7 +37,7 @@ def ensure_environment(skip_install: bool) -> Path:
     if not skip_install:
         run([str(python), "-m", "pip", "install", "--upgrade", "pip"])
         run([str(python), "-m", "pip", "install", "cmake>=3.24", "ninja>=1.11"])
-        run([str(python), "-m", "pip", "install", "-e", ".[3d,export,dev]"])
+        run([str(python), "-m", "pip", "install", "-e", ".[3d,cfd,export,dev]"])
     return python
 
 
@@ -78,7 +83,7 @@ def main() -> int:
         environment = build_and_test(python)
         print("\n[OK] Dependencias instaladas, Kutta y núcleo compilados, y todas las pruebas pasaron.")
         if args.launch:
-            print("[CFD] La interfaz abre sin esperar Docker. Inicia Docker Desktop solo antes de ejecutar un caso CFD.")
+            print("[CFD] Backend SU2 + TetGen/Gmsh. Instalación y validación pendiente del CAD según docs/SU2_CFD.md.")
             run([str(python), "-m", "app.main"], environment=environment)
     except (subprocess.CalledProcessError, RuntimeError) as exc:
         print(f"\n[ERROR] Fallo la preparacion: {exc}", file=sys.stderr)

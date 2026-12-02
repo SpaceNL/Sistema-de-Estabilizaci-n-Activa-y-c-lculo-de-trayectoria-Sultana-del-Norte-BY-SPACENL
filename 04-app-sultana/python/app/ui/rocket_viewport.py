@@ -48,7 +48,7 @@ class RocketViewport(QWidget):
             self._load_rocket_model()
             layout.addWidget(self._plotter.interactor)
         except ImportError:
-            fallback = QLabel("3D view not available. Run run _ all.py to install PyVista and VTK.")
+            fallback = QLabel("Vista 3D no disponible. Ejecuta run_all.py para instalar PyVista y VTK.")
             fallback.setWordWrap(True); layout.addWidget(fallback)
 
     def set_rendering_enabled(self, enabled: bool) -> None:
@@ -144,7 +144,7 @@ class RocketViewport(QWidget):
         self._visual_scale = max(12.0, self._extent * 0.090)
         self._plotter.clear(); self._clear_dynamic_actor_cache(); self._plotter.set_background("#2c83ba", top="#d8f3ff"); self._plotter.add_axes(line_width=2)
         self._add_world(np.asarray([[0.0, 0.0, 0.0]], dtype=float))
-        self._plotter.add_text("Textured 3D map: Drag the top map to update it", font_size=10, color="#102030", name="title")
+        self._plotter.add_text("Mapa 3D texturizado: arrastra el mapa superior para actualizarlo", font_size=10, color="#102030", name="title")
         self._set_orbit_camera(np.array([0.0, 0.0, 0.0]), min(max(self._extent * 0.9, 85.0), 420.0))
         self._render_scene()
 
@@ -200,8 +200,8 @@ class RocketViewport(QWidget):
             "without_canards": "#2684ff",
         }
         labels = {
-            "with_canards": "WITH CANARDS",
-            "without_canards": "WITHOUT CANARDS",
+            "with_canards": "CON CANARDS",
+            "without_canards": "SIN CANARDS",
         }
         for key, samples in variant_samples.items():
             points = np.asarray(
@@ -238,7 +238,7 @@ class RocketViewport(QWidget):
             )
             self._plotter.add_point_labels(
                 [points[-1]],
-                [f"LANDING · {labels[key]}"],
+                [f"ATERRIZAJE · {labels[key]}"],
                 point_size=0,
                 font_size=11,
                 text_color="#3b2a16",
@@ -252,14 +252,14 @@ class RocketViewport(QWidget):
         )
         self._plotter.add_point_labels(
             [launch],
-            ["LAUNCH"],
+            ["DESPEGUE"],
             point_size=0,
             font_size=13,
             text_color="#3b2a16",
             name="launch-label",
         )
         self._plotter.add_text(
-            "Comparative 3D scene: orange with canards · blue without canards",
+            "Escena 3D comparativa: naranja con canards · azul sin canards",
             font_size=10,
             color="#102030",
             name="title",
@@ -298,7 +298,7 @@ class RocketViewport(QWidget):
             self._plotter.add_mesh(map_plane, texture=texture, name="satellite-map", lighting=False)
             zoom = getattr(self._terrain, "zoom", None)
             detail = f" (zoom {zoom})" if zoom is not None else ""
-            self._plotter.add_text(f"3D map: {self._terrain.attribution}{detail}", position="lower_left", font_size=8, color="#203040", name="map-attribution")
+            self._plotter.add_text(f"Mapa 3D: {self._terrain.attribution}{detail}", position="lower_left", font_size=8, color="#203040", name="map-attribution")
         else:
             ground = self._pv.Plane(center=center, direction=(0, 0, 1), i_size=ground_size, j_size=ground_size)
             self._plotter.add_mesh(ground, color="#507a39", opacity=0.96, name="ground")

@@ -79,7 +79,7 @@ def _interval(values: list[float]) -> tuple[float, float]:
 
 def ellipse_dimensions_label(semi_axes_95_m: tuple[float, float, float]) -> str:
     major, minor, _ = semi_axes_95_m
-    return f"95% ellipse — semi-axes: {major:.0f} × {minor:.0f} m; full extent: {2 * major:.0f} × {2 * minor:.0f} m"
+    return f"Elipse 95% — semiejes: {major:.0f} × {minor:.0f} m; extensión total: {2 * major:.0f} × {2 * minor:.0f} m"
 
 
 def prepare_monte_carlo_config(
@@ -106,7 +106,7 @@ def generate_draws(
 ) -> tuple[PerturbationDraw, ...]:
     """Consume the random generator once and retain reproducible paired draws."""
     if runs <= 0:
-        raise ValueError("The number of runs must be positive")
+        raise ValueError("El número de corridas debe ser positivo")
     rng = np.random.default_rng(seed)
     return tuple(
         PerturbationDraw(
@@ -307,8 +307,8 @@ def run_paired_monte_carlo(
             progress(index + 1, runs)
     if len(successful_draws) < 10:
         raise RuntimeError(
-            "Paired Monte Carlo requires at least 10 valid pairs; "
-            f"only {len(successful_draws)} were obtained"
+            "Monte Carlo pareado requiere al menos 10 pares válidos; "
+            f"se obtuvieron {len(successful_draws)}"
         )
     return PairedMonteCarloSummary(
         with_canards=_summary_from_records(

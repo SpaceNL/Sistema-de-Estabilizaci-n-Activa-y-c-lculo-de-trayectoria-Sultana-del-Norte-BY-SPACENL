@@ -70,11 +70,11 @@ def test_import_dialog_renders_all_five_report_columns() -> None:
 
     assert dialog.table.columnCount() == 5
     assert [dialog.table.horizontalHeaderItem(index).text() for index in range(5)] == [
-        "Parameter",
+        "Parámetro",
         "OpenRocket",
-        "Value used",
-        "State",
-        "Explanation",
+        "Valor utilizado",
+        "Estado",
+        "Explicación",
     ]
 
 

@@ -25,3 +25,9 @@ Original software is licensed under [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later
 Commercial modules, ICs, vendor symbols/footprints, vendor models, screenshots of third-party applications, cited publications and third-party marks are not claimed as original Space NL work. Preserve any supplied notices; attribution alone is not a license grant. Before redistributing an independently sourced asset, verify its upstream permissions. The repository's own integration designs and explanatory contributions are covered by the root license mapping.
 
 This source-tree licensing update does not rebuild or audit previously published executable bundles. Dependency compliance must also be checked when preparing a new binary distribution.
+
+## Windows preview distribution
+
+The release includes notices for bundled libraries and upstream source links. SU2 is the official Windows x64/OpenMP 8.5.0 binary. The application uses Qt and PySide6 6.11.1. Qt WebEngine publishes additional notices for Chromium and its dependencies. [SU2](https://github.com/su2code/SU2/releases/tag/v8.5.0) · [Qt WebEngine](https://doc.qt.io/qt-6.11/qtwebengine-licensing.html) · [Qt 6.11.1 source](https://download.qt.io/official_releases/qt/6.11/6.11.1/submodules/)
+
+The presentation credits NASA Glenn for educational media in the speaker notes. [NASA media usage](https://www.nasa.gov/nasa-brand-center/images-and-media/)

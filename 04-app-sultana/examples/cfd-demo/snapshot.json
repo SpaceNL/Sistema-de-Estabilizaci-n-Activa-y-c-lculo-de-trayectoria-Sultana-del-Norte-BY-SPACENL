@@ -1,0 +1,90 @@
+{
+  "case_dir": ".",
+  "stage": "main",
+  "iteration": 499,
+  "elapsed_s": 1.2931685999974434,
+  "captured_unix_s": 1794432911.0714061,
+  "vtk_path": "volume.vtu",
+  "surface_vtk_path": "surface.vtu",
+  "available_fields": [
+    "Pressure",
+    "Velocity",
+    "Turb_Kin_Energy",
+    "Omega",
+    "Pressure_Coefficient",
+    "Density",
+    "Laminar_Viscosity",
+    "Heat_Capacity",
+    "Thermal_Conductivity",
+    "Temperature",
+    "Skin_Friction_Coefficient",
+    "Heat_Flux",
+    "Y_Plus",
+    "Eddy_Viscosity",
+    "Vorticity",
+    "Q_Criterion",
+    "U",
+    "pressure_pa",
+    "p",
+    "k",
+    "wallShearStress",
+    "vorticity",
+    "Q"
+  ],
+  "canard_deg": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "inlet_velocity_body_mps": [
+    -4.189,
+    0.0,
+    0.0
+  ],
+  "center_of_gravity_body_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "air_density_kg_m3": 1.108397366955471,
+  "loads_iteration": 499,
+  "force_n": [
+    -0.02839742713662419,
+    -0.0021164603088538085,
+    0.0011354453706378298
+  ],
+  "moment_nm": [
+    -9.22058048145148e-05,
+    -0.0005831724914610543,
+    0.0001545267113723049
+  ],
+  "residuals": [
+    [
+      "rms[P]",
+      -6.621047309
+    ],
+    [
+      "rms[U]",
+      -6.632786154
+    ],
+    [
+      "rms[V]",
+      -6.571530301
+    ],
+    [
+      "rms[W]",
+      -6.566396344
+    ],
+    [
+      "rms[k]",
+      -6.921443919
+    ],
+    [
+      "rms[w]",
+      -1.783866151
+    ]
+  ],
+  "physical_time_s": null,
+  "provisional": true
+}

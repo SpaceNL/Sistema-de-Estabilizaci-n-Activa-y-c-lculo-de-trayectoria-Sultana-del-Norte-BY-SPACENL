@@ -11,13 +11,10 @@ import zipfile
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import Qt
 
-from app.services.cfd import (CANARD_ZONE_BOXES, CanardMotionInterval, CfdCaseRequest, CfdResult, CfdRunFailure, DockerStatus, _motion_table,
-                               _force_stability_ratio, _preliminary_local_result, _residual_ratio, cfd_failure_detail, collapsed_timestep, detect_canard_motion_intervals,
-                               docker_command, export_result_bundle, parse_result, prepare_case, run_case,
-                               mesh_preflight_passes, recovery_force_from_cds,
-                               schedule_for_motion_interval, select_execution_backend, speed_schedule_for_motion_interval,
-                               select_flight_phase_snapshots, select_representative_snapshots, validate_canard_zone_boxes,
-                               vector_schedule_for_motion_interval)
+from app.services.cfd import (CanardMotionInterval, CfdCaseRequest, CfdResult, CfdRunFailure,
+    detect_canard_motion_intervals, export_result_bundle, parse_result, prepare_case, run_case,
+    recovery_force_from_cds, schedule_for_motion_interval, speed_schedule_for_motion_interval,
+    select_flight_phase_snapshots, select_representative_snapshots, vector_schedule_for_motion_interval)
 from app.services.config_loader import load_scenario
 from app.services.scenario_store import save_laboratory_scenario
 import app.ui.cfd_tab as cfd_tab_module
@@ -36,59 +33,15 @@ def _request() -> CfdCaseRequest:
     return CfdCaseRequest("prueba cfd", "steady", 42.0, 3.0, 1.0, 0.0, (1.0, -1.0, -1.0, 1.0), False)
 
 
-def test_cfd_case_is_prepared_with_safe_docker_command(tmp_path: Path) -> None:
-    case_dir = prepare_case(tmp_path, _request())
-    # tmp root deliberately has no OBJ: case creation remains testable without VTK.
-    assert (case_dir / "system" / "controlDict").is_file()
-    assert "simpleFoam" in (case_dir / "system" / "controlDict").read_text(encoding="utf-8")
-    command = docker_command(case_dir, _request())
-    assert command[:2] == [command[0], "run"]
-    assert "--cpus" in command and "--memory" in command and f"FOAM_NPROCS={_request().cores}" in command and "bash" in command
-    allrun = (case_dir / "Allrun").read_text(encoding="utf-8")
-    assert "decomposePar -force" in allrun
-    assert "snappyHexMesh -overwrite" in allrun
-    assert "decomposePar -force" in allrun.split("snappyHexMesh -overwrite", 1)[1]
-    assert "checkMesh -parallel" in allrun and "mpirun" in allrun
-    assert "simpleFoam -parallel" in allrun
-    assert "surfaceCheck constant/triSurface/rocket.stl" in allrun
-    assert "CFD_PRECHECK_GEOMETRY_ERROR" in allrun and "CFD_PRECHECK_MESH_ERROR" in allrun
-    assert "checkMesh -meshQuality | tee mesh-preflight.log" in allrun
-    assert "minFaceWeight 0.05" in (case_dir / "system" / "meshQualityDict").read_text(encoding="utf-8")
+def test_friction_layer_is_unavailable_without_resolved_viscous_force():
+    viewport = CfdViewport.__new__(CfdViewport)
+    viewport._cfd_available_fields = {"velocity": "U"}
+    viewport._cfd_frames = (SimpleNamespace(force_n=(1, 2, 3), viscous_force_n=None),)
+    assert not viewport.cfd_available_layers()["friction"]
 
 
-def test_selected_cad_stl_is_copied_into_the_audited_case_and_missing_input_is_rejected(tmp_path: Path) -> None:
-    source = tmp_path / "cohete-cad.stl"
-    source.write_text("solid rocket\nendsolid rocket\n", encoding="utf-8")
-    request = CfdCaseRequest("cad", "steady", 25, 0, 0, 0, (0, 0, 0, 0), False, rocket_stl_path=str(source))
-    case_dir = prepare_case(tmp_path, request)
-    assert (case_dir / "constant/triSurface/rocket.stl").read_bytes() == source.read_bytes()
-    missing = CfdCaseRequest("sin-cad", "steady", 25, 0, 0, 0, (0, 0, 0, 0), False, rocket_stl_path=str(tmp_path / "ausente.stl"))
-    with pytest.raises(ValueError, match="existing STL file"):
-        prepare_case(tmp_path, missing)
-    assert not (tmp_path / "out/cfd/sin-cad").exists()
 
 
-def test_collapsed_timestep_is_detected_before_a_cfd_job_loops_indefinitely() -> None:
-    assert collapsed_timestep("deltaT = 5.71128e-36") == pytest.approx(5.71128e-36)
-    assert collapsed_timestep("deltaT = 0.0001") is None
-    assert collapsed_timestep("Time = 0.0272811") is None
-
-
-def test_exit_134_reports_the_openfoam_phase_log_and_recovers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    class FailedProcess:
-        stdout = iter(("Exec : checkMesh -parallel\n", "FOAM aborting\n"))
-        returncode = 134
-
-        @staticmethod
-        def wait() -> int:
-            return 134
-
-    import app.services.cfd as cfd_module
-    monkeypatch.setattr(cfd_module, "docker_status", lambda: DockerStatus(True, "Docker listo", True))
-    monkeypatch.setattr(cfd_module.subprocess, "Popen", lambda *_args, **_kwargs: FailedProcess())
-    with pytest.raises(CfdRunFailure, match="mesh validation.*code 134.*run.log"):
-        run_case(tmp_path, _request(), lambda _line: None, __import__("threading").Event())
-    assert "FOAM aborting" in (tmp_path / "run.log").read_text(encoding="utf-8")
 
 
 def test_exit_134_reenables_cfd_controls_and_shows_the_actionable_failure() -> None:
@@ -106,129 +59,34 @@ def test_exit_134_reenables_cfd_controls_and_shows_the_actionable_failure() -> N
         def setRange(self, _low: int, _high: int) -> None: pass
 
     tab = CfdTab.__new__(CfdTab)
+    tab.filtered_display = False
     tab.run_button, tab.cancel_button, tab.status, tab.run_progress = Button(), Button(), Label(), Progress()
     tab.run_announcement = Label()
-    failure = CfdRunFailure("mesh validation", "OpenFOAM exited with code 134; review checkMesh", Path("run.log"), "FOAM aborting")
-    tab.set_run_finished(None, f"CFD not executed: {failure}")
+    tab.download_button, tab.readout = Button(), Label()
+    tab.download_button.setEnabled(True)
+    tab._last_cfd_result = object()
+    # This partial fixture exercises failure controls only. Real-widget tests
+    # cover live lifecycle cleanup, whose timers do not exist in this fixture.
+    tab._reset_live_view = lambda: None
+    tab._live_snapshots, tab._live_pending = [], []
+    tab.live_status = Label()
+    tab._sync_cfd_view_controls = lambda: None
+    failure = CfdRunFailure("validación de malla", "SU2 terminó con código 134; revisa checkMesh", Path("run.log"), "FOAM aborting")
+    tab.set_run_finished(None, f"CFD no ejecutado: {failure}")
     assert tab.run_button.enabled and not tab.cancel_button.enabled
-    assert "mesh validation" in tab.status.text and "run.log" in tab.status.text
+    assert "validación de malla" in tab.status.text and "run.log" in tab.status.text
+    assert not tab.download_button.enabled and tab._last_cfd_result is None
 
 
-def test_gpu_backend_is_never_claimed_without_a_cuda_solver_and_runtime() -> None:
-    cpu = select_execution_backend(cuda_solver_available=False, gpu_runtime_available=True, mpi_cores=6)
-    gpu = select_execution_backend(cuda_solver_available=True, gpu_runtime_available=True, mpi_cores=6)
-    assert cpu.label == "Parallel CPU" and not cpu.uses_gpu
-    assert gpu.label == "GPU" and gpu.uses_gpu
 
 
-def test_dynamic_canard_mapping_uses_the_same_transformed_axes_and_disjoint_zones_as_the_viewport(tmp_path: Path) -> None:
-    validate_canard_zone_boxes()
-    assert all(
-        not all(max(left[0][axis], right[0][axis]) < min(left[1][axis], right[1][axis]) for axis in range(3))
-        for index, left in enumerate(CANARD_ZONE_BOXES) for right in CANARD_ZONE_BOXES[index + 1:]
-    )
-    table_1 = _motion_table(((0.0, 8.0, 0.0, 0.0, 0.0),), 0)
-    table_3 = _motion_table(((0.0, 0.0, 0.0, 8.0, 0.0),), 2)
-    assert "(0 0 -0.13962634)" in table_1 and "(0 0 0.13962634)" in table_3
-    request = CfdCaseRequest("motion mapping", "transient", 42, 0, 0, 0, (0, 0, 0, 0), False)
-    case_dir = prepare_case(tmp_path, request)
-    dynamic = (case_dir / "constant" / "dynamicMeshDict").read_text(encoding="utf-8")
-    topo = (case_dir / "system" / "topoSetDict").read_text(encoding="utf-8")
-    assert "CofG (0.1287 0 -0.0354)" in dynamic
-    assert "box (0.02 -0.02 -0.096) (0.151 0.02 -0.02)" in topo
 
 
-def test_geometry_preflight_failure_explains_how_to_fix_the_stl() -> None:
-    detail = cfd_failure_detail(20, "STL geometry validation", "CFD_PRECHECK_GEOMETRY_ERROR: non-watertight STL")
-    assert "code 20" in detail and "watertight solid" in detail and "overlap" in detail
 
 
-def test_cfd_case_uses_the_declared_solver_for_each_physics_mode(tmp_path: Path) -> None:
-    transient = prepare_case(tmp_path, CfdCaseRequest("transient", "transient", 42, 0, 0, 0, (0, 0, 0, 0), False, canard_schedule=((0, 0, 0, 0, 0),)))
-    rain = prepare_case(tmp_path, CfdCaseRequest("rain", "steady", 42, 0, 0, 4, (0, 0, 0, 0), True))
-    assert "pimpleFoam" in (transient / "Allrun").read_text(encoding="utf-8")
-    assert "overInterDyMFoam" in (rain / "Allrun").read_text(encoding="utf-8")
 
 
-def test_transient_case_generates_four_pid_motion_zones_and_time_exports(tmp_path: Path) -> None:
-    request = CfdCaseRequest(
-        "moving", "transient", 42, 0, 0, 0, (0, 0, 0, 0), False,
-        canard_schedule=((0.0, 0.0, 0.0, 0.0, 0.0), (0.5, 8.0, -4.0, -8.0, 4.0)),
-    )
-    case_dir = prepare_case(tmp_path, request)
-    dynamic = (case_dir / "constant" / "dynamicMeshDict").read_text(encoding="utf-8")
-    assert "dynamicMotionSolverFvMesh" in dynamic
-    assert all(f"canard{index}" in dynamic for index in range(1, 5))
-    assert "0.13962634" in (case_dir / "constant" / "canardMotion1.dat").read_text(encoding="utf-8")
-    allrun = (case_dir / "Allrun").read_text(encoding="utf-8")
-    assert "topoSet" in allrun and "foamToVTK -allPatches" in allrun
-    assert allrun.index("topoSet") < allrun.index("simpleFoam")
-    assert "mv constant/dynamicMeshDict constant/dynamicMeshDict.transient" in allrun
-    assert "mv constant/dynamicMeshDict.transient constant/dynamicMeshDict" in allrun
-    assert "-time" not in allrun.split("foamToVTK -allPatches", 1)[1]
-    assert "rocketSurface" in (case_dir / "system" / "controlDict").read_text(encoding="utf-8")
 
-
-def test_detailed_case_records_mesh_turbulence_and_pressure_density_convention(tmp_path: Path) -> None:
-    case_dir = prepare_case(tmp_path, _request())
-    control = (case_dir / "system" / "controlDict").read_text(encoding="utf-8")
-    mesh = (case_dir / "system" / "snappyHexMeshDict").read_text(encoding="utf-8")
-    audit = (case_dir / "constant" / "laboratory.json").read_text(encoding="utf-8")
-    assert "rho rhoInf" in control and "vorticity" in control
-    assert "addLayers true" in mesh and "level (4 5)" in mesh
-    assert "air_density_kg_m3" in audit
-
-
-def test_cfd_uses_weather_gust_turbulence_to_initialize_rans_fields(tmp_path: Path) -> None:
-    request = CfdCaseRequest("gust", "steady", 20, 0, 0, 0, (0, 0, 0, 0), False, turbulence_intensity_mps=2.0)
-    case_dir = prepare_case(tmp_path, request)
-    turbulence = (case_dir / "constant/laboratory.json").read_text(encoding="utf-8")
-    k_field = (case_dir / "0/k").read_text(encoding="utf-8")
-    assert '"turbulence_intensity_mps": 2.0' in turbulence
-    assert "internalField uniform 6" in k_field
-
-
-def test_cfd_inlet_respects_alpha_and_beta(tmp_path: Path) -> None:
-    angled = prepare_case(
-        tmp_path,
-        CfdCaseRequest("angled", "steady", 20, 30, 20, 0, (0, 0, 0, 0), False),
-    )
-    velocity = (angled / "0/U").read_text(encoding="utf-8")
-    assert "uniform (16.2759536 6.84040287 10)" in velocity
-
-
-def test_transient_cfd_inlet_uses_the_6dof_airspeed_history(tmp_path: Path) -> None:
-    case_dir = prepare_case(tmp_path, CfdCaseRequest(
-        "airspeed-history", "transient", 9, 0, 0, 0, (0, 0, 0, 0), False,
-        canard_schedule=((0, 0, 0, 0, 0), (1, 1, 0, -1, 0)),
-        speed_schedule=((0, 3), (0.5, 22), (1, 7)),
-    ))
-    velocity = (case_dir / "0/U").read_text(encoding="utf-8")
-    assert "uniformFixedValue" in velocity
-    assert "(0 (3 0 0))" in velocity
-    assert "(0.5 (22 0 0))" in velocity
-    assert "(1 (7 0 0))" in velocity
-
-
-def test_transient_cfd_body_velocity_table_preserves_lateral_wind_component(tmp_path: Path) -> None:
-    case_dir = prepare_case(tmp_path, CfdCaseRequest(
-        "body-velocity", "transient", 9, 0, 0, 0, (0, 0, 0, 0), False,
-        inlet_velocity_schedule=((0, 12, -3, 1), (1, 25, 4, -2)),
-    ))
-    velocity = (case_dir / "0/U").read_text(encoding="utf-8")
-    assert "(0 (12 -3 1))" in velocity
-    assert "(1 (25 4 -2))" in velocity
-
-
-def test_rans_turbulence_ratio_uses_the_first_6dof_inlet_vector(tmp_path: Path) -> None:
-    case_dir = prepare_case(tmp_path, CfdCaseRequest(
-        "vector-turbulence", "transient", 100, 0, 0, 0, (0, 0, 0, 0), False,
-        inlet_velocity_schedule=((0, 3, 4, 0),), turbulence_intensity_mps=1.0,
-    ))
-    audit = (case_dir / "constant/laboratory.json").read_text(encoding="utf-8")
-    assert '"raw_inlet_turbulence_intensity": 0.2' in audit
-    assert '"inlet_turbulence_intensity": 0.1' in audit
-    assert "internalField uniform 0.375" in (case_dir / "0/k").read_text(encoding="utf-8")
 
 
 def test_live_flow_metrics_and_direction_respond_to_conditions() -> None:
@@ -248,19 +106,6 @@ def test_integrated_forces_are_projected_on_the_real_inlet_basis() -> None:
     reconstructed = components["drag"] + components["side"] + components["lift"]
     assert reconstructed == pytest.approx((3.0, 4.0, 5.0))
 
-
-def test_snapshot_uses_freestream_on_all_outer_boundaries(tmp_path: Path) -> None:
-    case_dir = prepare_case(tmp_path, CfdCaseRequest(
-        "oblique", "snapshot", 10, 0, 0, 0, (0, 0, 0, 0), False,
-        inlet_velocity_schedule=((0, -8, 3, 5),),
-    ))
-    block = (case_dir / "system/blockMeshDict").read_text(encoding="utf-8")
-    velocity = (case_dir / "0/U").read_text(encoding="utf-8")
-    pressure = (case_dir / "0/p").read_text(encoding="utf-8")
-    assert "farfield { type patch" in block and "walls" not in block
-    assert velocity.count("type freestream") == 3
-    assert velocity.count("freestreamValue uniform (-8 3 5)") == 3
-    assert pressure.count("type freestreamPressure") == 3
 
 
 def test_weather_direction_and_pid_action_are_preserved() -> None:
@@ -290,7 +135,7 @@ def test_canard_motion_intervals_merge_nearby_actions_and_keep_stabilizing_margi
     assert local_vector[-1] == pytest.approx((0.3, 25.0, 0.0, 8.0))
 
 
-def test_motion_interval_tables_drop_near_duplicate_endpoints_required_by_openfoam() -> None:
+def test_motion_interval_tables_drop_near_duplicate_endpoints_required_by_su2() -> None:
     interval = CanardMotionInterval(0.0, 1.000000000000001, (0,))
     vector = vector_schedule_for_motion_interval(
         ((0.0, 5.0, 0.0, 0.0), (1.0000000000000002, 10.0, 1.0, 0.0)), interval,
@@ -309,15 +154,27 @@ def test_phase_snapshots_make_five_static_requests() -> None:
     assert len(CfdTab._requests(tab)) == 5
     assert [entry["snapshot_time_s"] for entry in captured] == [0.0, 1.0, 3.0, 4.0, 6.0]
     assert [entry["snapshot_reason"] for entry in captured] == [
-        "liftoff", "between liftoff and parachute deployment", "parachute deployment",
-        "between parachute deployment and landing", "landing",
+        "despegue", "intermedio entre despegue y paracaídas", "despliegue de paracaídas",
+        "intermedio entre paracaídas y aterrizaje", "aterrizaje",
     ]
 
 
 def test_phase_snapshots_require_parachute_deployment() -> None:
     tab = SimpleNamespace(_flight_details=tuple({"time_s": float(index), "parachute_deployed": False} for index in range(6)))
-    with pytest.raises(ValueError, match="did not deploy the parachute"):
+    with pytest.raises(ValueError, match="no desplegó paracaídas"):
         CfdTab._requests(tab)
+
+
+def test_repeated_snapshot_batches_have_distinct_reloadable_names() -> None:
+    details = tuple({"time_s": float(i), "parachute_deployed": i >= 3} for i in range(7))
+    tab = SimpleNamespace(_flight_details=details, case_name=SimpleNamespace(text=lambda: "canards"))
+    tab._request = lambda **kwargs: kwargs
+    first, second = CfdTab._requests(tab), CfdTab._requests(tab)
+    first_names = {r["case_name"] for r in first}
+    second_names = {r["case_name"] for r in second}
+    assert first_names.isdisjoint(second_names)
+    assert len({name.rsplit("-fase-", 1)[0] for name in first_names}) == 1
+    assert sorted(int(name.rsplit("-fase-", 1)[1]) for name in first_names) == [1, 2, 3, 4, 5]
 
 
 def test_no_canard_flight_is_sanitized_before_cfd_snapshots() -> None:
@@ -350,7 +207,7 @@ def test_no_canard_flight_is_sanitized_before_cfd_snapshots() -> None:
         _phase_snapshots=(),
         _phase_snapshot_error="sin snapshots",
         _animate_sample=lambda _index: None,
-        play_canards=SimpleNamespace(setEnabled=enabled.append),
+        play_canards=SimpleNamespace(setEnabled=enabled.append, setToolTip=lambda _text: None),
         status=SimpleNamespace(setText=status.append),
     )
 
@@ -361,19 +218,8 @@ def test_no_canard_flight_is_sanitized_before_cfd_snapshots() -> None:
     assert tab._flight_schedule == ((0.0, 0.0, 0.0, 0.0, 0.0),)
     assert tab._flight_details[0]["canards"] == (0.0, 0.0, 0.0, 0.0)
     assert tab._flight_details[0]["lift_n"] == 0.0
-    assert tab._flight_details[0]["action"] == "Canard system absent"
+    assert tab._flight_details[0]["action"] == "sistema de canards ausente"
     assert enabled[-1] is False
-
-
-def test_cfd_tab_exposes_only_the_fixed_five_phase_workflow() -> None:
-    source = Path(cfd_tab_module.__file__).read_text(encoding="utf-8")
-    for obsolete_control in (
-        "simple_view_button", "advanced_group", "_toggle_advanced", "case_mode",
-        "transient_scope", "interval_list", "motion_intervals",
-    ):
-        assert obsolete_control not in source
-    assert "Automatic Snapshot" in source
-    assert "5 static phase snapshots" in source
 
 
 def test_flight_phase_snapshot_selection_uses_ordered_distinct_telemetry_states() -> None:
@@ -383,8 +229,8 @@ def test_flight_phase_snapshot_selection_uses_ordered_distinct_telemetry_states(
     assert [snapshot.index for snapshot in snapshots] == [0, 1, 3, 4, 6]
     assert [snapshot.source_time_s for snapshot in snapshots] == [0.0, 1.0, 3.0, 4.0, 6.0]
     assert [snapshot.reason for snapshot in snapshots] == [
-        "liftoff", "between liftoff and parachute deployment", "parachute deployment",
-        "between parachute deployment and landing", "landing",
+        "despegue", "intermedio entre despegue y paracaídas", "despliegue de paracaídas",
+        "intermedio entre paracaídas y aterrizaje", "aterrizaje",
     ]
 
 
@@ -394,7 +240,7 @@ def test_body_relative_velocity_uses_the_inverse_body_to_enu_quaternion() -> Non
         quaternion=SimpleNamespace(w=1.0, x=0.0, y=0.0, z=0.0),
     )
     assert body_relative_velocity_from_sample(identity) == pytest.approx((-10.0, 2.0, -1.0))
-    # 180° body-to-ENU yaw maps vehicle ENU +X to body -X; OpenFOAM needs
+    # 180° body-to-ENU yaw maps vehicle ENU +X to body -X; SU2 needs
     # the opposite air velocity, body +X.
     yaw_180 = SimpleNamespace(
         relative_velocity_enu_mps=(10.0, 0.0, 0.0),
@@ -421,6 +267,7 @@ def test_cfd_request_carries_the_stl_selected_in_the_interface() -> None:
         },),
         rain=Value(0), _weather_source="prueba",
         surface_stl_path=Text("C:/CAD/cohete-estanco.stl"),
+        _vehicle={"geometry": {"body_length_m": .902, "reference_area_m2": .004}},
     )
     tab._weather_value = lambda _field, fallback: fallback
     request = CfdTab._request(tab, case_name="con-cad-fase-1", snapshot_time_s=1.0, snapshot_reason="despegue")
@@ -429,6 +276,7 @@ def test_cfd_request_carries_the_stl_selected_in_the_interface() -> None:
     assert request.canard_deg == (1.0, -2.0, 3.0, -4.0)
     assert request.inlet_velocity_schedule == ((0.0, 12.0, -3.0, 1.0),)
     assert request.recovery_cds_m2 == pytest.approx(0.25)
+    assert request.ref_area_m2 == pytest.approx(.004)
     assert request.center_of_gravity_body_m == pytest.approx((-0.179, 0.0, 0.0))
 
 
@@ -453,6 +301,7 @@ def test_cfd_magnitude_selector_is_exclusive_and_covers_all_audited_views() -> N
     assert set(buttons) == {
         "velocity", "pressure", "vorticity", "turbulence",
         "drag", "lift", "side", "friction", "moment",
+        "pressure_streamlines", "tke", "omega", "q_criterion",
     }
     assert set(buttons) == set(CFD_VISUAL_MODES)
     assert [key for key, button in buttons.items() if button.isChecked()] == ["velocity"]
@@ -460,11 +309,26 @@ def test_cfd_magnitude_selector_is_exclusive_and_covers_all_audited_views() -> N
     assert [key for key, button in buttons.items() if button.isChecked()] == ["pressure"]
 
 
-def test_cfd_frame_renderer_builds_only_the_selected_memory_bounded_view() -> None:
-    source = inspect.getsource(CfdViewport.set_cfd_frame)
-    assert 'self._cfd_layer in {"velocity", "vorticity", "turbulence"}' in source
-    assert "_render_active_cfd_mode" in source
-    assert "_render_velocity_glyphs" not in source
+@pytest.mark.parametrize('mode,read_volume', [('pressure', False), ('moment', False),
+                                            ('velocity', True), ('pressure_streamlines', True)])
+def test_cfd_frame_renderer_reads_volume_only_when_selected_mode_needs_it(tmp_path, mode, read_volume):
+    import numpy as np
+    import pyvista as pv
+    path = tmp_path / 'volume.vtu'; field = pv.Wavelet().cast_to_unstructured_grid()
+    field['U'] = np.tile((10., 0, 0), (field.n_points, 1)); field.save(path)
+    reads, renders = [], []
+    viewport = CfdViewport.__new__(CfdViewport)
+    viewport._plotter = SimpleNamespace(add_text=lambda *args, **kwargs: None)
+    viewport._pv = SimpleNamespace(read=lambda path: reads.append(path) or pv.read(path))
+    viewport._cfd_frames = (SimpleNamespace(vtk_path=path, canard_deg=(0, 0, 0, 0)),)
+    viewport._cfd_frame_index = None; viewport._cfd_layer = mode; viewport._canards = (0, 0, 0, 0)
+    viewport._cfd_available_fields = {}; viewport._clear_active_cfd_visual = lambda: None
+    viewport._set_visual_mode_background = lambda: None; viewport._render_scene = lambda: None
+    viewport.set_canard_deflections = lambda angles: None
+    viewport._render_active_cfd_mode = lambda field, frame: renders.append(field is not None)
+    assert viewport.set_cfd_frame(0) == (0., 0., 0., 0.)
+    assert bool(reads) is read_volume
+    assert renders == [read_volume]
 
 
 def test_cfd_robust_scalar_range_ignores_non_finite_outliers_and_centres_pressure() -> None:
@@ -475,7 +339,7 @@ def test_cfd_robust_scalar_range_ignores_non_finite_outliers_and_centres_pressur
     assert 8.0 < high <= 10.0
 
 
-def test_streamline_rake_is_placed_upstream_of_actual_openfoam_velocity() -> None:
+def test_streamline_rake_is_placed_upstream_of_actual_su2_velocity() -> None:
     import numpy as np
     import pyvista as pv
 
@@ -493,15 +357,15 @@ def test_streamline_rake_is_placed_upstream_of_actual_openfoam_velocity() -> Non
 def test_detailed_cfd_views_use_ranked_pathlines_and_surface_pressure_without_vortex_mass() -> None:
     source = Path(cfd_tab_module.__file__).with_name("cfd_viewport.py").read_text(encoding="utf-8")
     assert 'integration_direction = "forward"' in source
-    assert 'cmap="coolwarm"' in source and "Manometric pressure" in source
-    assert "_ranked_streamline_cells" in source and "No decorative envelopes or volumes" in source
+    assert 'cmap="coolwarm"' in source and "Presión manométrica" in source
+    assert "_ranked_streamline_cells" in source and "Sin envolventes ni volúmenes decorativos" in source
     assert "_wake_seed_cloud" in source
     assert '("vorticity", "curlU")' in source
     assert 'vector_name = str(vortex_vectors)' in source
     vorticity_source = inspect.getsource(CfdViewport._add_real_vorticity_surface)
     assert 'scalars="Q"' not in vorticity_source
     assert "_add_vortex_rotation_rings" in vorticity_source
-    assert "Ring and arrow = local curl(U) direction" in source
+    assert "Anillo y flecha = sentido local de curl(U)" in source
 
 
 def test_detailed_cfd_viewer_uses_neutral_background_and_clears_preview_text() -> None:
@@ -513,7 +377,7 @@ def test_detailed_cfd_viewer_uses_neutral_background_and_clears_preview_text() -
     assert '"#087da8", "#dd642b", "#285f78"' in source
 
 
-def test_turbulence_view_is_derived_from_openfoam_k_and_velocity() -> None:
+def test_turbulence_view_is_derived_from_su2_k_and_velocity() -> None:
     source = inspect.getsource(CfdViewport._discover_cfd_fields)
     assert 'field.point_data["k"]' in source
     assert 'field.point_data["U"]' in source
@@ -522,10 +386,10 @@ def test_turbulence_view_is_derived_from_openfoam_k_and_velocity() -> None:
 
 def test_cfd_and_canard_playback_have_independent_controls() -> None:
     source = Path(cfd_tab_module.__file__).read_text(encoding="utf-8")
-    assert 'QPushButton("Play CFD")' in source
-    assert 'QPushButton("Play canards")' in source
+    assert 'QPushButton("Reproducir CFD")' in source
+    assert 'QPushButton("Reproducir canards")' in source
     assert "def _toggle_cfd_play" in source and "def _toggle_canards_play" in source
-    assert "Play CFD + canards" not in source
+    assert "Reproducir CFD + canards" not in source
 
 
 def test_color_layer_filters_hide_only_the_selected_actors() -> None:
@@ -539,7 +403,7 @@ def test_color_layer_filters_hide_only_the_selected_actors() -> None:
     class Plotter:
         def __init__(self) -> None:
             self.actors = {"streamline-0": Actor(), "force-0": Actor()}
-            self.scalar_bars = {"Speed (m / s)": Actor()}
+            self.scalar_bars = {"Velocidad (m/s)": Actor()}
 
         def add_text(self, *_args: object, **_kwargs: object) -> None:
             pass
@@ -556,7 +420,7 @@ def test_color_layer_filters_hide_only_the_selected_actors() -> None:
     viewport._force_metrics = {"drag_n": 1.0}
     viewport.set_layer_visible("flow", False)
     assert not viewport._plotter.actors["streamline-0"].visible
-    assert not viewport._plotter.scalar_bars["Speed (m / s)"].visible
+    assert not viewport._plotter.scalar_bars["Velocidad (m/s)"].visible
     assert viewport._plotter.actors["force-0"].visible
     viewport.set_layer_visible("drag", False)
     assert not viewport._plotter.actors["force-0"].visible
@@ -641,29 +505,10 @@ def test_preview_changes_are_marked_dirty_until_the_apply_button_is_used() -> No
     tab.readout = Readout()
     tab._mark_preview_dirty(-12.35)
     assert tab._preview_dirty
-    assert "Apply" in tab.apply_preview_button.text
-    assert "not applied" in tab.readout.text
+    assert "Aplicar" in tab.apply_preview_button.text
+    assert "sin aplicar" in tab.readout.text
 
 
-def test_openfoam_and_preliminary_results_are_explicitly_classified(tmp_path: Path) -> None:
-    detailed = CfdResult(tmp_path, (0, 0, 0), (0, 0, 0), 0, tmp_path / "run.log")
-    preliminary = CfdResult(tmp_path, (0, 0, 0), (0, 0, 0), 0, tmp_path / "run.log", backend="modelo local preliminar")
-    assert detailed.is_openfoam
-    assert not preliminary.is_openfoam
-
-
-def test_complete_cfd_download_bundle_includes_case_fields_and_analysis_guide(tmp_path: Path) -> None:
-    for relative, content in (
-        ("0/U", "field"), ("constant/laboratory.json", "{}"), ("system/controlDict", "case"),
-        ("postProcessing/forces/0/force.dat", "force"), ("VTK/case_50/internal.vtu", "vtk"), ("run.log", "log"),
-    ):
-        path = tmp_path / relative; path.parent.mkdir(parents=True, exist_ok=True); path.write_text(content, encoding="utf-8")
-    result = CfdResult(tmp_path, (1.0, 2.0, 3.0), (0.1, 0.2, 0.3), 0.0, tmp_path / "run.log", tmp_path / "VTK/case_50/internal.vtu")
-    bundle = export_result_bundle(result, tmp_path.parent / "resultado")
-    assert bundle.suffix == ".zip"
-    with zipfile.ZipFile(bundle) as archive:
-        names = set(archive.namelist())
-        assert {"0/U", "VTK/case_50/internal.vtu", "result_summary.json", "ANALYSIS_GUIDE.md"} <= names
 
 
 def test_documented_flow_axis_convention_matches_alpha_and_beta() -> None:
@@ -752,7 +597,7 @@ def test_snapshot_picker_loads_the_finished_phase_requested_by_the_user() -> Non
 
         @staticmethod
         def currentText() -> str:
-            return "2/5 · between liftoff and parachute deployment · t=4.00 s"
+            return "2/5 · intermedio entre despegue y paracaídas · t=4.00 s"
 
     first, second = object(), object()
     tab = CfdTab.__new__(CfdTab)
@@ -763,16 +608,16 @@ def test_snapshot_picker_loads_the_finished_phase_requested_by_the_user() -> Non
 
     CfdTab._show_selected_snapshot(tab)
 
-    assert captured == [(second, "Showing selected CFD snapshot: 2/5 · between liftoff and parachute deployment · t=4.00 s")]
+    assert captured == [(second, "Mostrando snapshot CFD seleccionado: 2/5 · intermedio entre despegue y paracaídas · t=4.00 s")]
 
 
-def test_packaged_cfd_tab_can_load_a_development_openfoam_case(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_packaged_cfd_tab_can_load_a_development_su2_case(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A locally packaged EXE can inspect the adjacent source-run VTK too."""
     project = tmp_path / "project"
     (project / "python" / "app").mkdir(parents=True)
     case_dir = project / "out" / "cfd" / "finished"; case_dir.mkdir(parents=True)
     vtk = case_dir / "VTK" / "case_500" / "internal.vtu"; vtk.parent.mkdir(parents=True); vtk.write_text("vtk", encoding="utf-8")
-    frozen_root = project / "output" / "Sultana-del-Norte" / "_internal"; frozen_root.mkdir(parents=True)
+    frozen_root = project / "output" / "SultanaSimulator" / "_internal"; frozen_root.mkdir(parents=True)
 
     class Label:
         text = ""
@@ -787,114 +632,27 @@ def test_packaged_cfd_tab_can_load_a_development_openfoam_case(tmp_path: Path, m
         def set_run_finished(self, result: object, message: str) -> None:
             self.finished = (result, message)
 
-    result = type("Result", (), {"is_openfoam": True, "vtk_path": vtk, "converged": True})()
+    result = type("Result", (), {"is_su2": True, "vtk_path": vtk, "converged": True})()
     tab = Tab()
     monkeypatch.setattr(cfd_tab_module, "application_root", lambda: frozen_root)
     monkeypatch.setattr(cfd_tab_module, "parse_result", lambda path: result if path == case_dir else None)
 
     CfdTab._load_latest_result(tab)  # type: ignore[arg-type]
 
-    assert tab.finished == (result, "Resultado CFD/OpenFOAM cargado: finished")
+    assert tab.finished == (result, "Resultado CFD/SU2 cargado: finished")
 
 
-def test_cfd_result_parser_reads_force_moment_and_pressure(tmp_path: Path) -> None:
-    (tmp_path / "forces.csv").write_text("1 2 3 4 5 6\n", encoding="utf-8")
-    (tmp_path / "pressure.csv").write_text("pressure_pa,123.5\n", encoding="utf-8")
-    result = parse_result(tmp_path)
-    assert result.force_n == (1.0, 2.0, 3.0)
-    assert result.moment_nm == (4.0, 5.0, 6.0)
-    assert result.pressure_pa == 123.5
 
-
-def test_recovery_load_is_audited_separately_from_openfoam_force() -> None:
+def test_recovery_load_is_audited_separately_from_su2_force() -> None:
     force = recovery_force_from_cds((-3.0, 4.0, 0.0), 1.2, 0.30)
     # q = 15 Pa and q*CdS = 4.5 N, aligned with the actual air velocity.
     assert force == pytest.approx((-2.7, 3.6, 0.0))
 
 
-def test_mesh_warning_cannot_be_published_as_converged(tmp_path: Path) -> None:
-    report = tmp_path / "mesh-preflight.log"
-    report.write_text(
-        "Checking faces in error :\nfaces with skewness : 0\nFailed 1 mesh checks.\n",
-        encoding="utf-8",
-    )
-    assert not mesh_preflight_passes(report)
 
 
-def test_convergence_requires_stable_forces_and_all_final_residuals(tmp_path: Path) -> None:
-    stable = {
-        float(index): ((1.0 + 0.001 * index, 0.2, -0.1), None, None)
-        for index in range(5)
-    }
-    drifting = {
-        float(index): ((1.0 + 0.1 * index, 0.2, -0.1), None, None)
-        for index in range(5)
-    }
-    assert _force_stability_ratio(stable) < 0.02
-    assert _force_stability_ratio(drifting) > 0.02
-    log = tmp_path / "run.log"
-    log.write_text("\n".join(
-        f"smoothSolver: Solving for {field}, Initial residual = {value}, Final residual = 1e-7, No Iterations 2"
-        for field, value in (("Ux", 2e-4), ("Uy", 3e-4), ("Uz", 4e-4), ("p", 2e-3), ("k", 1e-3), ("omega", 2e-3))
-    ), encoding="utf-8")
-    assert _residual_ratio(log) == pytest.approx(0.4)
 
 
-def test_cfd_result_parser_reads_openfoam_2512_force_and_moment_files(tmp_path: Path) -> None:
-    output = tmp_path / "postProcessing" / "forces" / "0"; output.mkdir(parents=True)
-    (output / "force.dat").write_text("# Time total_x total_y total_z pressure_x pressure_y pressure_z viscous_x viscous_y viscous_z\n8 -27 0.02 -0.1 -28 0.01 -0.2 1 0 0\n", encoding="utf-8")
-    (output / "moment.dat").write_text("# Time total_x total_y total_z pressure_x pressure_y pressure_z viscous_x viscous_y viscous_z\n8 1 2 3 4 5 6 7 8 9\n", encoding="utf-8")
-    result = parse_result(tmp_path)
-    assert result.force_n == pytest.approx((-27.0, 0.02, -0.1))
-    assert result.moment_nm == pytest.approx((1.0, 2.0, 3.0))
-    assert result.pressure_force_n == pytest.approx((-28.0, 0.01, -0.2))
-    assert result.viscous_force_n == pytest.approx((1.0, 0.0, 0.0))
-
-
-def test_transient_vtk_states_are_manifested_with_pid_and_openfoam_loads(tmp_path: Path) -> None:
-    import numpy as np
-    import pyvista as pv
-
-    for vtk_index, time_s in enumerate((0.0, 0.5), start=10):
-        directory = tmp_path / "VTK" / f"case_{vtk_index}"
-        directory.mkdir(parents=True)
-        mesh = pv.Wavelet().cast_to_unstructured_grid()
-        mesh["U"] = np.tile((1.0 + time_s, 0.0, 0.0), (mesh.n_points, 1))
-        mesh.field_data["TimeValue"] = np.asarray([time_s])
-        mesh.save(directory / "internal.vtu")
-    output = tmp_path / "postProcessing" / "forces" / "0"; output.mkdir(parents=True)
-    (output / "force.dat").write_text(
-        "# Time total_x total_y total_z pressure_x pressure_y pressure_z viscous_x viscous_y viscous_z\n0 1 0 0 2 0 0 0 0 0\n0.5 3 0 0 4 0 0 0 0 0\n", encoding="utf-8"
-    )
-    laboratory = tmp_path / "constant"; laboratory.mkdir()
-    (laboratory / "laboratory.json").write_text(
-        '{"canard_schedule": [[0, 0, 0, 0, 0], [0.5, 10, -5, -10, 5]]}', encoding="utf-8"
-    )
-    result = parse_result(tmp_path)
-    assert [frame.time_s for frame in result.frames] == [0.0, 0.5]
-    assert result.frames[-1].canard_deg == pytest.approx((10.0, -5.0, -10.0, 5.0))
-    assert result.frames[-1].force_n == pytest.approx((3.0, 0.0, 0.0))
-    assert (tmp_path / "cfd_frames.json").is_file()
-
-
-def test_local_preliminary_result_keeps_the_laboratory_usable_when_docker_is_unavailable(tmp_path: Path) -> None:
-    progress: list[str] = []
-    result = _preliminary_local_result(tmp_path, _request(), "registry EOF", progress.append)
-    assert result.backend == "preliminary local model"
-    assert result.execution_backend == "Fallback CPU"
-    assert result.force_n[0] < 0.0
-    assert result.pressure_pa > 0.0
-    assert "validated CFD" in (tmp_path / "run.log").read_text(encoding="utf-8")
-    assert progress
-
-
-def test_cfd_geometry_uses_the_primary_stl_without_the_legacy_obj(tmp_path: Path) -> None:
-    (tmp_path / "data" / "models").mkdir(parents=True)
-    primary = ROOT / "data/models/ensamble_todo_v2_cfd.stl"
-    shutil.copy2(primary, tmp_path / "data/models/ensamble_todo_v2_cfd.stl")
-    straight = prepare_case(tmp_path, CfdCaseRequest("straight", "steady", 30, 0, 0, 0, (0, 0, 0, 0), False))
-    first = (straight / "constant/triSurface/rocket.stl").read_bytes()
-    assert first == primary.read_bytes()
 
 
 def test_snapshot_selection_uses_three_distinct_ranked_states() -> None:
@@ -912,12 +670,13 @@ def test_naca_snapshot_is_normalized_and_audited(tmp_path: Path) -> None:
     model_dir = tmp_path / "data" / "models"; model_dir.mkdir(parents=True)
     shutil.copy2(ROOT / "data/models/ensamble_naca_661_212.stl", model_dir / "ensamble_naca_661_212.stl")
     case = prepare_case(tmp_path, CfdCaseRequest("naca-snapshot", "snapshot", 30, 0, 0, 0, (5, -5, 5, -5), False,
-                                                  snapshot_source_time_s=1.25, snapshot_reason="maximum dynamic pressure"))
-    audit = __import__("json").loads((case / "constant/laboratory.json").read_text(encoding="utf-8"))
+                                                  snapshot_source_time_s=1.25, snapshot_reason="máxima presión dinámica"),
+                        rocket_stl=model_dir / "ensamble_naca_661_212.stl")
+    audit = __import__("json").loads((case / "laboratory.json").read_text(encoding="utf-8"))
     assert audit["geometry"]["body_length_m"] == pytest.approx(0.902)
     assert audit["geometry"]["components_closed"] == 8 and audit["geometry"]["canards"] == 4
-    assert audit["snapshot_reason"] == "maximum dynamic pressure"
-    assert (case / "constant/triSurface/rocket.stl").is_file()
+    assert audit["snapshot_reason"] == "máxima presión dinámica"
+    assert (case / "geometry/rocket.stl").is_file()
 
 
 def test_saved_laboratory_scenario_is_independent_and_loadable(tmp_path: Path) -> None:

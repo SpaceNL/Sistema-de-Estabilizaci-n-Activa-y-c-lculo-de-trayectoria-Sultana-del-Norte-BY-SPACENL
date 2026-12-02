@@ -4,10 +4,6 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QEasingCurve, QPropertyAnimation, QTimer, Qt
-from PySide6.QtGui import QIcon, QPixmap
-from PySide6.QtWidgets import QApplication, QMessageBox, QSplashScreen
-
 from app.runtime import application_root
 
 
@@ -29,6 +25,13 @@ def app_icon_path() -> Path:
 
 
 def main() -> int:
+    from app.worker_dispatch import dispatch
+    worker_result = dispatch(sys.argv[1:])
+    if worker_result is not None:
+        return worker_result
+    from PySide6.QtCore import QEasingCurve, QPropertyAnimation, QTimer, Qt
+    from PySide6.QtGui import QIcon, QPixmap
+    from PySide6.QtWidgets import QApplication, QMessageBox, QSplashScreen
     app = QApplication(sys.argv)
     app.setWindowIcon(QIcon(str(app_icon_path())))
     base_font = app.font()
@@ -38,7 +41,7 @@ def main() -> int:
 
     pixmap = QPixmap(str(splash_image_path()))
     if pixmap.isNull():
-        raise RuntimeError(f"The splash image could not be loaded: {splash_image_path()}")
+        raise RuntimeError(f"No se pudo cargar la imagen de inicio: {splash_image_path()}")
 
     splash = QSplashScreen(
         pixmap,
@@ -58,18 +61,30 @@ def main() -> int:
         pyi_splash.close()
 
     state: dict[str, object] = {"splash": splash}
+    presentation = sys.argv[1:] == ["--presentacion"]
+    filtered_display = (getattr(sys, "frozen", False) and
+                        (application_root() / "presentation-ui").is_file())
 
     def launch_application() -> None:
         # Import the application only after the splash is already visible so
         # optional 3D/CFD dependencies cannot delay the first visual feedback.
         try:
-            from app.main import MainWindow, SPACE_NL_STYLE
+            if presentation:
+                from app.ui.presentation_window import PresentationWindow
 
-            app.setStyleSheet(SPACE_NL_STYLE)
-            window = MainWindow()
+                window = PresentationWindow()
+            else:
+                from app.main import MainWindow, SPACE_NL_STYLE
+
+                app.setStyleSheet(SPACE_NL_STYLE)
+                window = MainWindow(filtered_display=filtered_display)
             state["window"] = window
             window.setWindowOpacity(0.0)
             window.show()
+            if not presentation and (application_root() / "cfd-demo").is_dir():
+                from app.ui.cfd_demo import show_cfd_demo
+
+                show_cfd_demo(window, application_root())
 
             splash_fade = QPropertyAnimation(splash, b"windowOpacity", app)
             splash_fade.setDuration(SPLASH_FADE_DURATION_MS)
@@ -94,7 +109,7 @@ def main() -> int:
             splash_fade.start()
         except Exception as exc:
             splash.close()
-            QMessageBox.critical(None, "Start error", f"Sultana del Norte could not start:\n\n{exc}")
+            QMessageBox.critical(None, "Error de inicio", f"No se pudo iniciar Sultana Simulator:\n\n{exc}")
             app.quit()
 
     QTimer.singleShot(SPLASH_MINIMUM_DURATION_MS, launch_application)

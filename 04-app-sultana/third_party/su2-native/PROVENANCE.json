@@ -1,0 +1,12 @@
+{
+  "version": "8.5.0",
+  "release": "https://github.com/su2code/SU2/releases/tag/v8.5.0",
+  "asset": "SU2-v8.5.0-win64-omp.zip",
+  "asset_sha256": "4466fe21aedb5e0bad57afd45f829acbdec6ec79fe8c3f8954ddea06a4b4bc11",
+  "binary_sha256": "3cb60646b31c08e468441be9f3497601960d4bb31349e6329982bcdeed599248",
+  "extraction": "official asset -> win64-omp.zip -> bin/SU2_CFD.exe",
+  "modifications": "none",
+  "source_tag": "https://github.com/su2code/SU2/tree/v8.5.0",
+  "runtime": "Native Windows x64 / OpenMP; no MPI",
+  "direct_imports": ["KERNEL32.dll", "msvcrt.dll", "USER32.dll"]
+}

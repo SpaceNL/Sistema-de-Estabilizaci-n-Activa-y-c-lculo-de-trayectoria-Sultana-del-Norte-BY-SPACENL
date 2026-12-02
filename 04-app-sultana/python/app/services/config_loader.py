@@ -105,11 +105,11 @@ def _actuator_state(actuators: dict[str, Any]) -> tuple[bool, bool]:
         raise ConfigValidationError("v1 requires exactly four canards")
     if not present and count != 0:
         raise ConfigValidationError(
-            "A vehicle without canards must declare actuators.count = 0"
+            "Un vehículo sin canards debe declarar actuators.count = 0"
         )
     if enabled and not present:
         raise ConfigValidationError(
-            "Correction cannot be enabled without physical canards"
+            "No se puede activar la corrección sin canards físicos"
         )
     return present, enabled
 
@@ -158,6 +158,25 @@ def load_scenario(vehicle_path: str | Path, environment_path: str | Path) -> Loa
                 raise ConfigValidationError("motor.thrust_curve_csv must be a non-empty string")
             for key in ("grain_length_m", "propellant_mass_kg", "burn_time_s"):
                 _positive(motor.get(key), f"motor.{key}")
+            has_total_mass = "total_mass_kg" in motor
+            has_inert_mass = "inert_mass_kg" in motor
+            if has_total_mass:
+                _positive(motor["total_mass_kg"], "motor.total_mass_kg")
+            if has_inert_mass:
+                _positive(motor["inert_mass_kg"], "motor.inert_mass_kg", allow_zero=True)
+            if has_total_mass != has_inert_mass:
+                raise ConfigValidationError(
+                    "motor.total_mass_kg e inert_mass_kg deben declararse juntos"
+                )
+            if has_total_mass and not math.isclose(
+                float(motor["total_mass_kg"]),
+                float(motor["propellant_mass_kg"]) + float(motor["inert_mass_kg"]),
+                rel_tol=0.0,
+                abs_tol=1e-9,
+            ):
+                raise ConfigValidationError(
+                    "motor.total_mass_kg debe ser propelente más carcasa/inertes"
+                )
     rocketcea = vehicle["propulsion"].get("rocketcea")
     if rocketcea is not None:
         if not isinstance(rocketcea, dict):
@@ -195,7 +214,7 @@ def load_scenario(vehicle_path: str | Path, environment_path: str | Path) -> Loa
 
 
 def selected_motor(scenario: LoadedScenario) -> dict[str, Any] | None:
-    """Return the selected catalogue engine, or`None`` for legacy scenarios."""
+    """Return the selected catalogue motor, or ``None`` for legacy scenarios."""
     propulsion = scenario.vehicle["propulsion"]
     motor_id = propulsion.get("selected_motor_id")
     for motor in propulsion.get("motors", []):
@@ -404,6 +423,9 @@ def build_core_config(scenario: LoadedScenario, duration_s: float, request_predi
     cfg.vehicle.burn_time_s = float(motor["burn_time_s"] if motor else propulsion["burn_time_s"])
     if motor:
         cfg.vehicle.propellant_mass_kg = float(motor["propellant_mass_kg"])
+        # The baseline dry mass describes the airframe; a catalogue motor can
+        # explicitly contribute its non-propellant mass to the flight model.
+        cfg.vehicle.dry_mass_kg += float(motor.get("inert_mass_kg", 0.0))
     cfg.vehicle.inertia_dry_kg_m2 = np.array(mass["inertia_dry_kg_m2"], dtype=float)
     cfg.vehicle.inertia_wet_kg_m2 = np.array(mass["inertia_wet_kg_m2"], dtype=float)
     # Reassigning is required because pybind11 converts vectors at the boundary.

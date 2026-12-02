@@ -44,7 +44,7 @@ def test_splash_asset_is_resolved_inside_application_root(monkeypatch, tmp_path:
 def test_frozen_writable_root_is_beside_executable_not_inside_meipass(
     monkeypatch, tmp_path: Path,
 ) -> None:
-    executable = tmp_path / "portable" / "Sultana-del-Norte.exe"
+    executable = tmp_path / "portable" / "SultanaSimulator.exe"
     bundle = tmp_path / "_MEI123456"
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(bundle), raising=False)

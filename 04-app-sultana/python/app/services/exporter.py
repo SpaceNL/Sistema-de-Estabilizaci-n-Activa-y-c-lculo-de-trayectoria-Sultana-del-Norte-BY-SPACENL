@@ -87,7 +87,7 @@ def export_comparison(
 ) -> dict[str, Path]:
     """Export both Sultana results and their deltas without ORK flightdata."""
     if bundle.with_canards is None or bundle.without_canards is None:
-        raise ValueError("Comparison export requires both variants")
+        raise ValueError("La exportación comparativa requiere ambas variantes")
     directory = Path(output_directory)
     directory.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

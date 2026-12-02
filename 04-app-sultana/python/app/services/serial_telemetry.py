@@ -123,7 +123,7 @@ class SerialTelemetryClient:
                     self._buffer += self._port.readline()
         if len(self._buffer) > 1_048_576:
             self._buffer = self._buffer[-65_536:]
-            errors.append("Serial buffer overflow; an incomplete packet was discarded")
+            errors.append("Búfer serial desbordado; se descartó un paquete incompleto")
         lines = self._buffer.split(b"\n")
         self._buffer = lines.pop() if lines else b""
         for line in lines[:max_lines]:

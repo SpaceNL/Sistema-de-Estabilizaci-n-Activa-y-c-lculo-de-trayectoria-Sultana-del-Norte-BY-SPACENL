@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.1.0"><img alt="Release v1.1.0" src="https://img.shields.io/badge/release-v1.1.0-f57c00?style=flat-square"></a>
+  <a href="https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.1.0"><img alt="Release v1.1.0" src="https://img.shields.io/badge/release-v1.1.0-f57c00?style=flat-square"></a>
   <img alt="ESP32-S3" src="https://img.shields.io/badge/ESP32--S3-3.3.2-e7352c?style=flat-square&logo=espressif">
   <img alt="Arduino" src="https://img.shields.io/badge/Arduino-firmware-00878f?style=flat-square&logo=arduino">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.11%2B-3776ab?style=flat-square&logo=python&logoColor=white">
@@ -25,6 +25,8 @@
   <a href="#gallery">Gallery</a> ·
   <a href="05-documentacion/informe-tecnico/Sultana-del-Norte-Technical-Report-2026.pdf">Technical report</a>
 </p>
+
+<p align="center"><a href="https://certification.oshwa.org/mx000042.html"><img src="assets/readme/oshwa-mx000042.svg" alt="OSHWA MX000042" width="180"></a></p>
 
 # Sultana del Norte
 
@@ -56,7 +58,7 @@ This repository contains the complete project: mechanical design, CFD evidence, 
 - Compares the same scenario with active canards and with a physical canardless variant.
 - Imports OpenRocket models and RASP curves while preserving the source of every value used.
 - Displays maps, telemetry, canards, forces, Monte Carlo runs, and landing dispersion.
-- Prepares external OpenFOAM cases and includes a qualitative 2D wind tunnel.
+- Includes a SU2 CFD lab and a qualitative 2D wind tunnel.
 - Exports CSV/Parquet results and stores configurable scenarios.
 
 ## Architecture
@@ -79,14 +81,21 @@ Component contracts, responsibilities, and boundaries are documented in [system 
 
 ## Download the application
 
-Release [`v1.1.0`](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.1.0) contains the current application for Windows 10/11 x64:
+**Sultana NAV v1.2.0-preview.1** is available as a Windows x64 preview. The simulator starts in the CFD lab with a saved SU2 field. The solver finished and the field is available for diagnosis after the convergence assessment.
+
+- [Download the executable](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.2.0-preview.1/Sultana-NAV-v1.2.0-preview.1-Windows-x64.exe)
+- [Release, manifest and SHA-256](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.2.0-preview.1)
+- [Application guide](04-app-sultana/README.md)
+- [Reviewed ExpoCiencias materials](05-documentacion/ExpoCiencias-2026.md)
+
+Release [`v1.1.0`](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.1.0) contains the previous stable application for Windows 10/11 x64:
 
 | Download | Recommendation | Link |
 |---|---|---|
-| Single executable | Complete application; first launch may take longer while resources are prepared | [`Sultana-del-Norte-v1.1.0-Windows-x64.exe`](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.1.0/Sultana-del-Norte-v1.1.0-Windows-x64.exe) |
-| Previous portable build | Stable portable distribution of version 1.0.0 | [`Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip`](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip) |
+| Single executable | Complete application; first launch may take longer while resources are prepared | [`Sultana-del-Norte-v1.1.0-Windows-x64.exe`](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.1.0/Sultana-del-Norte-v1.1.0-Windows-x64.exe) |
+| Previous portable build | Stable portable distribution of version 1.0.0 | [`Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip`](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip) |
 
-Simulation, maps, telemetry, and previews work without Docker. **Docker Desktop is required only to run external OpenFOAM cases.**
+The preview bundles SU2 for Windows. Docker and OpenFOAM references apply to the previous release.
 
 > [!NOTE]
 > The binaries are not commercially code-signed. Windows SmartScreen may display an unknown-publisher warning. Compare the SHA-256 hash with the release's `SHA256SUMS.txt` before running the file:
@@ -119,7 +128,7 @@ Simulation, maps, telemetry, and previews work without Docker. **Docker Desktop 
     <td width="50%" align="center">
       <img src="assets/readme/app-laboratorio-cfd-v1.1.jpg" alt="Application CFD laboratory" width="100%"><br>
       <strong>Aerodynamics laboratory</strong><br>
-      Preview, canards, quantities, and OpenFOAM cases.
+      Historical screenshot of the CFD lab.
     </td>
   </tr>
 </table>
@@ -215,9 +224,9 @@ The CAD, electronics, and documentation CSV inventories record origin, size, and
 - [Curated documentation and review status](05-documentacion/README.md)
 - [Release notes v1.1.0](docs/releases/v1.1.0.md)
 - [Release notes v1.0.0](docs/releases/v1.0.0.md)
-- [Main project video](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-ExpoCiencias-2026.mp4)
-- [Technical and multimedia package](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-v1.0.0-material-tecnico-y-multimedia.zip)
-- [SHA-256 checksums](https://github.com/aurelioasu/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/SHA256SUMS.txt)
+- [Main project video](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-ExpoCiencias-2026.mp4)
+- [Technical and multimedia package](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-v1.0.0-material-tecnico-y-multimedia.zip)
+- [SHA-256 checksums](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/SHA256SUMS.txt)
 
 Full videos, photographs, interactive viewers, and large packages are distributed through GitHub Releases to keep Git history lightweight.
 
@@ -241,4 +250,4 @@ The [Kutta](04-app-sultana/kutta/) component was developed by Cesar Gimenes and 
 
 Original hardware is licensed under [CERN-OHL-W-2.0](LICENSES/CERN-OHL-W-2.0.txt), original software under [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt), and original documentation and illustrations under [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt). Commercial use is permitted subject to each license's terms. See [LICENSE](LICENSE) for scope and third-party exceptions.
 
-Editable [Fusion assembly](01-diseno-cad/fuentes/) and [schematic/PCB sources](02-electronica/fuentes/) are included. See the [open-source hardware publication record](OSHWA.md) for revision SNL-HW-2026.09, source verification, licensing, and certification-application references. Existing executable releases were not changed.
+Editable [Fusion assembly](01-diseno-cad/fuentes/) and [schematic/PCB sources](02-electronica/fuentes/) are included. See the [open-source hardware publication record](OSHWA.md) for revision SNL-HW-2026.09, source verification, licensing and certification MX000042.

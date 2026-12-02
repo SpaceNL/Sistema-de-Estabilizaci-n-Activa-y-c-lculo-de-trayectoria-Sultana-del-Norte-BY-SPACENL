@@ -1,0 +1,99 @@
+{
+  "source": "cohete_con_canards.step",
+  "output": "cohete_canards_con_holgura.step",
+  "source_sha256": "013ceaed162cedb11c41109f139563b94a8c377ffa857df33c347fd9cdb96bfe",
+  "output_sha256": "06f7fb3e57b7550e04de328565b6d1e9a0dab255b9d9660e4d8238e923ac62ca",
+  "source_preserved": true,
+  "source_solids": 8,
+  "output_solids": 8,
+  "body_preserved": true,
+  "body_step_entities_preserved": true,
+  "tube_radius_mm": 25.2,
+  "root_clearance_mm": 0.33,
+  "neutral_contact_verified": false,
+  "neutral_clearance_verified": true,
+  "canards_independent": true,
+  "cfd_validated": false,
+  "motion_validated": true,
+  "motion_validation_scope": "Geometric noninterference only: four independent radial bores, +/-15 degrees; not mechanism/fabrication or CFD validation",
+  "motion_report": "cohete_canards_con_holgura.motion.json",
+  "method": "rigid radial/tangential translations; exact cylindrical root subtraction with explicit radial clearance",
+  "canards": [
+    {
+      "canard": 1,
+      "original_tag": 4,
+      "fitted_tag": 4,
+      "translation_mm": [
+        8.61984900156336,
+        -1.7536970139953034e-14,
+        0.0
+      ],
+      "original_gap_mm": 8.300247388653599,
+      "original_volume_mm3": 6787.58307131145,
+      "fitted_volume_mm3": 6651.869273946532,
+      "root_removed_mm3": 135.71379736491724,
+      "original_bore_radius_mm": 2.5,
+      "gap_mm": 0.3299999999999959,
+      "overlap_mm3": 0.0,
+      "cylindrical_root_area_mm2": 226.53828174658983,
+      "verified": true
+    },
+    {
+      "canard": 2,
+      "original_tag": 3,
+      "fitted_tag": 3,
+      "translation_mm": [
+        5.352247388653574,
+        -3.2676016129097594,
+        -0.0
+      ],
+      "original_gap_mm": 2.980462682506128,
+      "original_volume_mm3": 6787.583073654186,
+      "fitted_volume_mm3": 6651.869515085343,
+      "root_removed_mm3": 135.71355856884242,
+      "original_bore_radius_mm": 2.5,
+      "gap_mm": 0.3299931221468896,
+      "overlap_mm3": 0.0,
+      "cylindrical_root_area_mm2": 226.538325729146,
+      "verified": true
+    },
+    {
+      "canard": 3,
+      "original_tag": 2,
+      "fitted_tag": 2,
+      "translation_mm": [
+        2.084645775743837,
+        1.7218485751785417e-14,
+        0.0
+      ],
+      "original_gap_mm": 0.0,
+      "original_volume_mm3": 6787.583085834079,
+      "fitted_volume_mm3": 6651.869540044772,
+      "root_removed_mm3": 135.71354578930652,
+      "original_bore_radius_mm": 2.5,
+      "gap_mm": 0.32999113447943035,
+      "overlap_mm3": 0.0,
+      "cylindrical_root_area_mm2": 226.53826412875432,
+      "verified": true
+    },
+    {
+      "canard": 4,
+      "original_tag": 5,
+      "fitted_tag": 5,
+      "translation_mm": [
+        5.3522473886536055,
+        3.2676016129097594,
+        -0.0
+      ],
+      "original_gap_mm": 2.980462682506128,
+      "original_volume_mm3": 6787.583073897612,
+      "fitted_volume_mm3": 6651.869515349815,
+      "root_removed_mm3": 135.71355854779705,
+      "original_bore_radius_mm": 2.5,
+      "gap_mm": 0.329991134479437,
+      "overlap_mm3": 0.0,
+      "cylindrical_root_area_mm2": 226.53832573492178,
+      "verified": true
+    }
+  ]
+}

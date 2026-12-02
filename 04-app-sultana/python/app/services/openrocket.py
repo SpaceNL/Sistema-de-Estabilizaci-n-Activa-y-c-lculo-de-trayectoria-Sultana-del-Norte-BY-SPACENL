@@ -1,7 +1,8 @@
 """Safe, dependency-free import of OpenRocket ``.ork`` project properties.
 
 OpenRocket files are ZIP containers whose main entry is XML.  The airframe and
-reference simulation are parsed here; a separately supplied RASP ``.eng`'file is still required before an OpenRocket engine curve may be simulated.
+reference simulation are parsed here; a separately supplied RASP ``.eng`` file
+is still required before an OpenRocket motor curve may be simulated.
 """
 from __future__ import annotations
 
@@ -264,7 +265,7 @@ def _bool(element: ET.Element, name: str, default: bool = False) -> bool:
 
 def _xml_from_ork(path: Path) -> bytes:
     if path.suffix.lower() != ".ork" or not path.is_file():
-        raise OpenRocketImportError("Select an existing OpenRocket file with the .ork extension")
+        raise OpenRocketImportError("Selecciona un archivo OpenRocket existente con extensión .ork")
     if path.stat().st_size > _MAX_XML_BYTES:
         raise OpenRocketImportError("El archivo OpenRocket es demasiado grande")
     if zipfile.is_zipfile(path):
@@ -278,7 +279,7 @@ def _xml_from_ork(path: Path) -> bytes:
                     raise OpenRocketImportError("El XML interno de OpenRocket es demasiado grande")
                 data = archive.read(entry)
         except (OSError, zipfile.BadZipFile, RuntimeError) as exc:
-            raise OpenRocketImportError(f"The OpenRocket container could not be opened: {exc}") from exc
+            raise OpenRocketImportError(f"No se pudo abrir el contenedor OpenRocket: {exc}") from exc
     else:
         data = path.read_bytes()
     upper = data[:4096].upper()
@@ -491,7 +492,7 @@ def _model_from_document(source: Path, document: ET.Element) -> OpenRocketModel:
     body_length = max(ends, default=0.0)
     diameter = 2.0 * max(radii, default=0.0)
     if body_length <= 0.0 or diameter <= 0.0:
-        raise OpenRocketImportError("OpenRocket does not contain a usable length and diameter")
+        raise OpenRocketImportError("OpenRocket no contiene longitud y diámetro utilizables")
 
     ixx = 0.0; transverse = 0.0
     for item in mass_elements:
@@ -604,7 +605,7 @@ def _parsed_document(source: Path) -> ET.Element:
     try:
         return ET.fromstring(_xml_from_ork(source))
     except ET.ParseError as exc:
-        raise OpenRocketImportError(f"The OpenRocket XML is invalid: {exc}") from exc
+        raise OpenRocketImportError(f"El XML OpenRocket no es válido: {exc}") from exc
 
 
 def _attribute_number(element: ET.Element | None, name: str, default: float = 0.0) -> float:
@@ -687,7 +688,7 @@ def _simulation_from_document(
         )
     launch_angle_from_vertical = _number(conditions, "launchrodangle")
     return OpenRocketSimulationProfile(
-        name=_text(simulation, "name", "OpenRocket simulation"),
+        name=_text(simulation, "name", "Simulación OpenRocket"),
         status=simulation.attrib.get("status", "unknown"),
         config_id=config_id,
         motor=motor,
@@ -727,17 +728,17 @@ def load_openrocket(path: str | Path) -> OpenRocketModel:
 
 
 def default_variant_paths(root: str | Path) -> tuple[Path, Path]:
-    """Return the package Sultana with / without-canards OpenRocket pair."""
+    """Return the packaged Sultana with/without-canards OpenRocket pair."""
     data = Path(root).resolve() / "data" / "openrocket"
     with_path = data / "sultana_with_canards.ork"
     without_path = data / "sultana_without_canards.ork"
     if not with_path.is_file() or not without_path.is_file():
-        raise OpenRocketImportError("The initial Sultana OpenRocket pair was not found")
+        raise OpenRocketImportError("No se encontró la pareja OpenRocket inicial de Sultana")
     return with_path, without_path
 
 
 def apply_openrocket_model(scenario: object, model: OpenRocketModel) -> object:
-    """Return a scenario using ORK airframe properties and the local KNSB engine."""
+    """Return a scenario using ORK airframe properties and the local KNSB motor."""
     from .config_loader import LoadedScenario, selected_motor
 
     vehicle = copy.deepcopy(scenario.vehicle)

@@ -29,7 +29,7 @@ def test_monte_carlo_summary_manifest_uses_semi_axes() -> None:
     manifest = summary.to_manifest()
     assert manifest["landing_semi_axes_95_m"] == [30.0, 15.0, 45.0]
     assert "landing_ellipse_95_m" not in manifest
-    assert ellipse_dimensions_label((563.0, 72.0, 0.0)) == "95% ellipse — semi-axes: 563 × 72 m; full extent: 1126 × 144 m"
+    assert ellipse_dimensions_label((563.0, 72.0, 0.0)) == "Elipse 95% — semiejes: 563 × 72 m; extensión total: 1126 × 144 m"
 
 
 def test_nominal_and_monte_carlo_baseline_apply_the_same_weather() -> None:

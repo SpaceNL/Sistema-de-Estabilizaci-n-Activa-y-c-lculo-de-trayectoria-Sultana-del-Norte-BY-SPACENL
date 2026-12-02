@@ -50,3 +50,6 @@ LICENSES/CC-BY-SA-4.0.txt whitespace=-blank-at-eof
 
 # Archivo autogenerado y autocontenido; conservar bytes originales.
 02-electronica/bom/interactive-bom.html binary
+
+# Keep hashed demo payloads byte-for-byte as shipped.
+04-app-sultana/examples/cfd-demo/** -text

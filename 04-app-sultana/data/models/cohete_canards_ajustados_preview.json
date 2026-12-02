@@ -1,0 +1,95 @@
+{
+  "body_length_m": 0.901698806520507,
+  "components_closed": 8,
+  "canards": 4,
+  "hinges": [
+    {
+      "canard": 1,
+      "solid_tag": 4,
+      "bore_face": 345,
+      "pivot_m": [
+        0.04537421183887291,
+        -2.3991225672759242e-15,
+        0.030009039712092317
+      ],
+      "axis": [
+        2.22044604925e-16,
+        1.224646799147e-16,
+        1.0
+      ],
+      "angle_deg": 0.0,
+      "method": "full radial cylinder from STEP B-rep"
+    },
+    {
+      "canard": 2,
+      "solid_tag": 3,
+      "bore_face": 177,
+      "pivot_m": [
+        0.045374211990548474,
+        0.030009040432913723,
+        -5.84601811404184e-16
+      ],
+      "axis": [
+        2.22044604925e-16,
+        1.0,
+        -6.123233995737e-17
+      ],
+      "angle_deg": 0.0,
+      "method": "full radial cylinder from STEP B-rep"
+    },
+    {
+      "canard": 3,
+      "solid_tag": 2,
+      "bore_face": 8,
+      "pivot_m": [
+        0.04537421199409086,
+        -2.2978298951092935e-13,
+        -0.030009040589032365
+      ],
+      "axis": [
+        2.22044604925e-16,
+        -3.421138828918e-49,
+        -1.0
+      ],
+      "angle_deg": 0.0,
+      "method": "full radial cylinder from STEP B-rep"
+    },
+    {
+      "canard": 4,
+      "solid_tag": 5,
+      "bore_face": 513,
+      "pivot_m": [
+        0.045374211990548474,
+        -0.030009040432913206,
+        5.646524914304507e-16
+      ],
+      "axis": [
+        2.22044604925e-16,
+        -1.0,
+        1.836970198721e-16
+      ],
+      "angle_deg": 0.0,
+      "method": "full radial cylinder from STEP B-rep"
+    }
+  ],
+  "source_bounds_m": [
+    -0.10121768476657579,
+    0.10121768476657579,
+    -0.10121768476657583,
+    0.1012176847665758,
+    0.11830129347949343,
+    1.0200001000000005
+  ],
+  "longitudinal_origin_step_m": 0.5691506967397469,
+  "radial_origin_step_m": [
+    0.0,
+    0.0
+  ],
+  "coordinate_transform": "STEP units -> m; (z-z_mid, y, -x)",
+  "apertures_sealed": false,
+  "simplified": false,
+  "source_sha256": "0db3784a1773996b496fa73b8693d5f38ce0e692bc628af0d8d5b4bb7f9687a5",
+  "preview_sha256": "bbe99de05737819f19d13cae7dfe6b57d3ee048e3cba14de2a182c2db35fff64",
+  "kind": "neutral CAD tessellation; not a CFD result",
+  "format": "SI/+X"
+}

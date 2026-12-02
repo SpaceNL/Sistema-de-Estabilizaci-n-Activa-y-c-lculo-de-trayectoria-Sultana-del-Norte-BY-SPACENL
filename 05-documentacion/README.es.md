@@ -1,5 +1,7 @@
 <p align="right"><a href="README.md"><img alt="View in English" src="https://img.shields.io/badge/View_in-English-1f6feb?style=for-the-badge"></a></p>
 
+[Copias revisadas de ExpoCiencias Nacional 2026](ExpoCiencias-2026.es.md)
+
 # Documentación de Sultana del Norte
 
 El texto propio de los informes, documentos editables, traducciones e ilustraciones se publica bajo [CC-BY-SA-4.0](../LICENSES/CC-BY-SA-4.0.txt). Consulta [LICENSE](../LICENSE) para las excepciones de diseños técnicos/software y los [avisos de terceros](../THIRD_PARTY_NOTICES.es.md) para material externo citado. Este aviso cubre los informes existentes sin modificar sus archivos. Consulta el [registro de publicación de hardware abierto](../OSHWA.es.md).

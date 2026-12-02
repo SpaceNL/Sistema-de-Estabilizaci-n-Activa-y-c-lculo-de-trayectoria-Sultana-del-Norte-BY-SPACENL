@@ -126,7 +126,7 @@ def test_paired_run_requires_ten_complete_pairs(monkeypatch) -> None:
 
     monkeypatch.setattr(monte_carlo, "_run_config", fail_after_nine)
 
-    with pytest.raises(RuntimeError, match="at least 10 valid pairs"):
+    with pytest.raises(RuntimeError, match="al menos 10 pares válidos"):
         run_paired_monte_carlo(
             scenario_pair(), weather_profile(), runs=10, seed=1
         )

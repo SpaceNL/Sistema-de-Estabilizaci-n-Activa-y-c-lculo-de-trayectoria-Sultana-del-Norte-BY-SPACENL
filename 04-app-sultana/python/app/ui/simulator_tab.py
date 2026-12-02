@@ -49,7 +49,7 @@ class SimulatorTab(QWidget):
     without_openrocket_selected = Signal(str)
     detail_variant_changed = Signal(str)
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QWidget | None = None, *, filtered_display: bool = False) -> None:
         super().__init__(parent)
         root = QHBoxLayout(self)
 
@@ -60,10 +60,10 @@ class SimulatorTab(QWidget):
         sidebar_layout.setContentsMargins(0, 0, 0, 0)
         sidebar_layout.setSpacing(6)
 
-        mode_group = QGroupBox("Simulation mode", sidebar)
+        mode_group = QGroupBox("Modo de simulación", sidebar)
         mode_layout = QHBoxLayout(mode_group)
-        self.normal_mode_button = QPushButton("Normal simulation")
-        self.without_mode_button = QPushButton("Simulate without canards")
+        self.normal_mode_button = QPushButton("Simulación normal")
+        self.without_mode_button = QPushButton("Simular sin canards")
         self.mode_button_group = QButtonGroup(self)
         self.mode_button_group.setExclusive(True)
         for button in (self.normal_mode_button, self.without_mode_button):
@@ -101,7 +101,7 @@ class SimulatorTab(QWidget):
         controls.setSpacing(6)
 
         form = QFormLayout()
-        self.location_query = QLineEdit("Guadalupe, Nuevo León, Mexico")
+        self.location_query = QLineEdit("Guadalupe, Nuevo León, México")
         now = QDateTime.currentDateTime()
         self.date = QDateEdit(now.date())
         self.date.setDisplayFormat("dd/MM/yyyy")
@@ -111,22 +111,22 @@ class SimulatorTab(QWidget):
         self.latitude, self.longitude, self.altitude = self._spin(25.681, -90, 90), self._spin(-100.311, -180, 180), self._spin(500.0, -500, 9000)
         self.rocket_mode_selector = QComboBox()
         self.rocket_mode_selector.addItem("Normal · Sultana del Norte", "normal")
-        self.rocket_mode_selector.addItem("OpenRocket · 6-DoF core", "openrocket")
+        self.rocket_mode_selector.addItem("OpenRocket · núcleo 6-DoF", "openrocket")
         self.rocket_mode_selector.currentIndexChanged.connect(self._emit_rocket_mode_changed)
         self.environment_source_selector = QComboBox()
-        self.environment_source_selector.addItem("Current climate of the map", "current")
+        self.environment_source_selector.addItem("Clima actual del mapa", "current")
         self.environment_source_selector.addItem("Condiciones de referencia OpenRocket", "openrocket")
         self.environment_source_selector.setEnabled(False)
         self.environment_source_selector.currentIndexChanged.connect(self._emit_environment_source_changed)
-        self.configuration_mode_summary = QLabel("Normal configuration · current climate of the map.")
+        self.configuration_mode_summary = QLabel("Configuración normal · clima actual del mapa.")
         self.configuration_mode_summary.setWordWrap(True)
         self.motor_selector = QComboBox()
         self.motor_selector.setEnabled(False)
         self.motor_selector.currentIndexChanged.connect(self._emit_motor_selected)
-        self.motor_performance = QLabel("Rocket CEA: to be evaluated by the selected engine.")
+        self.motor_performance = QLabel("RocketCEA: pendiente de evaluar el motor seleccionado.")
         self.motor_performance.setWordWrap(True)
-        self.rocket_model_button = QPushButton("Using another rocket model...")
-        self.rocket_model_button.setToolTip("It imports mass, CG, geometry, aerodynamic and recovery from a .ork. file.")
+        self.rocket_model_button = QPushButton("Usar otro modelo de cohete…")
+        self.rocket_model_button.setToolTip("Importa masa, CG, geometría, aerodinámica y recuperación desde un archivo .ork.")
         self.rocket_model_button.clicked.connect(self._choose_openrocket)
         self.default_rocket_button = QPushButton("Usar Sultana")
         self.default_rocket_button.setEnabled(False)
@@ -135,28 +135,31 @@ class SimulatorTab(QWidget):
         rocket_buttons = QWidget(); rocket_buttons_layout = QHBoxLayout(rocket_buttons)
         rocket_buttons_layout.setContentsMargins(0, 0, 0, 0)
         rocket_buttons_layout.addWidget(self.rocket_model_button, 1); rocket_buttons_layout.addWidget(self.default_rocket_button)
-        self.rocket_model_summary = QLabel("Active model: Northern Sultana (default).")
+        self.rocket_model_summary = QLabel("Modelo activo: Sultana del Norte (predeterminado).")
         self.rocket_model_summary.setWordWrap(True)
-        self.duration_result = QLabel("Calculated from liftoff to landing")
-        form.addRow(help_label("Location", "Launch site used for map, relief and weather consultation."), self.location_query)
-        form.addRow(help_label("Fecha local", "Local date used to request the weather conditions."), self.date)
-        form.addRow(help_label("Hora local", "Local time of launch; changes climate, wind and air density."), self.time)
+        self.duration_result = QLabel("Se calcula de despegue a aterrizaje")
+        form.addRow(help_label("Ubicación", "Lugar de lanzamiento usado para mapa, relieve y consulta meteorológica."), self.location_query)
+        form.addRow(help_label("Fecha local", "Fecha local usada para solicitar las condiciones atmosféricas horarias."), self.date)
+        form.addRow(help_label("Hora local", "Hora local del lanzamiento; modifica clima, viento y densidad del aire."), self.time)
         form.addRow(help_label("Latitud (°)", "Coordenada norte/sur del sitio de lanzamiento."), self.latitude)
         form.addRow(help_label("Longitud (°)", "Coordenada este/oeste del sitio de lanzamiento."), self.longitude)
-        form.addRow(help_label("MSL altitude (m)", "Altitude above mean sea level; it influences pressure and density."), self.altitude)
-        form.addRow(help_label("Flight duration", "Calculated from liftoff to landing."), self.duration_result)
-        form.addRow(help_label("Rocket mode", "Alterna between the Sultana model and the imported fuselage of OpenRocket using the same 6-DoF core."), self.rocket_mode_selector)
-        form.addRow(help_label("Environment", "Use the current climate of the map by default; optionally reproduces the conditions saved in OpenRocket."), self.environment_source_selector)
-        form.addRow(help_label("Engine", "Engine and push curve used by the 6-DoF simulation."), self.motor_selector)
-        form.addRow(help_label("RocketCEA", "Estimated ideal performance of the camera and nozzle; does not replace the measured push curve."), self.motor_performance)
-        form.addRow(help_label("Rocket model", "Optional: use the OpenRocket fuselage and physical properties. The .ork engine is always ignored."), rocket_buttons)
+        form.addRow(help_label("Altitud MSL (m)", "Altitud sobre el nivel medio del mar; influye en presión y densidad."), self.altitude)
+        form.addRow(help_label("Duración de vuelo", "Resultado calculado desde despegue hasta aterrizaje."), self.duration_result)
+        form.addRow(help_label("Modo del cohete", "Alterna entre el modelo Sultana y el fuselaje importado de OpenRocket usando el mismo núcleo 6-DoF."), self.rocket_mode_selector)
+        form.addRow(help_label("Entorno", "Usa por defecto el clima actual del mapa; opcionalmente reproduce las condiciones guardadas en OpenRocket."), self.environment_source_selector)
+        form.addRow(help_label("Motor", "Motor y curva de empuje utilizados por la simulación 6-DoF."), self.motor_selector)
+        form.addRow(help_label("RocketCEA", "Rendimiento ideal estimado de cámara y tobera; no sustituye la curva de empuje medida."), self.motor_performance)
+        if filtered_display:
+            form.setRowVisible(self.motor_selector, False)
+            form.setRowVisible(self.motor_performance, False)
+        form.addRow(help_label("Modelo de cohete", "Opcional: usa el fuselaje y propiedades físicas de OpenRocket. El motor del .ork siempre se ignora."), rocket_buttons)
         form.addRow("", self.rocket_model_summary)
         form.addRow("", self.configuration_mode_summary)
 
         launch_content = QWidget(scroll_contents)
         launch_content.setLayout(form)
         self.launch_section = CollapsibleSection(
-            "Launch and environment", launch_content, expanded=True
+            "Lanzamiento y entorno", launch_content, expanded=True
         )
         controls.addWidget(self.launch_section)
 
@@ -178,7 +181,7 @@ class SimulatorTab(QWidget):
             self.results_dialog.show_results
         )
         self.comparison_section = CollapsibleSection(
-            "Physical comparison of canards",
+            "Comparación física de canards",
             self.comparison_panel,
             expanded=True,
         )
@@ -188,60 +191,60 @@ class SimulatorTab(QWidget):
         climate_content = QWidget(scroll_contents)
         climate_layout = QVBoxLayout(climate_content)
         climate_layout.setContentsMargins(8, 4, 8, 8)
-        self.weather_button = QPushButton("Load map and climate")
+        self.weather_button = QPushButton("Cargar mapa y clima")
         self.weather_button.clicked.connect(self._emit_environment_request)
         climate_layout.addWidget(self.weather_button)
-        self.weather_summary = QLabel("Local profile: no weather consultation yet.")
+        self.weather_summary = QLabel("Perfil local: sin consulta meteorológica todavía.")
         self.weather_summary.setWordWrap(True)
         climate_layout.addWidget(self.weather_summary)
-        self.weather_context = QLabel("Applied climate: none; load map and climate before launching.")
+        self.weather_context = QLabel("Clima aplicado: ninguno; carga mapa y clima antes de lanzar.")
         self.weather_context.setWordWrap(True)
         climate_layout.addWidget(self.weather_context)
 
-        self.play_button = QPushButton("Play 3D animation")
+        self.play_button = QPushButton("Reproducir animación 3D")
         self.play_button.setCheckable(True)
         self.play_button.setEnabled(False)
         self.play_button.toggled.connect(self.animation_requested.emit)
         self.playback_speed = QComboBox()
         for multiplier in (1, 2, 4):
-            self.playback_speed.addItem(f"Velocity {multiplier}×", multiplier)
+            self.playback_speed.addItem(f"Velocidad {multiplier}×", multiplier)
         self.playback_speed.currentIndexChanged.connect(self._emit_animation_speed)
         self.playback_speed.setEnabled(False)
         play_controls = QHBoxLayout()
         play_controls.addWidget(self.play_button, 1)
         play_controls.addWidget(self.playback_speed)
         climate_layout.addLayout(play_controls)
-        self.center_button = QPushButton("Focus on rocket")
+        self.center_button = QPushButton("Centrar en cohete")
         self.center_button.setEnabled(False)
         self.center_button.clicked.connect(self.center_requested.emit)
         climate_layout.addWidget(self.center_button)
 
-        self.calculate_dispersion = QCheckBox("Calculate landing dispersion")
+        self.calculate_dispersion = QCheckBox("Calcular dispersión de aterrizaje")
         self.calculate_dispersion.setChecked(True)
-        dispersion_toggle = QHBoxLayout(); dispersion_toggle.addWidget(self.calculate_dispersion); dispersion_toggle.addWidget(HelpButton("It activates the statistical analysis of the landing point after the nominal trajectory.")); dispersion_toggle.addStretch(1)
+        dispersion_toggle = QHBoxLayout(); dispersion_toggle.addWidget(self.calculate_dispersion); dispersion_toggle.addWidget(HelpButton("Activa el análisis estadístico del punto de aterrizaje después de la trayectoria nominal.")); dispersion_toggle.addStretch(1)
         climate_layout.addLayout(dispersion_toggle)
         self.wind_sigma = self._spin(1.5, 0.0, 25.0); self.wind_sigma.setDecimals(2); self.wind_sigma.setSuffix(" m/s")
-        climate_layout.addWidget(help_label("Wind uncertainty (h2)", "Standard wind deviation in Monte Carlo; increased expected dispersion.")); climate_layout.addWidget(self.wind_sigma)
+        climate_layout.addWidget(help_label("Incertidumbre de viento (σ)", "Desviación estándar aplicada al viento en Monte Carlo; aumenta la dispersión esperada.")); climate_layout.addWidget(self.wind_sigma)
         self.dispersion_warning_distance = self._spin(1000.0, 10.0, 20000.0); self.dispersion_warning_distance.setDecimals(0); self.dispersion_warning_distance.setSuffix(" m")
-        climate_layout.addWidget(help_label("Warn if semiaxis exceeds", "Safety threshold for warning when the landing ellipse is too large.")); climate_layout.addWidget(self.dispersion_warning_distance)
+        climate_layout.addWidget(help_label("Advertir si semieje supera", "Umbral de seguridad para alertar cuando la elipse de aterrizaje es demasiado grande.")); climate_layout.addWidget(self.dispersion_warning_distance)
         monte_carlo_row = QHBoxLayout()
         self.monte_carlo_runs = QComboBox()
         for runs in (100, 250, 500, 1000):
             self.monte_carlo_runs.addItem(f"{runs} corridas", runs)
-        self.monte_carlo_button = QPushButton("Recalculating dispersion")
-        self.monte_carlo_button.setToolTip("Repeat the dispersion analysis with the last nominal path.")
+        self.monte_carlo_button = QPushButton("Recalcular dispersión")
+        self.monte_carlo_button.setToolTip("Repite el análisis de dispersión con la última trayectoria nominal.")
         self.monte_carlo_button.setEnabled(False)
         self._has_nominal_result = False
         self.monte_carlo_button.clicked.connect(lambda: self.monte_carlo_requested.emit(self.selected_monte_carlo_runs()))
-        monte_carlo_row.addWidget(self.monte_carlo_runs); monte_carlo_row.addWidget(HelpButton("Number of random trajectories used to estimate uncertainty and landing ellipse.")); monte_carlo_row.addWidget(self.monte_carlo_button)
+        monte_carlo_row.addWidget(self.monte_carlo_runs); monte_carlo_row.addWidget(HelpButton("Número de trayectorias aleatorias usadas para estimar incertidumbre y elipse de aterrizaje.")); monte_carlo_row.addWidget(self.monte_carlo_button)
         climate_layout.addLayout(monte_carlo_row)
-        self.monte_carlo_summary = QLabel("Risk: run Monte Carlo to obtain the landing interval and ellipse.")
+        self.monte_carlo_summary = QLabel("Riesgo: ejecuta Monte Carlo para obtener intervalo y elipse de aterrizaje.")
         self.monte_carlo_summary.setWordWrap(True); climate_layout.addWidget(self.monte_carlo_summary)
-        self.request_prediction = QPushButton("Request flight prediction")
+        self.request_prediction = QPushButton("Solicitar predicción de vuelo")
         self.request_prediction.setCheckable(True); climate_layout.addWidget(self.request_prediction)
 
         self.climate_section = CollapsibleSection(
-            "Climate, dispersion and reproduction",
+            "Clima, dispersión y reproducción",
             climate_content,
             expanded=True,
         )
@@ -250,9 +253,9 @@ class SimulatorTab(QWidget):
         self.sidebar_scroll.setWidget(scroll_contents)
         sidebar_layout.addWidget(self.sidebar_scroll, 1)
 
-        self.status = QLabel("Ready: select site, date / time and load the climate.")
+        self.status = QLabel("Listo: selecciona sitio, fecha/hora y carga el clima.")
         self.status.setWordWrap(True); sidebar_layout.addWidget(self.status)
-        self.launch_button = QPushButton("Simulate with canards")
+        self.launch_button = QPushButton("Simular con canards")
         self.launch_button.setMinimumHeight(38)
         self._weather_ready = False
         self._base_motor_options: list[tuple[str, str]] = []
@@ -264,8 +267,8 @@ class SimulatorTab(QWidget):
         root.addWidget(sidebar, 1)
 
         view = QVBoxLayout(); self.map = MapWidget(self); self.viewport = RocketViewport(self)
-        attach_help(self.map, "Interactive map to select the launch site and update coordinates.")
-        attach_help(self.viewport, "3D view of the rocket's trajectory, orientation and environment.")
+        attach_help(self.map, "Mapa interactivo para seleccionar el lugar de lanzamiento y actualizar coordenadas.")
+        attach_help(self.viewport, "Vista 3D de la trayectoria, orientación y entorno del cohete.")
         self.map.location_selected.connect(self._set_map_location)
         self.latitude.valueChanged.connect(
             lambda _value: self.weather_input_changed.emit()
@@ -288,15 +291,15 @@ class SimulatorTab(QWidget):
 
     def _set_map_location(self, latitude: float, longitude: float) -> None:
         self.latitude.setValue(latitude); self.longitude.setValue(longitude)
-        self.location_query.setText(f"Point selected: {latitude:.5f}, {longitude:.5f}")
-        self.status.setText("Location taken from the map. The altitude will be updated when loading the relief and climate.")
-        self.map.set_launch_site(latitude, longitude, "site chosen on the map")
+        self.location_query.setText(f"Punto seleccionado: {latitude:.5f}, {longitude:.5f}")
+        self.status.setText("Ubicación tomada del mapa. La altitud se actualizará al cargar el relieve y clima.")
+        self.map.set_launch_site(latitude, longitude, "sitio elegido en el mapa")
 
     def update_map_reference(self, latitude: float, longitude: float, altitude_msl: float) -> None:
         """Reflect a pan/zoom destination without recentering the interactive map."""
         self.latitude.setValue(latitude); self.longitude.setValue(longitude); self.altitude.setValue(altitude_msl)
-        self.location_query.setText(f"Point selected: {latitude:.5f}, {longitude:.5f}")
-        self.status.setText("3D map and altitude MSL updated for this point. Resimulate to recalculate the path.")
+        self.location_query.setText(f"Punto seleccionado: {latitude:.5f}, {longitude:.5f}")
+        self.status.setText("Mapa 3D y altitud MSL actualizados para este punto. Vuelve a simular para recalcular la trayectoria.")
 
     def _emit_environment_request(self) -> None:
         selected_when = QDateTime(self.date.date(), self.time.time()).toPython()
@@ -384,29 +387,29 @@ class SimulatorTab(QWidget):
         motor = self.motor_selector.currentData()
         environment = self.environment_source_selector.currentData()
         if mode == "openrocket" and str(motor).startswith("openrocket:") and environment == "openrocket":
-            text = "OpenRocket Reproduction: fuselage ORK, curva .eng y condiciones de referencia."
+            text = "Reproducción OpenRocket: fuselaje ORK, curva .eng y condiciones de referencia."
         elif mode == "openrocket" and not str(motor).startswith("openrocket:"):
-            text = "Hybrid configuration: OpenRocket fuselage with local engine KNSB."
+            text = "Configuración híbrida: fuselaje OpenRocket con motor local KNSB."
         elif mode == "openrocket":
-            text = "OpenRocket with current climate of the map."
+            text = "OpenRocket con clima actual del mapa."
         else:
-            text = "Normal configuration · current climate of the map."
+            text = "Configuración normal · clima actual del mapa."
         self.configuration_mode_summary.setText(text)
 
     def _choose_openrocket(self) -> None:
         path, _selected = QFileDialog.getOpenFileName(
-            self, "Use another rocket model", "", "OpenRocket projects (* .ork); All files (*)",
+            self, "Usar otro modelo de cohete", "", "Proyectos OpenRocket (*.ork);;Todos los archivos (*)",
         )
         if path:
             self.openrocket_selected.emit(path)
 
     def _choose_variant_openrocket(self, variant: str) -> None:
-        description = "with canards" if variant == "with_canards" else "without canards"
+        description = "con canards" if variant == "with_canards" else "sin canards"
         path, _selected = QFileDialog.getOpenFileName(
             self,
-            f"Choose OpenRocket model {description}",
+            f"Elegir modelo OpenRocket {description}",
             "",
-            "OpenRocket projects (* .ork); All files (*)",
+            "Proyectos OpenRocket (*.ork);;Todos los archivos (*)",
         )
         if not path:
             return
@@ -417,7 +420,7 @@ class SimulatorTab(QWidget):
 
     def _select_simulation_mode(self, mode: str) -> None:
         if mode not in {"normal", "without_canards"}:
-            raise ValueError(f"Unknown simulation mode: {mode}")
+            raise ValueError(f"Modo de simulación desconocido: {mode}")
         normal = mode == "normal"
         with QSignalBlocker(self.normal_mode_button), QSignalBlocker(
             self.without_mode_button
@@ -441,9 +444,9 @@ class SimulatorTab(QWidget):
 
     def _apply_variant_mode(self, mode: str) -> None:
         labels = {
-            "with_canards": "Simulate with canards",
-            "without_canards": "Simulate without canards",
-            "compare": "Compare both flights",
+            "with_canards": "Simular con canards",
+            "without_canards": "Simular sin canards",
+            "compare": "Comparar ambos vuelos",
         }
         self.launch_button.setText(labels[mode])
         self.variant_mode_changed.emit(mode)
@@ -469,19 +472,25 @@ class SimulatorTab(QWidget):
     def set_rocket_model(self, summary: str | None) -> None:
         self._has_custom_rocket = bool(summary)
         if summary:
-            self.rocket_model_summary.setText(f"Active OpenRocket model: {summary}")
+            self.rocket_model_summary.setText(f"Modelo OpenRocket activo: {summary}")
             self.default_rocket_button.setEnabled(True)
         else:
-            self.rocket_model_summary.setText("Active model: Northern Sultana (default).")
+            self.rocket_model_summary.setText("Modelo activo: Sultana del Norte (predeterminado).")
             self.default_rocket_button.setEnabled(False)
 
     def set_motor_performance(self, report: object | None, error: str = "") -> None:
         """Show equilibrium performance separately from the measured thrust curve."""
         if report is None:
-            self.motor_performance.setText(f"RocketCEA: {error or 'not available'}")
+            self.motor_performance.setText(f"RocketCEA: {error or 'no disponible'}")
             return
+        mass_summary = ""
+        if report.total_mass_kg is not None and report.inert_mass_kg is not None:
+            mass_summary = (
+                f"Masa total {report.total_mass_kg:.3f} kg · "
+                f"carcasa/inertes {report.inert_mass_kg:.3f} kg.\n"
+            )
         self.motor_performance.setText(
-            f"CEA ideal: Isp {report.ideal_isp_s:.1f} s · c* {report.cstar_m_s:.0f} m/s · "
+            mass_summary + f"CEA ideal: Isp {report.ideal_isp_s:.1f} s · c* {report.cstar_m_s:.0f} m/s · "
             f"Tc {report.chamber_temperature_k:.0f} K (Pc {report.chamber_pressure_pa / 1e6:.2f} MPa, Ae/At {report.expansion_ratio:.1f}).\n"
             f"{report.status}"
         )
@@ -490,7 +499,7 @@ class SimulatorTab(QWidget):
         inert_mass = max(0.0, float(motor.total_mass_kg) - float(motor.propellant_mass_kg))
         self.motor_performance.setText(
             f"Curva .eng: impulso {motor.total_impulse_ns:.1f} N·s · empuje medio {motor.average_thrust_n:.1f} N · "
-            f"pico {motor.peak_thrust_n:.1f} N · combustion {motor.burn_time_s:.3f} s · "
+            f"pico {motor.peak_thrust_n:.1f} N · combustión {motor.burn_time_s:.3f} s · "
             f"propelente {motor.propellant_mass_kg:.3f} kg · carcasa/inertes {inert_mass:.3f} kg."
         )
 
@@ -505,9 +514,9 @@ class SimulatorTab(QWidget):
         wind = weather.mean_wind_enu_mps
         self.weather_summary.setText(
             f"{name}\n{weather.source}: {weather.surface_temperature_k - 273.15:.1f} °C, "
-            f"{weather.surface_pressure_pa:.0f} Pa, wind ENU ({wind[0]:.1f}, {wind[1]:.1f}, {wind[2]:.1f}) m / s, rain {weather.rain_rate_mm_h:.1f} mm/h"
+            f"{weather.surface_pressure_pa:.0f} Pa, viento ENU ({wind[0]:.1f}, {wind[1]:.1f}, {wind[2]:.1f}) m/s, lluvia {weather.rain_rate_mm_h:.1f} mm/h"
         )
-        self.status.setText("A loaded climate; the simulation will use these time conditions.")
+        self.status.setText("Clima cargado; la simulación usará estas condiciones horarias.")
 
     def _emit_launch(self) -> None:
         self.map.set_launch_site(self.latitude.value(), self.longitude.value(), self.location_query.text())
@@ -532,7 +541,7 @@ class SimulatorTab(QWidget):
     def mark_weather_stale(self) -> None:
         self._weather_ready = False
         self.launch_button.setEnabled(False)
-        self.weather_context.setText("Unupdated climate: change point, date or time; reload map and climate.")
+        self.weather_context.setText("Clima desactualizado: cambia de punto, fecha u hora; vuelve a cargar mapa y clima.")
 
     def current_selection(self) -> tuple[float, float, object]:
         return self.latitude.value(), self.longitude.value(), QDateTime(self.date.date(), self.time.time()).toPython()
@@ -561,7 +570,7 @@ class SimulatorTab(QWidget):
             self.play_button.setChecked(False)
 
     def set_flight_duration(self, duration_s: float) -> None:
-        self.duration_result.setText(f"{duration_s:.2f} s (liftoff to landing)")
+        self.duration_result.setText(f"{duration_s:.2f} s (despegue a aterrizaje)")
 
     def set_monte_carlo_summary(self, summary: object) -> None:
         east, north = summary.landing_center_enu_m
@@ -569,9 +578,9 @@ class SimulatorTab(QWidget):
         low, high = summary.apogee_p95_m
         descent_low, descent_high = summary.descent_time_p95_s
         self.monte_carlo_summary.setText(
-            f"{summary.runs} runs · 95% apogee: {low:.0f}–{high:.0f} m · ENU landing: ({east:.0f}, {north:.0f}) m · "
+            f"{summary.runs} corridas · apogeo 95%: {low:.0f}–{high:.0f} m · aterrizaje ENU: ({east:.0f}, {north:.0f}) m · "
             f"{ellipse_dimensions_label(summary.landing_semi_axes_95_m)}; {heading:.0f}° · "
-            f"decrease: {descent_low:.0f}–{descent_high:.0f} s · causa principal: {summary.primary_dispersion_cause}."
+            f"descenso: {descent_low:.0f}–{descent_high:.0f} s · causa principal: {summary.primary_dispersion_cause}."
         )
 
     def set_paired_monte_carlo_summary(self, summary: object) -> None:
@@ -586,15 +595,15 @@ class SimulatorTab(QWidget):
             )
 
         self.monte_carlo_summary.setText(
-            f"{summary.valid_pairs}/{summary.requested_pairs} valid pairs · "
-            f"same torque disturbance\n"
-            + line("- With canards", summary.with_canards)
+            f"{summary.valid_pairs}/{summary.requested_pairs} pares válidos · "
+            f"misma perturbación por par\n"
+            + line("🟠 Con canards", summary.with_canards)
             + "\n"
-            + line("- No canards.", summary.without_canards)
+            + line("🔵 Sin canards", summary.without_canards)
         )
 
     def clear_monte_carlo_summary(self) -> None:
-        self.monte_carlo_summary.setText("Risk: run Monte Carlo to obtain the landing interval and ellipse.")
+        self.monte_carlo_summary.setText("Riesgo: ejecuta Monte Carlo para obtener intervalo y elipse de aterrizaje.")
 
     def _emit_animation_speed(self) -> None:
         self.animation_speed_requested.emit(int(self.playback_speed.currentData()))

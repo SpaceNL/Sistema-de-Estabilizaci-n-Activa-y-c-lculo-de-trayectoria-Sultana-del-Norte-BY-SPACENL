@@ -1,0 +1,129 @@
+{
+  "schema": "sultana.sealed-step-hinges.v1",
+  "source": "cohete_cfd_cerrado.step",
+  "source_sha256": "47372b29177bfc11e8ff42d5a88d4867ea474dab757f9fc66db821f1ec72d1e6",
+  "step_sha256": "d02dec3367b0d03ccc17103ab447c30a05b428c8d0f339ea07399440a0892767",
+  "apertures_sealed": true,
+  "components_closed": 5,
+  "canards_independent": true,
+  "cfd_validated": false,
+  "motion_validated": false,
+  "modeling_assumption": "fully filled external CFD envelope; original exterior and independent canards retained; motor off; servo bores occupied",
+  "hinges_native_m": [
+    {
+      "canard": 1,
+      "pivot_m": [
+        -0.030174441833164232,
+        -4.759647537211364e-16,
+        0.6145249085766602
+      ],
+      "axis": [
+        -1.0,
+        1.224646799147e-16,
+        2.22044604925e-16
+      ],
+      "sealed_center_m": [
+        -0.04418626761944324,
+        3.334842835537916e-09,
+        0.6129332263951254
+      ],
+      "source_bore_radius_m": 0.0025
+    },
+    {
+      "canard": 2,
+      "pivot_m": [
+        2.432949675057472e-16,
+        0.03017444253719931,
+        0.6145249087304775
+      ],
+      "axis": [
+        6.123233995737e-17,
+        1.0,
+        2.22044604925e-16
+      ],
+      "sealed_center_m": [
+        3.5989532057692478e-09,
+        0.044186265954781645,
+        0.6129332267371358
+      ],
+      "source_bore_radius_m": 0.0025
+    },
+    {
+      "canard": 3,
+      "pivot_m": [
+        0.030174442688488217,
+        -2.344300968626367e-13,
+        0.6145249087336487
+      ],
+      "axis": [
+        1.0,
+        -3.421138828918e-49,
+        2.22044604925e-16
+      ],
+      "sealed_center_m": [
+        0.04418626682782428,
+        -3.4487316058016612e-09,
+        0.6129332265257125
+      ],
+      "source_bore_radius_m": 0.0025
+    },
+    {
+      "canard": 4,
+      "pivot_m": [
+        -2.484991379336776e-16,
+        -0.03017444253719477,
+        0.6145249087304775
+      ],
+      "axis": [
+        -1.836970198721e-16,
+        -1.0,
+        2.22044604925e-16
+      ],
+      "sealed_center_m": [
+        -3.3158465455885317e-09,
+        -0.04418626764827898,
+        0.612933226375878
+      ],
+      "source_bore_radius_m": 0.0025
+    }
+  ],
+  "fixed_cavity_closures": [
+    {
+      "source_solid": 1,
+      "base_z_m": 0.14101,
+      "end_z_m": 0.84101,
+      "method": "exact inner-wire extrusion"
+    },
+    {
+      "source_solid": 6,
+      "base_z_m": 0.118311,
+      "end_z_m": 0.27101,
+      "method": "exact inner-wire extrusion"
+    },
+    {
+      "source_solid": 7,
+      "base_z_m": 0.82101,
+      "end_z_m": 0.84101,
+      "method": "exact inner-wire extrusion"
+    }
+  ],
+  "bounds_method": "OCCBoundsUseStl=1; unchanged 2e-7 m comparison threshold",
+  "source_bounds_native_m": [
+    -0.101208,
+    -0.101208,
+    0.118310978246069,
+    0.101208,
+    0.101208,
+    1.02
+  ],
+  "bounds_native_m": [
+    -0.101208,
+    -0.101208,
+    0.11831100000000001,
+    0.101208,
+    0.101208,
+    1.02
+  ],
+  "internal_voids_filled": true,
+  "internal_cavities_remaining": 0
+}

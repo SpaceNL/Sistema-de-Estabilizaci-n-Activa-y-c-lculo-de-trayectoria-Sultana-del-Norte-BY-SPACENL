@@ -80,5 +80,5 @@ def test_correction_cannot_be_enabled_without_physical_canards() -> None:
         {"count": 0, "canards_present": False, "correction_enabled": True}
     )
 
-    with pytest.raises(ConfigValidationError, match="Correction"):
+    with pytest.raises(ConfigValidationError, match="corrección"):
         build_core_config(scenario, 10.0, False)
