@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="148" viewBox="0 0 840 148" role="img" aria-labelledby="title desc">
+  <title id="title">Download for Windows</title>
+  <desc id="desc">Sultana NAV v1.2.0-preview.1 · Windows x64 · .exe</desc>
+  <defs>
+    <linearGradient id="background" x1="0" x2="840" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#21190f"/><stop offset=".42" stop-color="#17202e"/><stop offset="1" stop-color="#101722"/>
+    </linearGradient>
+    <linearGradient id="button" x2="100%" y2="100%"><stop stop-color="#ffc271"/><stop offset="1" stop-color="#f58b29"/></linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0v24" fill="none" stroke="#92a6c1" stroke-opacity=".15"/></pattern>
+    <clipPath id="frame"><rect width="840" height="148" rx="20"/></clipPath>
+  </defs>
+  <rect x=".5" y=".5" width="839" height="147" rx="20" fill="url(#background)" stroke="#374154"/>
+  <path d="M536 0h304v148H496z" fill="url(#grid)" clip-path="url(#frame)"/>
+  <rect x="27" y="31" width="86" height="86" rx="19" fill="#392617" stroke="#93602c"/>
+  <g fill="none" stroke="#ffc271" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="45" y="49" width="50" height="35" rx="5"/>
+    <path d="M70 61v13m-6-6 6 6 6-6M70 84v12m-10 0h20"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="138" y="50" fill="#f7ad57" font-size="14" font-weight="700" letter-spacing="1.6">SULTANA NAV</text>
+    <text x="138" y="83" fill="#fff" font-size="30" font-weight="700">Download for Windows</text>
+    <text x="139" y="111" fill="#cbd4e0" font-size="16">Windows x64 · Preview v1.2.0-preview.1</text>
+    <rect x="646" y="45" width="162" height="58" rx="12" fill="url(#button)"/>
+    <path d="M672 63v17m-7-7 7 7 7-7m-17 10v4h20v-4" stroke="#291a0d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="693" y="81" font-size="18" font-weight="700" fill="#211609">.EXE</text>
+    <path d="M773 75h15m-5-5 5 5-5 5" stroke="#291a0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+</svg>

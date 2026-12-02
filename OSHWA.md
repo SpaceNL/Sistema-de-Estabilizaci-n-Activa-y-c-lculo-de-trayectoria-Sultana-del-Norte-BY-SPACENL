@@ -2,7 +2,7 @@
 
 # Open source hardware certification
 
-[![OSHW certification MX000042](assets/readme/oshwa-mx000042.svg)](https://certification.oshwa.org/mx000042.html)
+<a href="https://certification.oshwa.org/mx000042.html"><img src="assets/readme/oshwa-mx000042-stacked.png" width="240" alt="OSHW · SULTANA-NAV · MX000042"></a>
 
 **SULTANA-NAV · Space NL · Mexico · version 1 · October 29, 2026.** Version 1 identifies the project in the OSHWA registry. The simulator uses separate version tags.
 

@@ -4,8 +4,52 @@
   <img src="assets/readme/sultana-hero.svg" alt="Sultana del Norte — active flight stabilization and correction system" width="100%">
 </p>
 
+# Sultana del Norte
+
+## Download the application
+
+<p align="center"><a href="https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.2.0-preview.1/Sultana-NAV-v1.2.0-preview.1-Windows-x64.exe"><img src="assets/readme/download-windows.en.svg" alt="Download for Windows x64 · Sultana NAV v1.2.0-preview.1 · .exe" width="100%"></a></p>
+
 <p align="center">
-  <a href="https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.2.0-preview.1"><img alt="Sultana NAV v1.2.0-preview.1" src="https://img.shields.io/badge/Sultana_NAV-v1.2.0--preview.1-1f6feb?style=flat-square"></a>
+  <strong><a href="https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.2.0-preview.1/Sultana-NAV-v1.2.0-preview.1-Windows-x64.exe">Download .exe</a></strong> ·
+  <a href="https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.2.0-preview.1/SHA256SUMS.txt">SHA-256</a> ·
+  <a href="https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.2.0-preview.1">Release notes</a> ·
+  <a href="04-app-sultana/README.md">Application guide</a>
+</p>
+
+The preview opens the CFD lab with a saved SU2 field for diagnosis. [Reviewed ExpoCiencias materials](05-documentacion/ExpoCiencias-2026.md).
+
+<details>
+<summary>Previous releases and verification</summary>
+
+Release [`v1.1.0`](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.1.0) contains the previous stable application for Windows 10/11 x64:
+
+| Download | Recommendation | Link |
+|---|---|---|
+| Single executable | Complete application; first launch may take longer while resources are prepared | [`Sultana-del-Norte-v1.1.0-Windows-x64.exe`](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.1.0/Sultana-del-Norte-v1.1.0-Windows-x64.exe) |
+| Previous portable build | Stable portable distribution of version 1.0.0 | [`Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip`](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip) |
+
+The preview bundles SU2 for Windows. Docker and OpenFOAM references apply to the previous release.
+
+> [!NOTE]
+> The binaries are not commercially code-signed. Windows SmartScreen may display an unknown-publisher warning. Compare the SHA-256 hash with the release's `SHA256SUMS.txt` before running the file:
+>
+> ```powershell
+> Get-FileHash .\Sultana-NAV-v1.2.0-preview.1-Windows-x64.exe -Algorithm SHA256
+> ```
+
+</details>
+
+## Open hardware certification
+
+<p align="center">
+  <a href="https://www.oshwa.org/"><img src="assets/readme/oshwa-logo.png" width="220" alt="Open Source Hardware Association"></a>
+  <a href="https://certification.oshwa.org/mx000042.html"><img src="assets/readme/oshwa-mx000042-stacked.png" width="220" alt="OSHW · SULTANA-NAV · MX000042"></a>
+</p>
+
+<p align="center"><strong><a href="https://certification.oshwa.org/mx000042.html">SULTANA-NAV · MX000042</a></strong> · <a href="OSHWA.md">Certification and licensing record</a></p>
+
+<p align="center">
   <a href="https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.1.0"><img alt="Release v1.1.0" src="https://img.shields.io/badge/release-v1.1.0-f57c00?style=flat-square"></a>
   <img alt="ESP32-S3" src="https://img.shields.io/badge/ESP32--S3-3.3.2-e7352c?style=flat-square&logo=espressif">
   <img alt="Arduino" src="https://img.shields.io/badge/Arduino-firmware-00878f?style=flat-square&logo=arduino">
@@ -19,17 +63,12 @@
 </p>
 
 <p align="center">
-  <a href="#download-the-application">Download the app</a> ·
   <a href="#explore-the-project">Explore the project</a> ·
   <a href="OSHWA.md">Open hardware sources and OSHWA</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#gallery">Gallery</a> ·
   <a href="05-documentacion/informe-tecnico/Sultana-del-Norte-Technical-Report-2026.pdf">Technical report</a>
 </p>
-
-<p align="center"><a href="https://certification.oshwa.org/mx000042.html"><img src="assets/readme/oshwa-mx000042.svg" alt="OSHWA MX000042" width="180"></a></p>
-
-# Sultana del Norte
 
 **Sultana del Norte** is an integrated active stabilization and flight-correction system for a small experimental vehicle, developed by **Space NL** for ExpoCiencias Nuevo León 2026. The project studies how to mitigate crosswind-induced deviation through attitude estimation, PID control, and four independently actuated canards.
 
@@ -79,31 +118,6 @@ flowchart LR
 ```
 
 Component contracts, responsibilities, and boundaries are documented in [system architecture](05-documentacion/arquitectura/arquitectura-del-sistema.md).
-
-## Download the application
-
-**Sultana NAV v1.2.0-preview.1** is available as a Windows x64 preview. The simulator starts in the CFD lab with a saved SU2 field. The solver finished and the field is available for diagnosis after the convergence assessment.
-
-- [Download the executable](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.2.0-preview.1/Sultana-NAV-v1.2.0-preview.1-Windows-x64.exe)
-- [Release, manifest and SHA-256](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.2.0-preview.1)
-- [Application guide](04-app-sultana/README.md)
-- [Reviewed ExpoCiencias materials](05-documentacion/ExpoCiencias-2026.md)
-
-Release [`v1.1.0`](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/tag/v1.1.0) contains the previous stable application for Windows 10/11 x64:
-
-| Download | Recommendation | Link |
-|---|---|---|
-| Single executable | Complete application; first launch may take longer while resources are prepared | [`Sultana-del-Norte-v1.1.0-Windows-x64.exe`](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.1.0/Sultana-del-Norte-v1.1.0-Windows-x64.exe) |
-| Previous portable build | Stable portable distribution of version 1.0.0 | [`Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip`](https://github.com/SpaceNL/Sistema-de-Estabilizaci-n-Activa-y-c-lculo-de-trayectoria-Sultana-del-Norte-BY-SPACENL/releases/download/v1.0.0/Sultana-del-Norte-v1.0.0-Windows-x64-portable.zip) |
-
-The preview bundles SU2 for Windows. Docker and OpenFOAM references apply to the previous release.
-
-> [!NOTE]
-> The binaries are not commercially code-signed. Windows SmartScreen may display an unknown-publisher warning. Compare the SHA-256 hash with the release's `SHA256SUMS.txt` before running the file:
->
-> ```powershell
-> Get-FileHash .\Sultana-del-Norte-v1.1.0-Windows-x64.exe -Algorithm SHA256
-> ```
 
 ## Gallery
 
